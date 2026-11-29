@@ -1,11 +1,13 @@
 /**
  * El reto de 20 días: grabarse hablando en inglés 20 días seguidos.
  *
- * Salió de sus notas de un podcast. Un día cuenta cuando graba un texto
- * completo de 30 segundos o más, o cuando lo marca a mano porque grabó fuera
- * de la app. Lo que importa es que la cuenta sea honesta: que un día perdido
- * la corte, que hoy sin grabar todavía no la corte, y que un día no cuente dos
- * veces.
+ * Salió de sus notas de un podcast. Desde el 29 de noviembre es hablar 2
+ * minutos sin guion: lo graba en su celular, lo manda a su otro proyecto para
+ * que lo corrija, y lo chulea en el renglón "Speak 2 min" del plan de hoy.
+ * Grabar un texto ya no cuenta (es con guion), y la tarjeta aparte del
+ * Dashboard se quitó. Lo que importa es que la cuenta sea honesta: que un día
+ * perdido la corte, que hoy sin grabar todavía no la corte, y que un día no
+ * cuente dos veces.
  */
 'use strict';
 
@@ -93,19 +95,21 @@ test('funciona aunque el estado no traiga la lista todavía', () => {
 // El cableado.
 // ---------------------------------------------------------------------------
 
-test('grabar el texto completo 30 segundos o más cuenta el día', () => {
+test('grabar un texto ya no cuenta el día: el reto es hablar sin guion', () => {
   // Es async, y el arnés solo recorta `function`: se corta a mano.
   const fuente = h.fuente();
   const grabar = fuente.slice(fuente.indexOf('async function toggleLongRecord('),
                               fuente.indexOf('function playBorrador('));
   assert.ok(grabar.length > 100, 'no se encontró toggleLongRecord');
-  assert.match(grabar, /secs >= 30 && markRecDay\(\)/);
+  assert.doesNotMatch(grabar, /markRecDay\(\)/);
 });
 
-test('el panel está en el inicio', () => {
-  const inicio = h.extraerFuncion('renderDashboard');
-  assert.match(inicio, /renderRecChallenge\(\);/);
-  assert.match(h.fuente(), /<div id="rec-challenge"><\/div>/);
+test('el reto vive en el plan de hoy: sin tarjeta aparte ni "grabé fuera de la app"', () => {
+  const fuente = h.fuente();
+  assert.doesNotMatch(fuente, /id="rec-challenge"/);
+  assert.doesNotMatch(fuente, /function renderRecChallenge\(|renderRecChallenge\(\)/);
+  assert.doesNotMatch(fuente, /I recorded outside the app|markRecDayByHand/);
+  assert.match(h.extraerFuncion('marcarPlan'), /if \(marca === 'talk'\) \{\n\s*if \(markRecDay\(\)\)/);
 });
 
 test('los días de otro dispositivo se suman, no se pisan', () => {

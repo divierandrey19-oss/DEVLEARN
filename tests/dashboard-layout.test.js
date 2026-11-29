@@ -25,7 +25,7 @@ const pos = marca => {
 
 test('el orden que él eligió: hoy, el curso, el progreso, los accesos', () => {
   const orden = [
-    '>Today<', 'id="text-review"', 'id="rec-challenge"', 'id="continue-card"',
+    '>Today<', 'id="plan-hoy"', 'id="text-review"', 'id="continue-card"',
     '>My course<', 'id="exam-countdown"', 'id="course-tracker"',
     '>Progress<', 'id="study-timer"', 'class="streak-board"', 'class="stats-row"',
     '>Shortcuts<', 'class="quick-row dash-shortcuts"',

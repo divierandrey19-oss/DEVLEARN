@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-11-29a -->
+<!-- DEVLEARN_BUILD: 2026-11-29b -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -3955,8 +3955,6 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
       <div id="plan-hoy"></div>
       <!-- Repaso espaciado de los textos aprendidos — renderTextReview() -->
       <div id="text-review"></div>
-      <!-- Reto de 20 días grabándose — renderRecChallenge() -->
-      <div id="rec-challenge"></div>
       <div class="continue-card" id="continue-card" style="margin-bottom:14px;">
         <div class="cc-label" id="cc-label">Continue where you left off</div>
         <div class="cc-title" id="cc-title">Start your first lesson</div>
@@ -4742,6 +4740,7 @@ window._mergeCloudState = function(cloud) {
     const localStudyLog  = { ...(state.studyLog || {}) };
     const localClasses   = [...(state.classesDone || [])];
     const localRecDays   = [...(state.recDays || [])];
+    const localSpkDays   = [...(state.speakingDays || [])];
     const localSchedule  = { ...(state.classSchedule || {}) };
     const localScheduleAt = { ...(state.classScheduleAt || {}) };
     const localMistakes  = [...(state.mistakeLog || [])];
@@ -4881,6 +4880,7 @@ window._mergeCloudState = function(cloud) {
     }
     state.classesDone = [...new Set([...(localClasses), ...(imported.classesDone || [])])];
     state.recDays = [...new Set([...localRecDays, ...(imported.recDays || [])])].sort();
+    state.speakingDays = [...new Set([...localSpkDays, ...(imported.speakingDays || [])])].sort();
     {
       const f = unirFechasDeClase(localSchedule, localScheduleAt, imported.classSchedule, imported.classScheduleAt);
       state.classSchedule = f.sched;
@@ -4913,7 +4913,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-11-29a';
+const APP_BUILD = '2026-11-29b';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6363,6 +6363,7 @@ function migrateState(s) {
   merged.rolePlay = merged.rolePlay || {};
   merged.classesDone = [...new Set(merged.classesDone || [])];
   merged.recDays = Array.isArray(merged.recDays) ? [...new Set(merged.recDays)] : [];
+  merged.speakingDays = Array.isArray(merged.speakingDays) ? [...new Set(merged.speakingDays)] : [];
   merged.deletedBatchIds = Array.isArray(merged.deletedBatchIds) ? [...new Set(merged.deletedBatchIds)] : [];
   merged.classSchedule = merged.classSchedule || {};
   /* El 9 de octubre él confirmó: speaking test (clase 87) el viernes 16 y examen
@@ -14896,10 +14897,12 @@ function renderExamCountdown() {
 
 /* ── RETO DE 20 DÍAS ───────────────────────────────────────────────
  * De sus notas de un podcast: grabarse hablando en inglés 20 días seguidos.
- * Un día cuenta solo si graba un texto completo de 30 segundos o más
- * ("Record the whole text"), o si lo marca a mano porque grabó fuera de la
- * app. Los días viven en state.recDays, una lista de fechas: se une entre
- * dispositivos como classesDone, y un contador no se podría unir. */
+ * Desde el 29 de noviembre es hablar 2 minutos sin guion: lo graba en su
+ * celular, lo manda a su otro proyecto para que lo corrija, y lo chulea en el
+ * renglón "Speak 2 min" del plan de hoy (ya no hay tarjeta aparte, ni cuenta
+ * grabar un texto, que es con guion). Los días viven en state.recDays, una
+ * lista de fechas: se une entre dispositivos como classesDone, y un contador
+ * no se podría unir. */
 function recChallengeRun(days, today) {
   const set = new Set(days || []);
   const d = new Date(today + 'T00:00:00');
@@ -14918,55 +14921,6 @@ function markRecDay() {
   state.recDays.push(hoy);
   save();
   return true;
-}
-
-function markRecDayByHand() {
-  if (markRecDay()) {
-    toast(`🎙️ Day ${recChallengeRun(state.recDays, todayLocal())} counted`);
-    Sound.tap();
-  }
-  renderRecChallenge();
-}
-
-function renderRecChallenge() {
-  const el = document.getElementById('rec-challenge');
-  if (!el) return;
-  const META = 20;
-  const hoy = todayLocal();
-  const days = state.recDays || [];
-  const run = recChallengeRun(days, hoy);
-  const hecho = days.includes(hoy);
-  const listo = run >= META;
-  // Tenía días, pero la racha se cortó: se lo decimos, sin regaños.
-  const cortada = !run && days.length > 0;
-
-  const puntos = Array.from({ length: META }, (_, i) =>
-    `<span style="width:10px;height:10px;border-radius:50%;background:${i < run ? 'var(--green)' : 'var(--surface-2)'};border:1px solid ${i < run ? 'var(--green)' : 'var(--border-2)'};"></span>`).join('');
-
-  const titulo = listo ? `🏆 ${run} days in a row — challenge complete!`
-    : run ? `Day ${run} of ${META}`
-    : 'Day 0 of 20';
-  const sub = hecho ? '✓ Today is done. Come back tomorrow.'
-    : cortada ? 'You missed a day, so the count starts again today.'
-    : run ? 'Record yourself today to keep going.'
-    : 'Record yourself speaking English 20 days in a row.';
-
-  el.innerHTML = `
-    <div style="border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:12px 16px;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="font-size:1.4rem;">🎙️</div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:0.72rem;color:var(--text-3);">20-day challenge</div>
-          <div style="font-weight:800;font-size:1.05rem;color:${listo ? 'var(--green)' : 'var(--text)'};">${titulo}</div>
-          <div style="font-size:0.72rem;color:var(--text-3);">${sub}</div>
-        </div>
-        ${hecho ? '' : `<button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="navigate('texts')">⏺ Record</button>`}
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;">${puntos}</div>
-      ${hecho ? '' : `
-        <div style="font-size:0.7rem;color:var(--text-3);margin-top:8px;">Open a text and tap ⏺ Record the whole text (30 seconds or more).</div>
-        <button class="btn btn-ghost btn-sm" style="font-size:0.68rem;padding:4px 10px;margin-top:6px;" onclick="markRecDayByHand()">✓ I recorded outside the app</button>`}
-    </div>`;
 }
 
 /* ── PLAN DE HOY (5 de noviembre) ─────────────────────────────────
@@ -15073,8 +15027,15 @@ function planDeHoy(st, hoy, c) {
   const marcas = (st.planHoy && st.planHoy.fecha === hoy && st.planHoy.hechos) || {};
   const meta = SRS.META_DIARIA;
   const dosis = { gramatica: 20, ejercicios: 40 };   // la escogió él, al día
+  // El reto de 20 días: hablar 2 minutos sin guion. Lo graba en su celular y
+  // lo chulea aquí; el día vive en recDays.
+  const reto = c.reto || { hecho: false, dia: 0 };
+  const retoDetalle = reto.dia >= 20 && reto.hecho ? `🏆 ${reto.dia} days in a row — challenge complete!`
+    : reto.hecho ? `Day ${reto.dia} of 20 · done today`
+    : `Day ${reto.dia + 1} of 20 · record it on your phone, then tick it`;
   const items = [
     { id: 'flash', icono: '🧠', titulo: `${meta} flashcards`, detalle: `${c.flashcards} / ${meta}`, hecho: c.flashcards >= meta },
+    { id: 'talk', marca: 'talk', icono: '🎙️', titulo: 'Speak 2 min · no script', detalle: retoDetalle, hecho: !!reto.hecho },
   ];
   if (c.unidad) {
     const [lid, uid] = c.unidad.key.split('_');
@@ -15093,6 +15054,14 @@ function planDeHoy(st, hoy, c) {
     };
     items.push(renglon('grammar', '📐', 'Grammar', c.gramatica, dosis.gramatica, 'No practice in this unit — review the rules'));
     items.push(renglon('exercises', '✏️', 'Exercises', c.ejercicios, dosis.ejercicios, 'No exercises in this unit'));
+    // La semana antes de un speaking es "sí o sí"; las demás, si le queda tiempo.
+    const semana = c.semanaSpeaking;
+    const cuando = !semana ? 'Practice with the examiner'
+      : semana.dias <= 0 ? 'Your speaking test is today'
+      : semana.dias === 1 ? 'Your speaking test is tomorrow'
+      : `Your speaking test is in ${semana.dias} days`;
+    items.push({ id: 'speaking', icono: '🎤', titulo: `Speaking Test · ${cual}`, obligatorio: !!semana,
+      detalle: c.speakingHoy ? 'Done today' : cuando, hecho: !!c.speakingHoy });
   }
   if (c.textosEnRepaso) {
     items.push({ id: 'texts', icono: '📝', titulo: 'Texts of the day',
@@ -15104,7 +15073,25 @@ function planDeHoy(st, hoy, c) {
   items.push({ id: 'life', marca: 'life', icono: '🏠', titulo: 'My life · one round',
     detalle: c.vida ? `${c.vida} cards today` : 'Your shop and your home',
     hecho: !!marcas.life || c.vida >= 5 });
-  return items;
+  /* "Un Today que realmente sea sí o sí, y otro de lo que hago si quiero"
+   * (29 de noviembre). Sí o sí: las flashcards, hablar 2 minutos, la gramática
+   * y, la semana de un speaking, el Speaking Test. Lo demás, si le queda
+   * tiempo. El orden dentro de cada grupo es el de siempre. */
+  const SIEMPRE = new Set(['flash', 'talk', 'grammar']);
+  items.forEach(i => { i.grupo = SIEMPRE.has(i.id) || i.obligatorio ? 'must' : 'extra'; delete i.obligatorio; });
+  return [...items.filter(i => i.grupo === 'must'), ...items.filter(i => i.grupo === 'extra')];
+}
+
+/* El próximo examen es un speaking y faltan 7 días o menos (0 = hoy). Con el
+ * mismo criterio que focoDelRepaso: sin marcar y sin fecha pasada. Sin fecha
+ * puesta, no hay semana que contar. */
+function semanaDeSpeaking(st, hoy) {
+  const vistas = new Set((st && st.classesDone) || []);
+  const sched = (st && st.classSchedule) || {};
+  const examen = COURSE_SYLLABUS.find(c => c.exam && !vistas.has(c.id) && !(sched[c.id] && sched[c.id] < hoy));
+  if (!examen || !/SPEAKING/i.test(examen.title) || !sched[examen.id]) return null;
+  const dias = Math.round((new Date(sched[examen.id] + 'T00:00:00') - new Date(hoy + 'T00:00:00')) / 86400000);
+  return dias <= 7 ? { dias, fecha: sched[examen.id] } : null;
 }
 
 function renderPlanHoy() {
@@ -15132,6 +15119,9 @@ function renderPlanHoy() {
     textosEnRepaso: (state.texts || []).some(t => t && t.mastered && textInReview(t)),
     listening: minutosDeListening(state, hoy),
     vida: vidaHoy(hoy),
+    reto: { hecho: (state.recDays || []).includes(hoy), dia: recChallengeRun(state.recDays, hoy) },
+    speakingHoy: (state.speakingDays || []).includes(hoy),
+    semanaSpeaking: semanaDeSpeaking(state, hoy),
   });
   // Todos los de la unidad respondidos: mañana, la siguiente.
   if (avance) {
@@ -15141,31 +15131,51 @@ function renderPlanHoy() {
     else if (!lista && p.terminada === hoy) { p.terminada = null; save(); }
   }
 
-  const hechos = items.filter(i => i.hecho).length;
-  const todo = hechos === items.length;
-  el.innerHTML = `
-    <div style="border:1px solid ${todo ? 'var(--green)' : 'var(--border)'};background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <div style="font-weight:700;">${todo ? '🎉 All done for today!' : '📋 Today\'s plan'}</div>
-        <div style="font-size:0.72rem;color:var(--text-3);font-weight:700;">${hechos} / ${items.length}</div>
-      </div>
-      <div style="height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-bottom:6px;"><div style="height:100%;width:${Math.round(hechos / items.length * 100)}%;background:var(--green);"></div></div>
-      ${items.map(i => `
-        <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
+  // La barra y el "listo" cuentan solo lo de sí o sí.
+  const deber = items.filter(i => i.grupo === 'must');
+  const extra = items.filter(i => i.grupo !== 'must');
+  const hechos = deber.filter(i => i.hecho).length;
+  const todo = hechos === deber.length;
+  const etiqueta = t => `<div style="font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3);margin:8px 0 2px;">${t}</div>`;
+  const fila = (i, chica) => `
+        <div style="display:flex;align-items:center;gap:10px;padding:${chica ? 5 : 7}px 0;border-bottom:1px solid var(--border);">
           <button class="btn btn-ghost btn-sm" style="width:30px;min-width:30px;height:30px;padding:0;border-radius:50%;flex-shrink:0;color:${i.hecho ? 'var(--green)' : 'var(--text-3)'};"
             ${i.marca ? `onclick="marcarPlan('${i.marca}')" title="Mark as done"` : 'disabled title="It checks itself"'}>${i.hecho ? '✓' : '○'}</button>
           <button style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer;" onclick="abrirDelPlan('${i.id}')">
-            <div style="font-size:0.88rem;font-weight:600;${i.hecho ? 'color:var(--text-3);text-decoration:line-through;' : ''}">${i.icono} ${escapeHtml(i.titulo)}</div>
+            <div style="font-size:${chica ? '0.82rem' : '0.88rem'};font-weight:600;${i.hecho ? 'color:var(--text-3);text-decoration:line-through;' : ''}">${i.icono} ${escapeHtml(i.titulo)}</div>
             <div style="font-size:0.72rem;color:var(--text-3);">${escapeHtml(i.detalle)}</div>
           </button>
-          <!-- Él pidió un botón a la vista: tocar el renglón también abre, pero no se notaba. -->
-          <button class="btn ${i.hecho ? 'btn-ghost' : 'btn-primary'} btn-sm" style="flex-shrink:0;font-size:0.72rem;padding:5px 10px;" onclick="abrirDelPlan('${i.id}')">Open →</button>
-        </div>`).join('')}
+          ${i.id === 'talk'
+            // Lo graba en su celular: aquí solo lo chulea.
+            ? `<button class="btn ${i.hecho ? 'btn-ghost' : 'btn-primary'} btn-sm" style="flex-shrink:0;font-size:0.72rem;padding:5px 10px;" onclick="marcarPlan('talk')">${i.hecho ? '✓ Done' : '✓ I did it'}</button>`
+            // Él pidió un botón a la vista: tocar el renglón también abre, pero no se notaba.
+            // Azul solo lo de sí o sí: lo opcional, en gris.
+            : `<button class="btn ${i.hecho || chica ? 'btn-ghost' : 'btn-primary'} btn-sm" style="flex-shrink:0;font-size:0.72rem;padding:5px 10px;" onclick="abrirDelPlan('${i.id}')">Open →</button>`}
+        </div>`;
+  el.innerHTML = `
+    <div style="border:1px solid ${todo ? 'var(--green)' : 'var(--border)'};background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="font-weight:700;">${todo ? '🎉 Done for today!' : '📋 Today\'s plan'}</div>
+        <div style="font-size:0.72rem;color:var(--text-3);font-weight:700;">${hechos} / ${deber.length}</div>
+      </div>
+      <div style="height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-bottom:6px;"><div style="height:100%;width:${Math.round(hechos / deber.length * 100)}%;background:var(--green);"></div></div>
+      ${etiqueta('✅ Must do today')}
+      ${deber.map(i => fila(i, false)).join('')}
+      ${extra.length ? `${etiqueta(`🕐 If you have time · ${extra.filter(i => i.hecho).length} / ${extra.length}`)}
+      ${extra.map(i => fila(i, true)).join('')}` : ''}
     </div>`;
 }
 
 function marcarPlan(marca) {
   const hoy = todayLocal();
+  // Hablar 2 minutos es el día del reto de 20: vive en recDays, que se une
+  // entre aparatos. Tocarlo otra vez lo desmarca (por si fue sin querer).
+  if (marca === 'talk') {
+    if (markRecDay()) toast(`🎙️ Day ${recChallengeRun(state.recDays, hoy)} of 20 — counted!`);
+    else { state.recDays = (state.recDays || []).filter(d => d !== hoy); save(); }
+    renderPlanHoy();
+    return;
+  }
   if (!state.planHoy || state.planHoy.fecha !== hoy) state.planHoy = { fecha: hoy, hechos: {} };
   state.planHoy.hechos[marca] = !state.planHoy.hechos[marca];
   save();
@@ -15174,6 +15184,17 @@ function marcarPlan(marca) {
 
 function abrirDelPlan(id) {
   if (id === 'flash') return openDailyReview();
+  // Tocar el texto del renglón de hablar solo lo marca; desmarcar es con el círculo.
+  if (id === 'talk') {
+    if (!(state.recDays || []).includes(todayLocal())) marcarPlan('talk');
+    return;
+  }
+  if (id === 'speaking') {
+    const unidad = unidadDelPlan(state, todayLocal());
+    if (!unidad) return;
+    const [lid, uid] = unidad.key.split('_');
+    return openUnit(lid, Number(uid), 'speaking');
+  }
   if (id === 'grammar' || id === 'exercises') {
     const unidad = unidadDelPlan(state, todayLocal());
     if (!unidad) return;
@@ -15210,7 +15231,6 @@ function renderDashboard() {
   renderPlanHoy();
   renderStudyTimer();
   renderExamCountdown();
-  renderRecChallenge();
   renderTextReview();
   renderCourseTracker();
   const now = Date.now();
@@ -18355,11 +18375,9 @@ async function toggleLongRecord() {
       } else {
         toast('Too short — discarded');
       }
-      /* El reto de 20 días cuenta el día con haber hablado, aunque no guarde
-       * la toma: guardar es para comparar semanas, no para el reto. */
-      if (_long.chunks.length && secs >= 30 && markRecDay()) {
-        toast(`🎙️ Day ${recChallengeRun(state.recDays, todayLocal())} of 20 — counted!`);
-      }
+      /* Grabar un texto ya no cuenta para el reto de 20 días (29 de
+       * noviembre): el reto es hablar 2 minutos sin guion, lo graba en su
+       * celular y lo chulea en el plan de hoy. */
       renderTextReader();
     };
     mr.start();
@@ -23472,6 +23490,18 @@ function nextSpeakingQuestion() {
   renderSpeakingQuestion();
 }
 
+/* Los días en que terminó un Speaking Test (29 de noviembre): antes no quedaba
+ * nada guardado, y el plan de hoy no podía saber si lo hizo. Una lista de
+ * fechas, como recDays, para que se una entre aparatos. */
+function marcarSpeakingHoy() {
+  if (!Array.isArray(state.speakingDays)) state.speakingDays = [];
+  const hoy = todayLocal();
+  if (state.speakingDays.includes(hoy)) return false;
+  state.speakingDays.push(hoy);
+  save();
+  return true;
+}
+
 function showSpeakingResults() {
   stopSpeakingTimer();
   const c = document.getElementById('speaking-content');
@@ -23480,6 +23510,9 @@ function showSpeakingResults() {
   const avg     = total > 0 ? Math.round(answers.reduce((s, a) => s + a.score, 0) / total) : 0;
   const correct = answers.filter(a => a.correct).length;
   const pct     = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  // El plan de hoy lo marca solo: con una pregunta respondida ya hubo práctica.
+  if (total > 0) marcarSpeakingHoy();
 
   const grade = pct >= 90 ? 'Excellent 🌟' : pct >= 70 ? 'Very good 👍' : pct >= 50 ? 'Good 💪' : 'Keep practicing 📚';
   const gradeColor = pct >= 90 ? 'var(--green)' : pct >= 70 ? 'var(--accent)' : pct >= 50 ? 'var(--yellow,#f59e0b)' : 'var(--red)';

@@ -71,14 +71,16 @@ test('cuenta toda la unidad con las claves con que la app guarda cada respuesta'
 const avance = (total, hechas, hoy) => ({ total, hechas, hoy });
 const cuentas = (extra = {}) => ({ unidad: { key: 'a2_1', b1: false }, flashcards: 0,
   gramatica: avance(60, 0, 0), ejercicios: avance(130, 0, 0),
-  textos: 1, textosEnRepaso: true, listening: 0, vida: 0, ...extra });
+  textos: 1, textosEnRepaso: true, listening: 0, vida: 0,
+  reto: { hecho: false, dia: 0 }, speakingHoy: false, semanaSpeaking: null, ...extra });
 
 test('en el orden que él dijo, y se marca solo con la dosis del día', () => {
   const p = planDeHoy({}, HOY, cuentas());
-  assert.deepEqual(p.map(i => i.id), ['flash', 'grammar', 'exercises', 'texts', 'listening', 'life']);
-  assert.deepEqual(p.map(i => i.titulo), ['100 flashcards', 'Grammar · Unit 1 (A2)', 'Exercises · Unit 1 (A2)', 'Texts of the day', 'Listening · 15 min', 'My life · one round']);
+  assert.deepEqual(p.map(i => i.id), ['flash', 'talk', 'grammar', 'exercises', 'speaking', 'texts', 'listening', 'life']);
+  assert.deepEqual(p.map(i => i.titulo), ['100 flashcards', 'Speak 2 min · no script', 'Grammar · Unit 1 (A2)', 'Exercises · Unit 1 (A2)', 'Speaking Test · Unit 1 (A2)', 'Texts of the day', 'Listening · 15 min', 'My life · one round']);
   assert.ok(p.every(i => !i.hecho));
-  const listo = planDeHoy({}, HOY, cuentas({ flashcards: 100, gramatica: avance(60, 20, 20), ejercicios: avance(130, 40, 40), textos: 0, listening: 15, vida: 5 }));
+  const listo = planDeHoy({}, HOY, cuentas({ flashcards: 100, gramatica: avance(60, 20, 20), ejercicios: avance(130, 40, 40), textos: 0, listening: 15, vida: 5,
+    reto: { hecho: true, dia: 1 }, speakingHoy: true }));
   assert.ok(listo.every(i => i.hecho));
   const casi = planDeHoy({}, HOY, cuentas({ flashcards: 99, gramatica: avance(60, 19, 19), ejercicios: avance(130, 39, 39), listening: 14, vida: 4 }));
   assert.ok(casi.filter(i => i.id !== 'texts').every(i => !i.hecho), 'a uno de la meta, todavía no');
@@ -110,7 +112,8 @@ test('una unidad sin práctica de gramática (solo reglas) la marca él, de hoy 
 
 test('los textos solo salen si tiene textos en repaso; sin unidad, sin gramática ni ejercicios', () => {
   assert.ok(!planDeHoy({}, HOY, cuentas({ textosEnRepaso: false })).some(i => i.id === 'texts'), 'su compañera no tiene sus textos');
-  assert.deepEqual(planDeHoy({}, HOY, cuentas({ unidad: null })).map(i => i.id), ['flash', 'texts', 'listening', 'life']);
+  assert.deepEqual(planDeHoy({}, HOY, cuentas({ unidad: null })).map(i => i.id), ['flash', 'talk', 'texts', 'listening', 'life'],
+    'sin unidad tampoco hay Speaking Test');
 });
 
 test('cuenta lo de hoy: respuestas y minutos de podcast', () => {
@@ -123,7 +126,7 @@ test('con toda la unidad respondida queda anotada para pasar a la siguiente mañ
   const el = { innerHTML: '' };
   const st = { units: a2(), texts: [], podcastLog: [] };
   const { renderPlanHoy } = h.ejecutar(`${sintaxis}
-    ${[...FUNCIONES, 'renderPlanHoy'].map(f => h.extraerFuncion(f)).join('\n')}
+    ${[...FUNCIONES, 'renderPlanHoy', 'dateLocal', 'recChallengeRun', 'semanaDeSpeaking'].map(f => h.extraerFuncion(f)).join('\n')}
     return { renderPlanHoy };`, {
     ...base, state: st, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => 0, textReviewsDue: () => [],
@@ -151,7 +154,8 @@ test('arriba en el Dashboard, y cada renglón abre lo suyo', () => {
   assert.ok(fuente.indexOf('<div id="plan-hoy"></div>', hoy) < fuente.indexOf('<div id="text-review"></div>', hoy), 'lo primero de Today');
   assert.match(h.extraerFuncion('renderDashboard'), /^function renderDashboard\(\) \{[\s\S]*?\n  renderPlanHoy\(\);/);
   // Él pidió un botón "Open" a la vista en cada renglón.
-  assert.match(h.extraerFuncion('renderPlanHoy'), /<button class="btn \$\{i\.hecho \? 'btn-ghost' : 'btn-primary'\} btn-sm"[^>]*onclick="abrirDelPlan\('\$\{i\.id\}'\)">Open →<\/button>/);
+  // Azul en lo de sí o sí; en gris lo opcional (chica) y lo ya hecho.
+  assert.match(h.extraerFuncion('renderPlanHoy'), /<button class="btn \$\{i\.hecho \|\| chica \? 'btn-ghost' : 'btn-primary'\} btn-sm"[^>]*onclick="abrirDelPlan\('\$\{i\.id\}'\)">Open →<\/button>/);
   const abrir = h.extraerFuncion('abrirDelPlan');
   assert.match(abrir, /if \(id === 'flash'\) return openDailyReview\(\);/);
   // Entra directo a su pestaña: así no dibuja Today para cambiarla enseguida,

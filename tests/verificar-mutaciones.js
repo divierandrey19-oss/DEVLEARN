@@ -195,9 +195,82 @@ const MUTACIONES = [
     reemplazo: '',
   },
   {
-    nombre: 'reto de 20 días: que cualquier grabación corta cuente',
-    buscar: `secs >= 30 && markRecDay()`,
-    reemplazo: 'secs >= 3 && markRecDay()',
+    nombre: 'reto de 20 días: que grabar un texto (con guion) vuelva a contar',
+    buscar: `       * celular y lo chulea en el plan de hoy. */
+      renderTextReader();`,
+    reemplazo: `       * celular y lo chulea en el plan de hoy. */
+      if (secs >= 30) markRecDay();
+      renderTextReader();`,
+  },
+  {
+    nombre: 'reto de 20 días: volver a poner la tarjeta aparte en el Dashboard',
+    buscar: `      <div id="text-review"></div>
+`,
+    reemplazo: `      <div id="text-review"></div>
+      <div id="rec-challenge"></div>
+`,
+  },
+  {
+    nombre: 'Plan sí o sí: que los ejercicios vuelvan a ser obligatorios',
+    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar']);`,
+    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'exercises']);`,
+  },
+  {
+    nombre: 'Plan sí o sí: que la barra cuente también lo opcional',
+    buscar: `  const deber = items.filter(i => i.grupo === 'must');`,
+    reemplazo: `  const deber = items;`,
+  },
+  {
+    nombre: 'Plan sí o sí: el Speaking Test obligatorio todas las semanas',
+    buscar: `obligatorio: !!semana,`,
+    reemplazo: `obligatorio: true,`,
+  },
+  {
+    nombre: 'Plan sí o sí: que una presentación oral cuente como semana de speaking',
+    buscar: `  if (!examen || !/SPEAKING/i.test(examen.title) || !sched[examen.id]) return null;`,
+    reemplazo: `  if (!examen || !sched[examen.id]) return null;`,
+  },
+  {
+    nombre: 'Plan sí o sí: la semana del speaking de un mes entero',
+    buscar: `  return dias <= 7 ? { dias, fecha: sched[examen.id] } : null;`,
+    reemplazo: `  return dias <= 30 ? { dias, fecha: sched[examen.id] } : null;`,
+  },
+  {
+    nombre: 'Plan sí o sí: que hablar 2 minutos no se pueda desmarcar',
+    buscar: `    else { state.recDays = (state.recDays || []).filter(d => d !== hoy); save(); }`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Plan sí o sí: que tocar el texto de hablar lo desmarque',
+    buscar: `    if (!(state.recDays || []).includes(todayLocal())) marcarPlan('talk');`,
+    reemplazo: `    marcarPlan('talk');`,
+  },
+  {
+    nombre: 'Plan sí o sí: que hablar 2 minutos se guarde en planHoy y no en el reto',
+    buscar: `  if (marca === 'talk') {
+    if (markRecDay())`,
+    reemplazo: `  if (false) {
+    if (markRecDay())`,
+  },
+  {
+    nombre: 'Plan sí o sí: que lo opcional vuelva a verse azul como lo obligatorio',
+    buscar: "${i.hecho || chica ? 'btn-ghost' : 'btn-primary'} btn-sm\" style=\"flex-shrink:0;font-size:0.72rem;padding:5px 10px;\" onclick=\"abrirDelPlan(",
+    reemplazo: "${i.hecho ? 'btn-ghost' : 'btn-primary'} btn-sm\" style=\"flex-shrink:0;font-size:0.72rem;padding:5px 10px;\" onclick=\"abrirDelPlan(",
+  },
+  {
+    nombre: 'Speaking Test: que terminarlo no quede anotado',
+    buscar: `  if (total > 0) marcarSpeakingHoy();`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Speaking Test: anotar el mismo día dos veces',
+    buscar: `  if (state.speakingDays.includes(hoy)) return false;`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Speaking Test: que la nube pise los días de este celular',
+    buscar: `    state.speakingDays = [...new Set([...localSpkDays, ...(imported.speakingDays || [])])].sort();`,
+    reemplazo: `    state.speakingDays = imported.speakingDays || [];`,
   },
   {
     nombre: 'reto de 20 días: que la nube pise los días de este celular',
