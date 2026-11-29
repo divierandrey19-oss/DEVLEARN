@@ -76,8 +76,8 @@ const cuentas = (extra = {}) => ({ unidad: { key: 'a2_1', b1: false }, flashcard
 
 test('en el orden que él dijo, y se marca solo con la dosis del día', () => {
   const p = planDeHoy({}, HOY, cuentas());
-  assert.deepEqual(p.map(i => i.id), ['flash', 'talk', 'grammar', 'exercises', 'speaking', 'texts', 'listening', 'life']);
-  assert.deepEqual(p.map(i => i.titulo), ['100 flashcards', 'Speak 2 min · no script', 'Grammar · Unit 1 (A2)', 'Exercises · Unit 1 (A2)', 'Speaking Test · Unit 1 (A2)', 'Texts of the day', 'Listening · 15 min', 'My life · one round']);
+  assert.deepEqual(p.map(i => i.id), ['flash', 'talk', 'grammar', 'texts', 'exercises', 'speaking', 'listening', 'life']);
+  assert.deepEqual(p.map(i => i.titulo), ['100 flashcards', 'Speak 2 min · no script', 'Grammar · Unit 1 (A2)', 'Texts of the day', 'Exercises · Unit 1 (A2)', 'Speaking Test · Unit 1 (A2)', 'Listening · 15 min', 'My life · one round']);
   assert.ok(p.every(i => !i.hecho));
   const listo = planDeHoy({}, HOY, cuentas({ flashcards: 100, gramatica: avance(60, 20, 20), ejercicios: avance(130, 40, 40), textos: 0, listening: 15, vida: 5,
     reto: { hecho: true, dia: 1 }, speakingHoy: true }));
@@ -130,7 +130,7 @@ test('con toda la unidad respondida queda anotada para pasar a la siguiente mañ
     return { renderPlanHoy };`, {
     ...base, state: st, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => 0, textReviewsDue: () => [],
-    textInReview: () => false, vidaHoy: () => 0, escapeHtml: x => String(x),
+    textInReview: () => false, vidaHoy: () => 0, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
   });
   renderPlanHoy();
   assert.deepEqual(st.planDiario, { unidad: 'a2_1', desde: HOY, terminada: null }, 'empieza hoy con la Unit 1');

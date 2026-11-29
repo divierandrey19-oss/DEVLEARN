@@ -188,8 +188,7 @@ test('el Dashboard muestra el texto que toca hoy', () => {
   assert.match(fuente, /<div id="text-review"><\/div>/);
   assert.match(h.extraerFuncion('renderDashboard'), /\n  renderTextReview\(\);\n/);
   const tarjeta = h.extraerFuncion('renderTextReview');
-  assert.match(tarjeta, /confirmarRecordado\('\$\{t\.id\}'\)/, 'recordado: pregunta antes y luego marca');
-  assert.match(tarjeta, /markTextReview\('\$\{t\.id\}', false\)/);
+  assert.match(tarjeta, /onclick="markTextReview\('\$\{t\.id\}', true\)">✓ Practiced</, 'un solo botón: lo practicó');
 });
 
 // ── Tocó "I remembered it" por error (6 de octubre) ────────────────────────
@@ -209,36 +208,49 @@ test('el que marcó "I remembered it" hoy queda a la vista, y se puede cambiar a
   assert.deepEqual(m.textosRecordadosHoy(m.state.texts, HOY), [], '"I forgot parts" no sale: no hay nada que corregir');
 });
 
-test('la tarjeta del Dashboard muestra los de hoy con Open e I forgot parts, haya o no algo pendiente', () => {
+test('la tarjeta del Dashboard muestra los de hoy con Open y Undo, haya o no algo pendiente', () => {
   const tarjeta = h.extraerFuncion('renderTextReview');
   assert.match(tarjeta, /const marcados = textosRecordadosHoy\(state\.texts, hoy\)/);
-  assert.match(tarjeta, /onclick="markTextReview\('\$\{m\.id\}', false\)">↩ I forgot parts</);
+  assert.match(tarjeta, /onclick="deshacerPractica\('\$\{m\.id\}'\)">↩ Undo</);
   assert.match(tarjeta, /onclick="openText\('\$\{m\.id\}'\)">▶ Open</);
   assert.equal(tarjeta.split('${marcados}').length - 1, 2, 'con algo pendiente y sin nada pendiente');
 });
 
-// ── "I remembered it" pregunta antes (7 de octubre) ───────────────────────
+// ── «✓ Practiced» (29 de noviembre) ────────────────────────────────────
+// "No es aprendérmelo, sino repasarlo": lo practica con shadowing en Ensayo.
+// Un solo botón, que lo espacia como "I remembered it"; Undo por si fue sin querer.
 
-test('"I remembered it" pide confirmación; si cancela, no se marca nada', () => {
-  const t = { id: 'a', title: 'U9 · pág 100 - 101', mastered: true, review: { step: 0, due: HOY, last: null } };
-  const state = { texts: [t] };
-  const marcados = [], preguntas = [];
-  let respuesta = false;
-  const { confirmarRecordado } = h.ejecutar(`${h.extraerFuncion('confirmarRecordado')} return { confirmarRecordado };`, {
-    state, confirm: m => { preguntas.push(m); return respuesta; }, markTextReview: (id, r) => marcados.push([id, r]) });
-  confirmarRecordado('a');
-  assert.deepEqual(marcados, [], 'canceló: no se marca');
-  assert.match(preguntas[0] || '', /U9 · pág 100 - 101/, 'dice cuál texto');
-  respuesta = true;
-  confirmarRecordado('a');
-  assert.deepEqual(marcados, [['a', true]]);
+test('«✓ Practiced» es el único botón, en el Dashboard y en My texts', () => {
+  const fuente = h.fuente();
+  assert.equal(fuente.split(`onclick="markTextReview('\${t.id}', true)">✓ Practiced</button>`).length - 1, 2);
+  assert.doesNotMatch(fuente, /confirmarRecordado|>✅ I remembered it<|>🔁 I forgot parts<|>↩ I forgot parts</, 'ningún botón de antes');
 });
 
-test('"I remembered it" confirma en el Dashboard y en My texts; "I forgot parts" no pregunta', () => {
-  const fuente = h.fuente();
-  assert.equal(fuente.split(`onclick="confirmarRecordado('\${t.id}')">✅ I remembered it`).length - 1, 2);
-  assert.doesNotMatch(fuente, /markTextReview\('\$\{t\.id\}', true\)/);
-  assert.match(h.extraerFuncion('renderTextReview'), /onclick="markTextReview\('\$\{t\.id\}', false\)">🔁 I forgot parts/);
+test('Undo lo deja como estaba, solo el mismo día', () => {
+  const t = { id: 'a', title: 'U9 · pág 100 - 101', mastered: true, review: { step: 2, due: HOY, last: '2026-09-23' } };
+  const m = montar({ texts: [t] });
+  const { deshacerPractica } = h.ejecutar(`${h.extraerFuncion('deshacerPractica')} return { deshacerPractica };`, {
+    state: m.state, todayLocal: () => HOY, save() {}, renderTexts() {}, renderTextReview() {}, renderPlanHoy() {}, toast() {} });
+  m.markTextReview('a', true);
+  assert.equal(t.review.step, 3);
+  assert.equal(t.review.due, '2026-10-14', 'practicado: vuelve en 14 días');
+  assert.deepEqual(m.textosRecordadosHoy(m.state.texts, HOY).map(x => x.id), ['a']);
+  deshacerPractica('a');
+  assert.deepEqual(t.review, { step: 2, due: HOY, last: '2026-09-23' }, 'exactamente como estaba');
+  assert.deepEqual(m.textosRecordadosHoy(m.state.texts, HOY), []);
+  // Otro día ya no se deshace.
+  m.markTextReview('a', true);
+  const otroDia = h.ejecutar(`${h.extraerFuncion('deshacerPractica')} return { deshacerPractica };`, {
+    state: m.state, todayLocal: () => '2026-10-02', save() {}, renderTexts() {}, renderTextReview() {}, renderPlanHoy() {}, toast() {} });
+  otroDia.deshacerPractica('a');
+  assert.equal(t.review.step, 3, 'el día siguiente ya no se deshace');
+  // Cuando vuelve a tocarle (en 14 días) y lo practica otra vez, lo guardado
+  // para deshacer es solo el de ese día: no arrastra el "antes" del anterior.
+  const vuelve = montar({ texts: m.state.texts, hoy: t.review.due });
+  assert.ok(t.review.prev, 'el de hoy sí guarda su antes');
+  vuelve.markTextReview('a', true);
+  assert.equal(t.review.prev.step, 3);
+  assert.equal(t.review.prev.prev, undefined, 'no se encadena');
 });
 
 // ── El plan para el speaking del 16 de octubre (pedido el 13) ─────────────

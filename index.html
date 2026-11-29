@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-11-29b -->
+<!-- DEVLEARN_BUILD: 2026-11-29c -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4913,7 +4913,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-11-29b';
+const APP_BUILD = '2026-11-29c';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -15064,8 +15064,14 @@ function planDeHoy(st, hoy, c) {
       detalle: c.speakingHoy ? 'Done today' : cuando, hecho: !!c.speakingHoy });
   }
   if (c.textosEnRepaso) {
+    // 3 al día, sí o sí (29 de noviembre): repasarlos con shadowing, no todos
+    // los atrasados de una vez (tenía 21).
+    const dosisTextos = 3;
+    const hechosT = c.textosHoy || 0;
     items.push({ id: 'texts', icono: '📝', titulo: 'Texts of the day',
-      detalle: c.textos ? `${c.textos} to review` : 'Nothing left for today', hecho: c.textos === 0 });
+      detalle: !c.textos && !hechosT ? 'Nothing left for today'
+        : `${hechosT} / ${Math.min(dosisTextos, hechosT + c.textos)} today${c.textos ? ` · ${c.textos} waiting` : ''}`,
+      hecho: hechosT >= dosisTextos || c.textos === 0 });
   }
   items.push({ id: 'listening', marca: 'listening', icono: '🎧', titulo: 'Listening · 15 min',
     detalle: c.listening ? `${c.listening} min today` : 'A podcast, or a dictation in My texts',
@@ -15074,10 +15080,10 @@ function planDeHoy(st, hoy, c) {
     detalle: c.vida ? `${c.vida} cards today` : 'Your shop and your home',
     hecho: !!marcas.life || c.vida >= 5 });
   /* "Un Today que realmente sea sí o sí, y otro de lo que hago si quiero"
-   * (29 de noviembre). Sí o sí: las flashcards, hablar 2 minutos, la gramática
-   * y, la semana de un speaking, el Speaking Test. Lo demás, si le queda
-   * tiempo. El orden dentro de cada grupo es el de siempre. */
-  const SIEMPRE = new Set(['flash', 'talk', 'grammar']);
+   * (29 de noviembre). Sí o sí: las flashcards, hablar 2 minutos, la gramática,
+   * 3 textos y, la semana de un speaking, el Speaking Test. Lo demás, si le
+   * queda tiempo. El orden dentro de cada grupo es el de siempre. */
+  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts']);
   items.forEach(i => { i.grupo = SIEMPRE.has(i.id) || i.obligatorio ? 'must' : 'extra'; delete i.obligatorio; });
   return [...items.filter(i => i.grupo === 'must'), ...items.filter(i => i.grupo === 'extra')];
 }
@@ -15116,6 +15122,7 @@ function renderPlanHoy() {
     gramatica: avance ? avance.gramatica : null,
     ejercicios: avance ? avance.ejercicios : null,
     textos: textReviewsDue(state.texts, hoy).length,
+    textosHoy: textosRecordadosHoy(state.texts, hoy).length,
     textosEnRepaso: (state.texts || []).some(t => t && t.mastered && textInReview(t)),
     listening: minutosDeListening(state, hoy),
     vida: vidaHoy(hoy),
@@ -17350,8 +17357,7 @@ function renderTexts() {
             </button>
             ${toca && toca <= hoy ? `
               <div style="display:flex;gap:8px;margin-top:8px;">
-                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmarRecordado('${t.id}')">✅ I remembered it</button>
-                <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="markTextReview('${t.id}', false)">🔁 I forgot parts</button>
+                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="markTextReview('${t.id}', true)">✓ Practiced</button>
               </div>` : ''}
           </div>`; }).join('') : ''}
       </div>`;
@@ -17555,33 +17561,44 @@ function textReviewWhen(due, hoy) {
   return n === 1 ? 'tomorrow' : `in ${n} days`;
 }
 
-/* "I remembered it" pregunta antes: él se equivoca seguido de botón (7 de
- * octubre), y marcarlo por error lo manda días lejos sin habérselo sabido.
- * "I forgot parts" no pregunta: equivocarse ahí solo lo trae mañana. */
-function confirmarRecordado(id) {
-  const t = (state.texts || []).find(x => x.id === id);
-  if (!t) return;
-  if (!confirm(`Are you sure you remembered "${t.title || 'this text'}"?\n\nTap OK only if you said it from memory, without looking. If not, tap Cancel and choose "I forgot parts".`)) return;
-  markTextReview(id, true);
-}
-
+/* "No es aprendérmelo, sino repasarlo" (29 de noviembre): ya no dice el texto
+ * de memoria, lo repasa con shadowing en Ensayo. Un solo botón, «✓ Practiced»
+ * (recordado = true), que lo espacia igual que antes. Se guarda cómo estaba
+ * (review.prev) para que «↩ Undo» lo devuelva si lo tocó sin querer. */
 function markTextReview(id, recordado) {
   const t = (state.texts || []).find(x => x.id === id);
   if (!textReviewDue(t)) return;
+  const antes = { ...t.review };
+  delete antes.prev;
   const dias = scheduleTextReview(t, recordado, todayLocal());
+  if (recordado) t.review.prev = antes;
   t.markedAt = Date.now();
   save();
   renderTexts();
   renderTextReview();
   renderPlanHoy();   // para que el renglón de los textos baje con cada uno
   toast(recordado
-    ? `✅ Great! Next review in ${dias} day${dias === 1 ? '' : 's'}`
+    ? `✅ Practiced! Next review in ${dias} day${dias === 1 ? '' : 's'}`
     : '🔁 No problem — it comes back tomorrow');
 }
 
-/* Los que hoy marcó "I remembered it". El 6 de octubre tocó ese botón por
- * error, la tarjeta pasó al siguiente texto y ya no sabía cuál había sido.
- * Quedan a la vista el resto del día, con la opción de cambiarlo. */
+// Lo marcó sin querer: vuelve a como estaba antes de tocar «✓ Practiced» hoy.
+function deshacerPractica(id) {
+  const t = (state.texts || []).find(x => x.id === id);
+  if (!t || !t.review || !t.review.prev || t.review.last !== todayLocal()) return;
+  t.review = t.review.prev;
+  t.markedAt = Date.now();
+  save();
+  renderTexts();
+  renderTextReview();
+  renderPlanHoy();
+  toast("↩ Undone — it's back in today's review");
+}
+
+/* Los que hoy marcó «✓ Practiced» (antes "I remembered it"). El 6 de octubre
+ * tocó ese botón por error, la tarjeta pasó al siguiente texto y ya no sabía
+ * cuál había sido. Quedan a la vista el resto del día, con «↩ Undo». También
+ * cuentan los 3 del plan de hoy. */
 function textosRecordadosHoy(texts, hoy) {
   return (texts || []).filter(t => textReviewDue(t) && t.review.last === hoy && t.review.step > 0);
 }
@@ -17602,9 +17619,9 @@ function renderTextReview() {
   const caja = 'border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:12px 16px;margin-bottom:14px;';
   const marcados = textosRecordadosHoy(state.texts, hoy).map(m => `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.72rem;color:var(--text-3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-        <span style="flex:1;min-width:160px;">✅ Today you remembered <b style="color:var(--text-2);">${escapeHtml(m.title || 'Text')}</b></span>
+        <span style="flex:1;min-width:160px;">✅ Practiced today: <b style="color:var(--text-2);">${escapeHtml(m.title || 'Text')}</b></span>
         <button class="btn btn-ghost btn-sm" style="font-size:0.7rem;padding:4px 10px;" onclick="openText('${m.id}')">▶ Open</button>
-        <button class="btn btn-ghost btn-sm" style="font-size:0.7rem;padding:4px 10px;" onclick="markTextReview('${m.id}', false)">↩ I forgot parts</button>
+        <button class="btn btn-ghost btn-sm" style="font-size:0.7rem;padding:4px 10px;" onclick="deshacerPractica('${m.id}')">↩ Undo</button>
       </div>`).join('');
 
   if (!due.length) {
@@ -17633,13 +17650,12 @@ function renderTextReview() {
         <div style="flex:1;min-width:0;">
           <div style="font-size:0.72rem;color:var(--text-3);">Text review · ${due.length} due today</div>
           <div style="font-weight:800;font-size:1.05rem;">${escapeHtml(t.title || 'Text')}</div>
-          <div style="font-size:0.72rem;color:var(--text-3);">Say it from memory first. Then open it and check.</div>
+          <div style="font-size:0.72rem;color:var(--text-3);">Open it, practice it with shadowing (🎧 Ensayo), then tap ✓ Practiced.</div>
         </div>
         <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openText('${t.id}')">▶ Open</button>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmarRecordado('${t.id}')">✅ I remembered it</button>
-        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="markTextReview('${t.id}', false)">🔁 I forgot parts</button>
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="markTextReview('${t.id}', true)">✓ Practiced</button>
       </div>
       ${resto ? `<div style="font-size:0.7rem;color:var(--text-3);margin-top:8px;">+${resto} more due today</div>` : ''}
       ${marcados}
