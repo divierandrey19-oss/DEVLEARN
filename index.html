@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-11-25a -->
+<!-- DEVLEARN_BUILD: 2026-11-29a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4913,7 +4913,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-11-25a';
+const APP_BUILD = '2026-11-29a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -18103,6 +18103,11 @@ function renderTextReader() {
         <button class="btn btn-ghost" style="padding:12px 12px;" onclick="repeatSentence()" title="Repeat this sentence">🔁</button>
         <button class="btn btn-ghost" style="padding:12px 10px;font-size:0.78rem;" onclick="cycleShadowRate()" title="Speed">${st.rate}×</button>
       </div>
+      ${st.kind === 'text' ? `
+      <a id="tx-ensayo" href="${ensayoUrl()}#pegar" target="_blank" rel="noopener" onclick="ensayarConVozIA()"
+        style="display:block;text-align:center;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);font-size:0.82rem;font-weight:600;text-decoration:none;">
+        🎧 Ensayar con voz IA
+      </a>` : ''}
       ${recSupported() ? `
       <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
         <button class="btn btn-sm" onclick="toggleRecord()" style="flex:1;padding:10px;font-size:0.8rem;${grabando
@@ -18521,6 +18526,38 @@ function toggleBreathing() {
   save();
   Sound.tap();
   renderTextReader();
+}
+
+/* Ensayo con voz de IA (29 de noviembre). Él quería sus textos como "Ensayo
+ * Cartagena": bloque por bloque, «Repetir conmigo», palabras para practicar y
+ * una voz de IA en vez de la del celular. Esa voz solo existe en las páginas de
+ * Claude (la API que usa la app no habla), así que el ensayo vive en una página
+ * suya en claude.ai, "Ensayo de textos". Un enlace no le puede pasar el texto
+ * (solo un nombre corto, #pegar): el botón lo copia y allá se pega. Función y
+ * no const, para que ningún orden de arranque la deje sin definir. */
+function ensayoUrl() {
+  return 'https://claude.ai/artifact/4Ufy4xijQ8eRS5Lm7h2MzU';
+}
+
+/* Lo que se copia: el texto con su traducción y sus renglones, para que el
+ * ensayo arme los mismos bloques y no tenga que pedirle el español a Claude. */
+function ensayoPayload(t) {
+  return JSON.stringify({ devlearn: 1, id: t.id || '', title: t.title || '', en: t.body || '', es: t.trans || '' });
+}
+
+/* El enlace se abre solo (es un <a>); aquí solo se copia, dentro del mismo
+ * toque, que es cuando el navegador deja escribir en el portapapeles. */
+function ensayarConVozIA() {
+  const t = readerItem();
+  if (!t) return;
+  const noCopio = () => toast('No se pudo copiar. En el Ensayo, pega el texto a mano.');
+  try {
+    navigator.clipboard.writeText(ensayoPayload(t)).then(
+      () => toast('📋 Copiado. En el Ensayo: mantén presionado el cuadro y toca Pegar'),
+      noCopio);
+  } catch (e) {
+    noCopio();
+  }
 }
 
 function closeTextReader() {

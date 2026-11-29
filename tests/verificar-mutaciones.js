@@ -576,6 +576,16 @@ const MUTACIONES = [
     reemplazo: `if (t.body && true) t.body = t.body.replace(viejoEN, nuevoEN);`,
   },
   {
+    nombre: 'Ensayo con voz IA: que se copie sin la traducción',
+    buscar: `en: t.body || '', es: t.trans || '' });`,
+    reemplazo: `en: t.body || '' });`,
+  },
+  {
+    nombre: 'Ensayo con voz IA: que el enlace no abra el cuadro de pegar',
+    buscar: `href="\${ensayoUrl()}#pegar"`,
+    reemplazo: `href="\${ensayoUrl()}"`,
+  },
+  {
     nombre: 'Respirar: que la marca ya no dependa del toggle',
     buscar: `if (st.breathing && /[,;:]$/.test(tok)) out +=`,
     reemplazo: `if (true && /[,;:]$/.test(tok)) out +=`,
