@@ -5,10 +5,11 @@
  * como otras. Quiero un Today que realmente sea sí o sí, y uno de lo que hago
  * si quiero o de vez en cuando." Quedó así:
  *   Sí o sí: 100 flashcards, hablar 2 minutos sin guion (lo graba en su celular
- *   y lo chulea: es el reto de 20 días), la gramática de la unidad y, la semana
- *   antes de un speaking, el Speaking Test.
- *   Si le queda tiempo: ejercicios, textos, listening y My life (y el Speaking
- *   Test las demás semanas).
+ *   y lo chulea: es el reto de 20 días), la gramática de la unidad, 3 textos
+ *   (repasados con shadowing, «✓ Practiced») y, la semana antes de un
+ *   speaking, el Speaking Test.
+ *   Si le queda tiempo: ejercicios, listening y My life (y el Speaking Test
+ *   las demás semanas).
  * La barra y el "🎉 Done for today!" cuentan solo lo de sí o sí. El Speaking
  * Test ahora queda anotado al terminarlo (speakingDays), para marcarse solo.
  */
@@ -39,18 +40,18 @@ const cuentas = (extra = {}) => ({ unidad: { key: 'a2_6', b1: false }, flashcard
   reto: { hecho: false, dia: 1 }, speakingHoy: false, semanaSpeaking: null, ...extra });
 const grupo = (p, g) => p.filter(i => i.grupo === g).map(i => i.id);
 
-test('sí o sí: flashcards, hablar 2 minutos y la gramática; lo demás, si le queda tiempo', () => {
+test('sí o sí: flashcards, hablar 2 minutos, la gramática y 3 textos; lo demás, si le queda tiempo', () => {
   const p = f.planDeHoy({}, HOY, cuentas());
-  assert.deepEqual(grupo(p, 'must'), ['flash', 'talk', 'grammar']);
-  assert.deepEqual(grupo(p, 'extra'), ['exercises', 'speaking', 'texts', 'listening', 'life']);
+  assert.deepEqual(grupo(p, 'must'), ['flash', 'talk', 'grammar', 'texts']);
+  assert.deepEqual(grupo(p, 'extra'), ['exercises', 'speaking', 'listening', 'life']);
   assert.deepEqual(p.map(i => i.id), [...grupo(p, 'must'), ...grupo(p, 'extra')], 'primero los de sí o sí');
   assert.ok(p.every(i => !('obligatorio' in i)), 'no queda la marca interna');
 });
 
 test('la semana antes de un speaking, el Speaking Test pasa a sí o sí', () => {
   const p = f.planDeHoy({}, HOY, cuentas({ semanaSpeaking: { dias: 3, fecha: '2026-12-02' } }));
-  assert.deepEqual(grupo(p, 'must'), ['flash', 'talk', 'grammar', 'speaking']);
-  assert.deepEqual(grupo(p, 'extra'), ['exercises', 'texts', 'listening', 'life']);
+  assert.deepEqual(grupo(p, 'must'), ['flash', 'talk', 'grammar', 'speaking', 'texts']);
+  assert.deepEqual(grupo(p, 'extra'), ['exercises', 'listening', 'life']);
   const s = dias => f.planDeHoy({}, HOY, cuentas({ semanaSpeaking: { dias } })).find(i => i.id === 'speaking');
   assert.equal(s(3).detalle, 'Your speaking test is in 3 days');
   assert.equal(s(1).detalle, 'Your speaking test is tomorrow');
@@ -98,7 +99,7 @@ test('la barra y el "listo" cuentan solo lo de sí o sí', () => {
     return { renderPlanHoy };`, {
     ...base, state, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => repasadas, textReviewsDue: () => [],
-    textInReview: () => false, vidaHoy: () => 0, escapeHtml: x => String(x),
+    textInReview: () => false, vidaHoy: () => 0, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
   });
   renderPlanHoy();
   assert.match(el.innerHTML, /✅ Must do today/);
@@ -116,6 +117,38 @@ test('la barra y el "listo" cuentan solo lo de sí o sí', () => {
   // El renglón de hablar no tiene "Open": se chulea.
   assert.match(el.innerHTML, /onclick="marcarPlan\('talk'\)">✓ Done<\/button>/);
   assert.doesNotMatch(el.innerHTML, /abrirDelPlan\('talk'\)">Open →/);
+});
+
+test('textos: 3 al día, aunque haya 21 esperando', () => {
+  const t = x => f.planDeHoy({}, HOY, cuentas(x)).find(i => i.id === 'texts');
+  assert.equal(t({ textos: 21, textosHoy: 0 }).detalle, '0 / 3 today · 21 waiting');
+  assert.ok(!t({ textos: 19, textosHoy: 2 }).hecho, 'a uno de la dosis, todavía no');
+  assert.ok(t({ textos: 18, textosHoy: 3 }).hecho, 'con 3 practicados, listo');
+  assert.equal(t({ textos: 18, textosHoy: 3 }).detalle, '3 / 3 today · 18 waiting');
+  assert.equal(t({ textos: 1, textosHoy: 1 }).detalle, '1 / 2 today · 1 waiting', 'si quedan menos de 3, la dosis es lo que hay');
+  assert.ok(t({ textos: 0, textosHoy: 1 }).hecho, 'no queda ninguno: listo');
+  assert.equal(t({ textos: 0, textosHoy: 0 }).detalle, 'Nothing left for today');
+  assert.equal(t({ textos: 5 }).grupo, 'must');
+});
+
+test('el renglón de textos cuenta los que practicó hoy', () => {
+  const el = { innerHTML: '' };
+  const units = { a2_6: { key: 'a2_6', lid: 'a2', uid: 6, batches: [{ grammar: [{ drillSentences: [{}] }] }] } };
+  const state = { units, texts: [{ id: 't', mastered: true }], podcastLog: [], recDays: [], speakingDays: [], classesDone: [], classSchedule: {} };
+  let practicados = [];
+  const { renderPlanHoy } = h.ejecutar(`${sintaxis}
+    ${[...FUNCIONES, 'renderPlanHoy'].map(x => h.extraerFuncion(x)).join('\n')}
+    return { renderPlanHoy };`, {
+    ...base, state, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
+    todayLocal: () => HOY, save: () => {}, repasadasHoy: () => 0, textReviewsDue: () => Array(18).fill({}),
+    textInReview: () => true, vidaHoy: () => 0, escapeHtml: x => String(x), textosRecordadosHoy: () => practicados,
+  });
+  renderPlanHoy();
+  assert.match(el.innerHTML, /0 \/ 3 today · 18 waiting/);
+  practicados = [{}, {}, {}];
+  renderPlanHoy();
+  assert.match(el.innerHTML, /3 \/ 3 today · 18 waiting/);
+  assert.match(el.innerHTML, /text-decoration:line-through;">📝 Texts of the day/, 'con 3 practicados queda tachado');
 });
 
 test('chulear hablar suma un día al reto; tocarlo otra vez lo quita', () => {

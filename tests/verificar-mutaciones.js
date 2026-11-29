@@ -212,8 +212,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Plan sí o sí: que los ejercicios vuelvan a ser obligatorios',
-    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar']);`,
-    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'exercises']);`,
+    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts']);`,
+    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts', 'exercises']);`,
   },
   {
     nombre: 'Plan sí o sí: que la barra cuente también lo opcional',
@@ -256,6 +256,53 @@ const MUTACIONES = [
     nombre: 'Plan sí o sí: que lo opcional vuelva a verse azul como lo obligatorio',
     buscar: "${i.hecho || chica ? 'btn-ghost' : 'btn-primary'} btn-sm\" style=\"flex-shrink:0;font-size:0.72rem;padding:5px 10px;\" onclick=\"abrirDelPlan(",
     reemplazo: "${i.hecho ? 'btn-ghost' : 'btn-primary'} btn-sm\" style=\"flex-shrink:0;font-size:0.72rem;padding:5px 10px;\" onclick=\"abrirDelPlan(",
+  },
+  {
+    nombre: 'Textos: que vuelvan a ser opcionales en el plan',
+    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts']);`,
+    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar']);`,
+  },
+  {
+    nombre: 'Textos: que la dosis vuelva a ser todos los atrasados (21)',
+    buscar: `      hecho: hechosT >= dosisTextos || c.textos === 0 });`,
+    reemplazo: `      hecho: c.textos === 0 });`,
+  },
+  {
+    nombre: 'Textos: que la dosis sea 5 y no los 3 que escogió',
+    buscar: `    const dosisTextos = 3;`,
+    reemplazo: `    const dosisTextos = 5;`,
+  },
+  {
+    nombre: 'Textos: que el plan no cuente los practicados hoy',
+    buscar: `    textosHoy: textosRecordadosHoy(state.texts, hoy).length,`,
+    reemplazo: `    textosHoy: 0,`,
+  },
+  {
+    nombre: 'Textos: que «✓ Practiced» del Dashboard vuelva a mandarlo para mañana',
+    buscar: `margin-top:10px;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="markTextReview('\${t.id}', true)">✓ Practiced</button>`,
+    reemplazo: `margin-top:10px;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="markTextReview('\${t.id}', false)">✓ Practiced</button>`,
+  },
+  {
+    nombre: 'Textos: no guardar cómo estaba antes de «✓ Practiced»',
+    buscar: `  if (recordado) t.review.prev = antes;`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Textos: que Undo no devuelva el texto',
+    buscar: `  t.review = t.review.prev;`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Textos: que Undo funcione cualquier otro día',
+    buscar: `!t.review.prev || t.review.last !== todayLocal()) return;`,
+    reemplazo: `!t.review.prev) return;`,
+  },
+  {
+    nombre: 'Textos: que el "antes" guardado arrastre otro "antes"',
+    buscar: `  delete antes.prev;`,
+    reemplazo: ``,
   },
   {
     nombre: 'Speaking Test: que terminarlo no quede anotado',
@@ -1632,11 +1679,6 @@ let _unidadesTextoEnRepaso = [9, 10];`,
     reemplazo: `t.review.last === hoy);`,
   },
   {
-    nombre: 'que "I remembered it" vuelva a marcar sin preguntar',
-    buscar: `  if (!confirm(\`Are you sure you remembered "\${t.title || 'this text'}"?`,
-    reemplazo: `  if (!true || !(\`Are you sure you remembered "\${t.title || 'this text'}"?`,
-  },
-  {
     nombre: 'que el plan del speaking no adelante ningún texto',
     buscar: `  return pendiente && pendiente < due ? pendiente : due;`,
     reemplazo: `  return due;`,
@@ -1660,11 +1702,6 @@ let _unidadesTextoEnRepaso = [9, 10];`,
     nombre: 'que My texts no muestre los botones en los textos del plan',
     buscar: `            \${toca && toca <= hoy ? \``,
     reemplazo: `            \${textReviewDue(t) && t.review.due <= hoy ? \``,
-  },
-  {
-    nombre: 'que cancelar la confirmación igual marque el texto',
-    buscar: `If not, tap Cancel and choose "I forgot parts".\`)) return;`,
-    reemplazo: `If not, tap Cancel and choose "I forgot parts".\`));`,
   },
   {
     nombre: 'que el aviso de restaurar vuelva a listar las 112 páginas una por una',
