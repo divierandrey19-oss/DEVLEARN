@@ -38,6 +38,7 @@ function unir(local, nube) {
     ${h.extraerFuncion('mergeTexts')}
     ${h.extraerFuncion('unirFechasDeClase')}
     ${h.extraerFuncion('fechaMasReciente')}
+    ${h.extraerFuncion('unirPlanHoy')}
     ${funcionDeVentana('_mergeCloudState')}
     window._mergeCloudState(nube);
   `, {
@@ -310,4 +311,21 @@ test('si la descargó en el otro aparato, esa fecha llega aquí', () => {
   assert.equal(r.lastExport, '2026-10-16');
   const nunca = unir({ ...unidad }, { ...unidad });
   assert.equal(nunca.lastExport, undefined, 'si nunca descargó, sigue sin fecha');
+});
+
+// ---------------------------------------------------------------------------
+// 1 de diciembre: chuleó 🎧 Listening en el celular y un minuto después ya no
+// estaba. La copia de la nube (la del computador) no traía la marca, y el
+// bucle que copia los campos de la nube le pisaba planHoy entero.
+// ---------------------------------------------------------------------------
+
+test('el ✓ de Listening sobrevive a la copia vieja de la nube (con el merge de verdad)', () => {
+  const celular = { ...unidad, planHoy: { fecha: '2026-12-01', hechos: { listening: true }, at: { listening: 2000 } } };
+  const computador = { ...unidad, planHoy: { fecha: '2026-12-01', hechos: { life: true }, at: { life: 1500 } } };
+  const r = unir(celular, computador);
+  assert.deepEqual(r.planHoy.hechos, { listening: true, life: true }, 'las dos marcas, la de cada aparato');
+  // Y el resto del merge sigue corriendo después de unir el plan.
+  const conFecha = unir({ ...celular, lastExport: '2026-12-01' }, { ...computador, lastExport: '2026-11-20' });
+  assert.equal(conFecha.lastExport, '2026-12-01');
+  assert.ok(conFecha.planHoy.hechos.listening);
 });

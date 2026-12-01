@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-11-29c -->
+<!-- DEVLEARN_BUILD: 2026-12-01a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4741,6 +4741,7 @@ window._mergeCloudState = function(cloud) {
     const localClasses   = [...(state.classesDone || [])];
     const localRecDays   = [...(state.recDays || [])];
     const localSpkDays   = [...(state.speakingDays || [])];
+    const localPlanHoy   = state.planHoy ? JSON.parse(JSON.stringify(state.planHoy)) : null;
     const localSchedule  = { ...(state.classSchedule || {}) };
     const localScheduleAt = { ...(state.classScheduleAt || {}) };
     const localMistakes  = [...(state.mistakeLog || [])];
@@ -4881,6 +4882,7 @@ window._mergeCloudState = function(cloud) {
     state.classesDone = [...new Set([...(localClasses), ...(imported.classesDone || [])])];
     state.recDays = [...new Set([...localRecDays, ...(imported.recDays || [])])].sort();
     state.speakingDays = [...new Set([...localSpkDays, ...(imported.speakingDays || [])])].sort();
+    state.planHoy = unirPlanHoy(localPlanHoy, imported.planHoy);
     {
       const f = unirFechasDeClase(localSchedule, localScheduleAt, imported.classSchedule, imported.classScheduleAt);
       state.classSchedule = f.sched;
@@ -4913,7 +4915,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-11-29c';
+const APP_BUILD = '2026-12-01a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -15185,8 +15187,32 @@ function marcarPlan(marca) {
   }
   if (!state.planHoy || state.planHoy.fecha !== hoy) state.planHoy = { fecha: hoy, hechos: {} };
   state.planHoy.hechos[marca] = !state.planHoy.hechos[marca];
+  // La hora de cada marca, para que al unir con la nube gane la más reciente.
+  state.planHoy.at = { ...(state.planHoy.at || {}), [marca]: Date.now() };
   save();
   renderPlanHoy();
+}
+
+/* Las marcas a mano del plan (Listening, My life…) al juntar con la nube. El 1
+ * de diciembre chuleó Listening en el celular y un minuto después ya no
+ * estaba: la nube traía una copia sin esa marca (la del computador, abierto
+ * desde antes) y el estado la copiaba encima entera. Ahora, del mismo día,
+ * cada marca se queda con la que se tocó más tarde (planHoy.at); si es de otro
+ * día, gana el día más nuevo. Sin hora en ninguno de los dos, se queda la de
+ * aquí: la nube no puede deshacer lo que él acaba de tocar. */
+function unirPlanHoy(local, nube) {
+  if (!local || !local.fecha) return nube || local || null;
+  if (!nube || !nube.fecha) return local;
+  if (local.fecha !== nube.fecha) return local.fecha > nube.fecha ? local : nube;
+  const hechos = {}, at = {};
+  const la = local.at || {}, na = nube.at || {};
+  new Set([...Object.keys(local.hechos || {}), ...Object.keys(nube.hechos || {})]).forEach(k => {
+    const deNube = (na[k] || 0) > (la[k] || 0);
+    hechos[k] = !!(deNube ? (nube.hechos || {})[k] : (local.hechos || {})[k]);
+    const t = Math.max(la[k] || 0, na[k] || 0);
+    if (t) at[k] = t;
+  });
+  return { fecha: local.fecha, hechos, at };
 }
 
 function abrirDelPlan(id) {
