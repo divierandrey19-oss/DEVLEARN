@@ -68,7 +68,7 @@ test('marcar guarda la hora, y la nube se une en vez de copiarse encima', () => 
   assert.match(fuente, /const localPlanHoy {3}= state\.planHoy \? JSON\.parse\(JSON\.stringify\(state\.planHoy\)\) : null;/,
     'se guarda antes de que el bucle copie los campos de la nube');
   const ini = fuente.indexOf('window._mergeCloudState = function');
-  const bucle = fuente.indexOf('Object.keys(imported).forEach(function(k) { state[k] = imported[k]; });', ini);
+  const bucle = fuente.indexOf('    Object.keys(imported).forEach(function(k) {\n      state[k] = baseSync ? unirTresVias(', ini);
   const union = fuente.indexOf('    state.planHoy = unirPlanHoy(localPlanHoy, imported.planHoy);', ini);
   assert.ok(bucle > 0 && union > bucle, 'la unión va después del bucle que copia la nube');
 });

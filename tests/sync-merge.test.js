@@ -27,10 +27,22 @@ function funcionDeVentana(nombre) {
   return fuente.slice(ini, fin + 3);
 }
 
-function unir(local, nube) {
+/* Un localStorage de mentira: la base de la unión de tres vías vive ahí. */
+function almacen(inicial = {}) {
+  const datos = { ...inicial };
+  return { getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, datos };
+}
+
+function unir(local, nube, ls = almacen()) {
   const state = JSON.parse(JSON.stringify(local));
   const window = {};
   h.ejecutar(`
+    ${h.extraerFuncion('claveBaseSync')}
+    ${h.extraerFuncion('camposSinBase')}
+    ${h.extraerFuncion('leerBaseSync')}
+    ${h.extraerFuncion('guardarBaseSync')}
+    ${h.extraerFuncion('esObjetoPlano')}
+    ${h.extraerFuncion('unirTresVias')}
     ${h.extraerFuncion('allBatchIds')}
     ${h.extraerFuncion('generatedFields')}
     ${h.extraerFuncion('mergeFcProgress')}
@@ -42,7 +54,7 @@ function unir(local, nube) {
     ${funcionDeVentana('_mergeCloudState')}
     window._mergeCloudState(nube);
   `, {
-    state, window, nube: JSON.parse(JSON.stringify(nube)),
+    state, window, nube: JSON.parse(JSON.stringify(nube)), localStorage: ls,
     migrateState: s => ({ deletedBatchIds: [], ...s }),
     computeStreak: () => 0, healUnitTitles: () => {}, saveNow: () => {},
     document: { querySelector: () => null }, current: {}, console,
@@ -328,4 +340,87 @@ test('el ✓ de Listening sobrevive a la copia vieja de la nube (con el merge de
   const conFecha = unir({ ...celular, lastExport: '2026-12-01' }, { ...computador, lastExport: '2026-11-20' });
   assert.equal(conFecha.lastExport, '2026-12-01');
   assert.ok(conFecha.planHoy.hechos.listening);
+});
+
+// ---------------------------------------------------------------------------
+// Unión de tres vías (1 de diciembre): "siempre ha habido ese problema del
+// computador y el celular". Lo que no tenía regla propia lo ganaba la nube, y
+// el cambio de un aparato se perdía si el otro subía justo antes. Ahora cada
+// aparato recuerda cómo estaba la nube (la base) y junta con ella.
+// ---------------------------------------------------------------------------
+
+const conBase = campos => almacen({ devlearn_syncbase: JSON.stringify({ uid: null, campos }) });
+const vb = (due, reps = 1) => ({ due, reps });
+
+test('My life: lo estudiado en cada aparato se queda, tarjeta por tarjeta', () => {
+  const base = { verbProgress: { 'vb:want': vb('2026-12-01') } };
+  const celular = { ...unidad, verbProgress: { 'vb:want': vb('2026-12-01'), 'shop:sell': vb('2026-12-03') } };
+  const computador = { ...unidad, verbProgress: { 'vb:want': vb('2026-12-01'), 'home:cook': vb('2026-12-04') } };
+  const r = unir(celular, computador, conBase(base));
+  assert.deepEqual(Object.keys(r.verbProgress).sort(), ['home:cook', 'shop:sell', 'vb:want']);
+});
+
+test('lo que solo cambió aquí se queda; lo que solo cambió allá llega', () => {
+  const base = { tutorMemory: { nivel: 'A2' }, weakAreas: { grammar: ['can'] } };
+  const aqui = { ...unidad, tutorMemory: { nivel: 'B1' }, weakAreas: { grammar: ['can'] } };
+  const nube = { ...unidad, tutorMemory: { nivel: 'A2' }, weakAreas: { grammar: ['can', 'should'] } };
+  const r = unir(aqui, nube, conBase(base));
+  assert.deepEqual(r.tutorMemory, { nivel: 'B1' }, 'cambió aquí: no lo pisa la nube');
+  assert.deepEqual(r.weakAreas, { grammar: ['can', 'should'] }, 'cambió allá: llega');
+});
+
+test('la misma tarjeta repasada en los dos: gana la de la nube entera, sin mezclar campos', () => {
+  const base = { verbProgress: { 'vb:want': vb('2026-12-01', 1) } };
+  const aqui = { ...unidad, verbProgress: { 'vb:want': vb('2026-12-05', 2) } };
+  const nube = { ...unidad, verbProgress: { 'vb:want': vb('2026-12-03', 3) } };
+  assert.deepEqual(unir(aqui, nube, conBase(base)).verbProgress, { 'vb:want': vb('2026-12-03', 3) });
+});
+
+test('sin base todavía (la primera vez), gana la nube como antes', () => {
+  const aqui = { ...unidad, tutorMemory: { nivel: 'B1' } };
+  const nube = { ...unidad, tutorMemory: { nivel: 'A2' } };
+  assert.deepEqual(unir(aqui, nube).tutorMemory, { nivel: 'A2' });
+});
+
+test('después de juntar, la base es la copia de la nube (sin unidades ni textos)', () => {
+  // Con base: lo de aquí (B1) se queda en el estado, pero la base nueva es lo
+  // que trajo la nube (A2), no lo juntado.
+  const ls = conBase({ tutorMemory: { nivel: 'A2' } });
+  const r = unir({ ...unidad, tutorMemory: { nivel: 'B1' } },
+       { ...unidad, tutorMemory: { nivel: 'A2' }, texts: [{ id: 't' }], verbProgress: { a: 1 } }, ls);
+  assert.deepEqual(r.tutorMemory, { nivel: 'B1' });
+  const guardada = JSON.parse(ls.datos.devlearn_syncbase);
+  assert.deepEqual(guardada.campos.tutorMemory, { nivel: 'A2' }, 'lo de la nube, no lo juntado');
+  assert.deepEqual(guardada.campos.verbProgress, { a: 1 });
+  assert.equal(guardada.campos.units, undefined);
+  assert.equal(guardada.campos.texts, undefined);
+});
+
+test('la base nunca guarda unidades ni textos (no cabrían en el navegador)', () => {
+  const ls = almacen();
+  const f = h.ejecutar(`${h.extraerFuncion('claveBaseSync')} ${h.extraerFuncion('camposSinBase')} ${h.extraerFuncion('guardarBaseSync')} return { guardarBaseSync };`,
+    { localStorage: ls });
+  f.guardarBaseSync({ units: { a2_1: {} }, texts: [1], verbProgress: { a: 1 }, theme: 'dark' }, 'suya');
+  assert.deepEqual(JSON.parse(ls.datos.devlearn_syncbase), { uid: 'suya', campos: { verbProgress: { a: 1 }, theme: 'dark' } });
+});
+
+test('la base de otra cuenta no sirve, y una base dañada tampoco', () => {
+  const f = h.ejecutar(`${h.extraerFuncion('claveBaseSync')} ${h.extraerFuncion('leerBaseSync')} return { leerBaseSync };`, {
+    localStorage: almacen({ devlearn_syncbase: JSON.stringify({ uid: 'otra', campos: { a: 1 } }) }) });
+  assert.equal(f.leerBaseSync('suya'), null);
+  assert.deepEqual(f.leerBaseSync('otra'), { a: 1 });
+  const g = h.ejecutar(`${h.extraerFuncion('claveBaseSync')} ${h.extraerFuncion('leerBaseSync')} return { leerBaseSync };`, {
+    localStorage: almacen({ devlearn_syncbase: '{roto' }) });
+  assert.equal(g.leerBaseSync('suya'), null);
+});
+
+test('al subir, lo subido queda como base; la base no viaja a la nube', () => {
+  const ini = fuente.indexOf('window._syncToFirestoreNow = async function(');
+  assert.ok(ini > 0, 'no se encontró _syncToFirestoreNow');
+  const subir = fuente.slice(ini, fuente.indexOf('\n};\n', ini));
+  const set = subir.indexOf('await window._fb.setDoc(ref, payload);');
+  const base = subir.indexOf("if (typeof guardarBaseSync === 'function') guardarBaseSync(s, window._fb._user.uid);");
+  assert.ok(set > 0 && base > set, 'después de que la nube lo tiene');
+  assert.match(h.extraerFuncion('claveBaseSync'), /return 'devlearn_syncbase';/);
+  assert.doesNotMatch(h.extraerFuncion('stateWithoutImages'), /syncbase/, 'vive en el navegador, no en el estado que sube');
 });

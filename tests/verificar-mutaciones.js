@@ -335,6 +335,51 @@ const MUTACIONES = [
     reemplazo: `    const localPlanHoy   = null;`,
   },
   {
+    nombre: 'Tres vías: que gane siempre la nube otra vez',
+    buscar: `      state[k] = baseSync ? unirTresVias(baseSync[k], state[k], imported[k]) : imported[k];`,
+    reemplazo: `      state[k] = imported[k];`,
+  },
+  {
+    nombre: 'Tres vías: que lo cambiado solo aquí no se quede',
+    buscar: `  if (n === b) return local;                    // solo cambió aquí`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Tres vías: no juntar clave por clave (se pierde My life de un aparato)',
+    buscar: `  if (nivel < 1 && esObjetoPlano(local) && esObjetoPlano(nube)) {`,
+    reemplazo: `  if (false) {`,
+  },
+  {
+    nombre: 'Tres vías: mezclar campos de dos repasos de la misma tarjeta',
+    buscar: `nivel < 1 && esObjetoPlano(local)`,
+    reemplazo: `nivel < 2 && esObjetoPlano(local)`,
+  },
+  {
+    nombre: 'Tres vías: guardar como base lo juntado y no lo de la nube',
+    buscar: `    const nuevaBase = JSON.parse(JSON.stringify({ ...imported, units: undefined, texts: undefined }));`,
+    reemplazo: `    const nuevaBase = state;`,
+  },
+  {
+    nombre: 'Tres vías: no guardar la base al juntar',
+    buscar: `    guardarBaseSync(nuevaBase, uidSync);`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Tres vías: no guardar la base al subir',
+    buscar: `    if (typeof guardarBaseSync === 'function') guardarBaseSync(s, window._fb._user.uid);`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Tres vías: guardar las unidades en la base (llenaría el navegador)',
+    buscar: `function camposSinBase() { return ['units', 'texts']; }`,
+    reemplazo: `function camposSinBase() { return []; }`,
+  },
+  {
+    nombre: 'Tres vías: usar la base de otra cuenta',
+    buscar: `    if (uid && b.uid && b.uid !== uid) return null;`,
+    reemplazo: ``,
+  },
+  {
     nombre: 'Speaking Test: que terminarlo no quede anotado',
     buscar: `  if (total > 0) marcarSpeakingHoy();`,
     reemplazo: ``,
