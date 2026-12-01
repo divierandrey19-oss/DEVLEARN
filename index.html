@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-01b -->
+<!-- DEVLEARN_BUILD: 2026-12-01c -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-01b';
+const APP_BUILD = '2026-12-01c';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -21880,8 +21880,12 @@ function renderGrammar(grammar, unit) {
       .filter(({ b }) => b.grammar && b.grammar.length > 0)
       .reverse() // newest batch first within each group
       .sort((a, b) => {
-        // Count drills completed today for each batch
+        // Drills answered for each batch, on any day.
         // Key format matches renderGrammarItems: `b${realIdx}_${gi}-${di}`
+        /* Contaba solo lo respondido hoy, de cuando las respuestas se borraban
+         * cada noche. Ya no se borran (reiniciar es decisión suya), así que una
+         * página terminada ayer se quedaba arriba y él tenía que bajar hasta
+         * donde iba (1 de diciembre). Como en los ejercicios: cualquier día. */
         const countDone = (batch, realIdx) => {
           let done = 0;
           (batch.grammar || []).forEach((g, gi) => {
@@ -21889,7 +21893,7 @@ function renderGrammar(grammar, unit) {
             const drills = g.drillSentences?.length ? g.drillSentences : [];
             drills.forEach((d, di) => {
               const key = `${pfx}-${di}`;
-              if (drillState[key]?.date === today) done++;
+              if (drillState[key]) done++;
             });
           });
           return done;
@@ -21961,7 +21965,7 @@ function renderGrammarItems(grammar, batchPrefix = '') {
 
   // Same reasoning as the exercises: resetting is his call, not the calendar's.
 
-  return grammar.map((g, gi) => {
+  const tarjetas = grammar.map((g, gi) => {
     const pfx = `${batchPrefix}${gi}`; // unique prefix per batch+grammar index
     // ── Common errors section ──────────────────────────────
     const errorsHTML = g.commonErrors && g.commonErrors.length ? `
@@ -22070,7 +22074,17 @@ function renderGrammarItems(grammar, batchPrefix = '') {
         ${drillHTML}
       </div>
     `;
-  }).join('');
+  });
+  /* Dentro de la página, las reglas con toda su práctica resuelta van después
+   * de las pendientes: arriba queda donde va (1 de diciembre). Cada tarjeta
+   * conserva su gi, que es parte de las claves de drillState. Una regla sin
+   * práctica no cuenta como hecha y se queda en su lugar. */
+  const hecha = gi => {
+    const ds = grammar[gi].drillSentences || [];
+    return ds.length > 0 && ds.every((d, di) => !!drillState[`${batchPrefix}${gi}-${di}`]);
+  };
+  const orden = grammar.map((g, gi) => gi);
+  return [...orden.filter(gi => !hecha(gi)), ...orden.filter(gi => hecha(gi))].map(gi => tarjetas[gi]).join('');
 }
 
 /* ── Grammar inline drill checker — with Claude feedback + auto-advance ── */
