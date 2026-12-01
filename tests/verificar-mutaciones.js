@@ -305,6 +305,36 @@ const MUTACIONES = [
     reemplazo: ``,
   },
   {
+    nombre: 'Plan: que la nube vuelva a pisar las marcas a mano (Listening se borra)',
+    buscar: `    state.planHoy = unirPlanHoy(localPlanHoy, imported.planHoy);`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Plan: que en cada marca gane siempre la nube',
+    buscar: `    const deNube = (na[k] || 0) > (la[k] || 0);`,
+    reemplazo: `    const deNube = true;`,
+  },
+  {
+    nombre: 'Plan: que marcar no guarde la hora',
+    buscar: `  state.planHoy.at = { ...(state.planHoy.at || {}), [marca]: Date.now() };`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Plan: que el día viejo gane sobre el de hoy',
+    buscar: `  if (local.fecha !== nube.fecha) return local.fecha > nube.fecha ? local : nube;`,
+    reemplazo: `  if (local.fecha !== nube.fecha) return local.fecha > nube.fecha ? nube : local;`,
+  },
+  {
+    nombre: 'Plan: perder las marcas que solo tiene este aparato',
+    buscar: `  new Set([...Object.keys(local.hechos || {}), ...Object.keys(nube.hechos || {})]).forEach(k => {`,
+    reemplazo: `  new Set(Object.keys(nube.hechos || {})).forEach(k => {`,
+  },
+  {
+    nombre: 'Plan: guardar el plan de aquí después de que la nube lo pisó',
+    buscar: `    const localPlanHoy   = state.planHoy ? JSON.parse(JSON.stringify(state.planHoy)) : null;`,
+    reemplazo: `    const localPlanHoy   = null;`,
+  },
+  {
     nombre: 'Speaking Test: que terminarlo no quede anotado',
     buscar: `  if (total > 0) marcarSpeakingHoy();`,
     reemplazo: ``,
