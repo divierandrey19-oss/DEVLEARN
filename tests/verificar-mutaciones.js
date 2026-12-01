@@ -380,6 +380,26 @@ const MUTACIONES = [
     reemplazo: ``,
   },
   {
+    nombre: 'Gramática: que la página terminada ayer vuelva a quedarse arriba',
+    buscar: `              if (drillState[key]) done++;`,
+    reemplazo: `              if (drillState[key]?.date === today) done++;`,
+  },
+  {
+    nombre: 'Gramática: no bajar las reglas resueltas dentro de la página',
+    buscar: `  return [...orden.filter(gi => !hecha(gi)), ...orden.filter(gi => hecha(gi))].map(gi => tarjetas[gi]).join('');`,
+    reemplazo: `  return tarjetas.join('');`,
+  },
+  {
+    nombre: 'Gramática: dar por hecha una regla a medias',
+    buscar: `ds.every((d, di) => !!drillState[`,
+    reemplazo: `ds.some((d, di) => !!drillState[`,
+  },
+  {
+    nombre: 'Gramática: dar por hecha una regla sin práctica',
+    buscar: `    return ds.length > 0 && ds.every(`,
+    reemplazo: `    return ds.every(`,
+  },
+  {
     nombre: 'Speaking Test: que terminarlo no quede anotado',
     buscar: `  if (total > 0) marcarSpeakingHoy();`,
     reemplazo: ``,
