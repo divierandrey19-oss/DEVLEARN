@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-01a -->
+<!-- DEVLEARN_BUILD: 2026-12-01b -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4668,6 +4668,65 @@ function mergeFcProgress(localProg, cloudProg) {
   return out;
 }
 
+/* ── Unión de tres vías (1 de diciembre) ─────────────────────────────────
+ * "Siempre ha habido ese problema del computador y el celular." Al juntar con
+ * la nube, todo lo que no tenía una regla propia lo ganaba la nube: si él
+ * cambiaba algo en el celular y el computador subía su copia justo antes, el
+ * cambio del celular se perdía. Lo más grave era su progreso de Verbs y My
+ * life (verbProgress); también la memoria del tutor y sus puntos débiles.
+ *
+ * Ahora cada aparato recuerda cómo estaba la nube la última vez que se juntó
+ * o subió (la "base"), aparte del estado: no viaja a la nube. Con la base:
+ *   - si solo cambió aquí, se queda lo de aquí;
+ *   - si solo cambió allá, se trae lo de allá;
+ *   - si cambió en los dos y son objetos, se juntan clave por clave (en My
+ *     life, tarjeta por tarjeta); si chocan en la misma clave, gana la nube.
+ * Sin base todavía (la primera vez), gana la nube como antes. Las unidades y
+ * los textos no entran: tienen sus propias reglas. Funciones y no constantes,
+ * por el orden del arranque (ver CLAUDE.md). */
+function claveBaseSync() { return 'devlearn_syncbase'; }
+function camposSinBase() { return ['units', 'texts']; }
+
+function leerBaseSync(uid) {
+  try {
+    const b = JSON.parse(localStorage.getItem(claveBaseSync()) || 'null');
+    if (!b || typeof b.campos !== 'object' || !b.campos) return null;
+    // La base es de una cuenta: con otra cuenta en este aparato no sirve.
+    if (uid && b.uid && b.uid !== uid) return null;
+    return b.campos;
+  } catch (e) { return null; }
+}
+
+function guardarBaseSync(fuente, uid) {
+  if (!fuente || typeof fuente !== 'object') return;
+  const campos = {};
+  const fuera = new Set(camposSinBase());
+  Object.keys(fuente).forEach(k => { if (!fuera.has(k)) campos[k] = fuente[k]; });
+  try { localStorage.setItem(claveBaseSync(), JSON.stringify({ uid: uid || null, campos })); } catch (e) {}
+}
+
+function esObjetoPlano(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+
+/* base: cómo estaba la nube; local: lo de aquí; nube: lo que llegó. Un nivel
+ * de claves: dos repasos de la misma tarjeta no se mezclan campo por campo,
+ * gana la tarjeta de la nube entera. */
+function unirTresVias(base, local, nube, nivel = 0) {
+  const j = x => JSON.stringify(x === undefined ? null : x);
+  const b = j(base), l = j(local), n = j(nube);
+  if (l === n || l === b) return nube;          // igual, o solo cambió allá
+  if (n === b) return local;                    // solo cambió aquí
+  if (nivel < 1 && esObjetoPlano(local) && esObjetoPlano(nube)) {
+    const out = {};
+    const bb = esObjetoPlano(base) ? base : {};
+    new Set([...Object.keys(local), ...Object.keys(nube)]).forEach(k => {
+      const v = unirTresVias(bb[k], local[k], nube[k], nivel + 1);
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
+  }
+  return nube;
+}
+
 /**
  * Merge cloud state into local state.
  *
@@ -4749,6 +4808,9 @@ window._mergeCloudState = function(cloud) {
     const localExamLabel = state.examLabel;
     const localLastExport = state.lastExport;
     const localSnoozed    = state.backupReminderSnoozed;
+    // Cómo estaba la nube la última vez (ver unirTresVias). null: sin base.
+    const uidSync = window._fb && window._fb._user && window._fb._user.uid;
+    const baseSync = leerBaseSync(uidSync);
     /* Pages he deleted on purpose, from either side. A page missing from the
      * snapshot used to be read as "another device deleted it" — but a device
      * whose copy was simply old (the computer, open since before he uploaded
@@ -4760,6 +4822,7 @@ window._mergeCloudState = function(cloud) {
     // (cloudUnit is a live reference into it, so reading after would wrongly
     // include local-only batches the cloud has never received).
     const cloudBatchIds = allBatchIds(imported);
+    const nuevaBase = JSON.parse(JSON.stringify({ ...imported, units: undefined, texts: undefined }));
 
     // Start from what we already have — nothing local gets dropped.
     const mergedUnits = { ...(state.units || {}) };
@@ -4847,8 +4910,11 @@ window._mergeCloudState = function(cloud) {
       if (u && Array.isArray(u.batches)) u.batches = u.batches.filter(b => !(b && tumbas.has(b.id)));
     });
 
-    // Apply cloud's top-level fields, then restore the merged units
-    Object.keys(imported).forEach(function(k) { state[k] = imported[k]; });
+    // Apply cloud's top-level fields, then restore the merged units. Con base,
+    // lo que solo cambió aquí se queda (antes ganaba siempre la nube).
+    Object.keys(imported).forEach(function(k) {
+      state[k] = baseSync ? unirTresVias(baseSync[k], state[k], imported[k]) : imported[k];
+    });
     state.units = mergedUnits;
     state.deletedBatchIds = [...tumbas].slice(-500);
 
@@ -4902,6 +4968,7 @@ window._mergeCloudState = function(cloud) {
     // We have now reconciled with this snapshot: the cloud holds exactly these
     // batches. A push right after this will widen it to include our local ones.
     state.syncedBatchIds = cloudBatchIds;
+    guardarBaseSync(nuevaBase, uidSync);
 
     saveNow();
     if (typeof updateNavBadges === 'function') updateNavBadges();
@@ -4915,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-01a';
+const APP_BUILD = '2026-12-01b';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -28468,6 +28535,10 @@ window._syncToFirestoreNow = async function() {
     if (_canGzip) payload.stateGz = await _gzipB64(json);
     else payload.state = json;
     await window._fb.setDoc(ref, payload);
+    // Lo que acaba de subir es ahora la nube: la base de la próxima unión de
+    // tres vías (unirTresVias). Sin esto, lo de aquí se vería como "cambió aquí"
+    // para siempre y le ganaría a lo que el otro aparato suba después.
+    if (typeof guardarBaseSync === 'function') guardarBaseSync(s, window._fb._user.uid);
     // The cloud now holds exactly the batches we just pushed. Read back the
     // resolved server time so the next open compares server-time to server-time.
     try {
