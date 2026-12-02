@@ -767,8 +767,18 @@ const MUTACIONES = [
   },
   {
     nombre: 'Textos: no subir SEED_VERSION al agregar contenido (nunca le llegarían)',
-    buscar: `  const SEED_VERSION = 18;   // v18: su guion de TikTok (video 3), txt_tiktok3`,
-    reemplazo: `  const SEED_VERSION = 17;   // v18: su guion de TikTok (video 3), txt_tiktok3`,
+    buscar: `  const SEED_VERSION = 19;   // v19: su guion de TikTok (video 4), txt_tiktok4`,
+    reemplazo: `  const SEED_VERSION = 18;   // v19: su guion de TikTok (video 4), txt_tiktok4`,
+  },
+  {
+    nombre: 'Video 4: cambiarle una palabra a su guion',
+    buscar: `So don't take it for granted. Your voice is valuable. Use it.`,
+    reemplazo: `So don't take it for granted. Your voice is important. Use it.`,
+  },
+  {
+    nombre: 'Video 4: que la traducción pierda una frase (el Flip no cuadra)',
+    buscar: `Así que no lo des por sentado. Tu voz vale. Úsala.`,
+    reemplazo: `Así que no lo des por sentado; tu voz vale, úsala.`,
   },
   {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',

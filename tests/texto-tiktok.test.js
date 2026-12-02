@@ -18,6 +18,7 @@ const fin = fuente.indexOf('\n    ];\n', ini);
 const semilla = h.ejecutar(`return ${fuente.slice(ini + '    const seed = '.length, fin + 6)};`, {});
 const t = semilla.find(x => x.id === 'txt_tiktok2');
 const t3 = semilla.find(x => x.id === 'txt_tiktok3');
+const t4 = semilla.find(x => x.id === 'txt_tiktok4');
 
 const { splitSentences } = h.ejecutar(`${h.extraerFuncion('splitSentences')} return { splitSentences };`, {});
 
@@ -49,7 +50,7 @@ test('cada frase tiene su traducción: el Flip to Spanish cuadra', () => {
 
 test('se entrega subiendo SEED_VERSION', () => {
   const m = fuente.match(/const SEED_VERSION = (\d+);/);
-  assert.ok(m && Number(m[1]) >= 18, 'con 17, quien ya abrió la app nunca recibe el video 3');
+  assert.ok(m && Number(m[1]) >= 19, 'con 18, quien ya abrió la app nunca recibe el video 4');
 });
 
 test('el título no entra al repaso por unidad', () => {
@@ -127,4 +128,36 @@ test('la migración V2 del video 3 cambia solo el bloque 3, sin pisar lo que él
   assert.match(fuente, /if \(t\.body && t\.body\.includes\(b3EN\)\) t\.body = t\.body\.replace\(b3EN, b3EN2\);/);
   assert.match(fuente, /if \(t\.trans && t\.trans\.includes\(b3ES\)\) t\.trans = t\.trans\.replace\(b3ES, b3ES2\);/);
   assert.match(fuente, /merged\._tiktok3V2 = true;/);
+});
+
+// ── Video 4: defender a las mujeres de Afganistán (2 de diciembre) ─────────
+
+test('el video 4 está en la semilla, tal cual, con su traducción', () => {
+  assert.ok(t4, 'falta txt_tiktok4');
+  assert.equal(t4.title, 'TikTok · Video 4');
+  assert.deepEqual(t4.wh, []);
+  // Frases exactas de lo que él mandó.
+  assert.match(t4.body, /^You don't need to be a woman to stand up for women\./);
+  assert.match(t4.body, /In Afghanistan, girls can't go to school after sixth grade\. It's the only country in the world like this\./);
+  assert.match(t4.body, /Women can't even take a bus alone\. They must cover their whole body, even their face\./);
+  assert.match(t4.body, /Today you went out, you said your name, you laughed with your friends\. For them, that's not normal\./);
+  assert.match(t4.body, /So don't take it for granted\. Your voice is valuable\. Use it\./);
+  assert.match(t4.body, /Speak up for those who can't\.$/);
+});
+
+test('el video 4: cada frase con su traducción (Flip cuadra) y 8 bloques, uno por renglón', () => {
+  assert.equal(splitSentences(t4.body).length, 15);
+  assert.equal(splitSentences(t4.trans).length, 15);
+  assert.equal(t4.body.split(/\n\n/).length, 8);
+  assert.equal(t4.trans.split(/\n\n/).length, 8);
+  // Cada bloque con el mismo número de frases en los dos idiomas.
+  const porBloque = x => x.split(/\n\n/).map(b => splitSentences(b).length);
+  assert.deepEqual(porBloque(t4.trans), porBloque(t4.body));
+});
+
+test('el video 4 no entra al repaso por unidad', () => {
+  const { textInReview } = h.ejecutar(
+    `let _unidadesTextoEnRepaso = [1,2,3,4,5,6,7,8,9,10];
+     ${h.extraerFuncion('textInReview')} return { textInReview };`, {});
+  assert.equal(textInReview(t4), false);
 });
