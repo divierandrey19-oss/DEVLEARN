@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-01c -->
+<!-- DEVLEARN_BUILD: 2026-12-02a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-01c';
+const APP_BUILD = '2026-12-02a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6698,7 +6698,7 @@ function migrateState(s) {
   // 16: el de las pp. 116-117 (sueños, fortalezas y debilidades): sus sueños de
   // los textos anteriores; fortalezas y debilidades, las que él dijo. El consejo
   // del artículo lo escogí yo, como él pidió ("busca uno que vaya con lo mío").
-  const SEED_VERSION = 18;   // v18: su guion de TikTok (video 3), txt_tiktok3
+  const SEED_VERSION = 19;   // v19: su guion de TikTok (video 4), txt_tiktok4
   /* Sus textos cuentan su vida: solo entran en un aparato suyo, el que ya los
    * había recibido antes. El 8 de octubre compartió la app con una compañera y
    * no quiere que ella los vea. Un aparato nuevo suyo los trae de su nube al
@@ -6877,6 +6877,14 @@ function migrateState(s) {
         wh: [],
         body: "Last month, I was in Cartagena… swimming with fish! Oh my God, it was amazing. Let me tell you about it.\n\nWe traveled to celebrate my niece's fifteenth birthday. We went to San Felipe Castle to do a photo shoot for her birthday, and she was so happy!\n\nAnd this is the Clock Tower, the main entrance to the Walled City. I love this picture.\n\nAt night, we walked around the Walled City. The streets were so beautiful… it felt like a movie.\n\nIn Barú, I went snorkeling. Oh my God, the water was so clear! I could see the fish right in front of me. And the beaches… wow, so beautiful.\n\nWe celebrated her birthday with a picnic at sunset. Honestly, that was one of my favorite moments.\n\nBut the best part? Spending time with my family. It was a really beautiful experience, and I'll never forget it.\n\nWould I go back? Yes, definitely! Cartagena is a beautiful, historic city, with many beaches and places to discover. I miss it already.\n\nHave you ever been to Cartagena? If you haven't, you have to go!",
         trans: "El mes pasado estuve en Cartagena… ¡nadando con peces! Dios mío, fue increíble. Déjame contarte.\n\nViajamos para celebrar los quince años de mi sobrina. Fuimos al Castillo de San Felipe a hacerle una sesión de fotos por su cumpleaños, ¡y estaba feliz!\n\nY esta es la Torre del Reloj, la entrada principal a la Ciudad Amurallada. Me encanta esta foto.\n\nEn la noche, caminamos por la Ciudad Amurallada. Las calles eran tan bonitas… parecía una película.\n\nEn Barú, hice snorkel. ¡Dios mío, el agua estaba tan clara! Podía ver los peces justo en frente de mí. Y las playas… guau, tan bonitas.\n\nCelebramos su cumpleaños con un picnic al atardecer. La verdad, ese fue uno de mis momentos favoritos.\n\n¿Pero la mejor parte? Pasar tiempo con mi familia. Fue una experiencia muy bonita, y nunca la voy a olvidar.\n\n¿Volvería? ¡Sí, claro que sí! Cartagena es una ciudad bonita e histórica, con muchas playas y lugares por descubrir. Ya la extraño.\n\n¿Has estado alguna vez en Cartagena? Si no, ¡tienes que ir!" },
+      /* Su guion de TikTok (video 4, 2 de diciembre): defender a las mujeres de
+       * Afganistán. Su texto tal cual, un bloque por renglón (8); la
+       * traducción en las mismas 15 frases para que el Flip cuadre. Título sin
+       * 'U<n>', así que no entra al repaso por unidad. */
+      { id: 'txt_tiktok4', title: 'TikTok · Video 4',
+        wh: [],
+        body: "You don't need to be a woman to stand up for women.\n\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many places, people don't say their names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable. Use it.\n\nSpeak up for those who can't.",
+        trans: "No necesitas ser mujer para defender a las mujeres.\n\nNo necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchos lugares, la gente no dice sus nombres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale. Úsala.\n\nAlza la voz por quienes no pueden." },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);
