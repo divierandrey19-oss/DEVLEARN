@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-02a -->
+<!-- DEVLEARN_BUILD: 2026-12-03a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-02a';
+const APP_BUILD = '2026-12-03a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6636,6 +6636,24 @@ function migrateState(s) {
     }
   }
 
+  /* Video 4, frase 5 (3 de diciembre): en el chat de TikTok él escogió
+   * "women's names" en vez de "their names" (el "their" sonaba a los nombres
+   * de "la gente"), y aquí había quedado como lo mandó al principio. Se cambia
+   * solo esa frase en su texto ya sembrado, y solo si sigue siendo la exacta
+   * de antes; si la editó él, no se toca. Bandera solo si el texto está. */
+  if (!merged._tiktok4V2) {
+    const t = merged.texts.find(x => x && x.id === 'txt_tiktok4');
+    if (t) {
+      const f5EN = "In many places, people don't say their names in public.";
+      const f5EN2 = "In many places, people don't say women's names in public.";
+      const f5ES = "En muchos lugares, la gente no dice sus nombres en público.";
+      const f5ES2 = "En muchos lugares, la gente no dice los nombres de las mujeres en público.";
+      if (t.body && t.body.includes(f5EN)) t.body = t.body.replace(f5EN, f5EN2);
+      if (t.trans && t.trans.includes(f5ES)) t.trans = t.trans.replace(f5ES, f5ES2);
+      merged._tiktok4V2 = true;
+    }
+  }
+
   /* Los phrasal verbs de las Units 7 y 8 entran como un lote propio dentro de
    * su unidad, no mezclados con las demás palabras: así pasan por Flashcards,
    * Quiz, Write y Listen igual que el resto, pero él los puede estudiar como
@@ -6883,8 +6901,8 @@ function migrateState(s) {
        * 'U<n>', así que no entra al repaso por unidad. */
       { id: 'txt_tiktok4', title: 'TikTok · Video 4',
         wh: [],
-        body: "You don't need to be a woman to stand up for women.\n\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many places, people don't say their names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable. Use it.\n\nSpeak up for those who can't.",
-        trans: "No necesitas ser mujer para defender a las mujeres.\n\nNo necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchos lugares, la gente no dice sus nombres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale. Úsala.\n\nAlza la voz por quienes no pueden." },
+        body: "You don't need to be a woman to stand up for women.\n\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many places, people don't say women's names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable. Use it.\n\nSpeak up for those who can't.",
+        trans: "No necesitas ser mujer para defender a las mujeres.\n\nNo necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchos lugares, la gente no dice los nombres de las mujeres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale. Úsala.\n\nAlza la voz por quienes no pueden." },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);

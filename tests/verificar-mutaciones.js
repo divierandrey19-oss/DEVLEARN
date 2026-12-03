@@ -771,6 +771,16 @@ const MUTACIONES = [
     reemplazo: `  const SEED_VERSION = 18;   // v19: su guion de TikTok (video 4), txt_tiktok4`,
   },
   {
+    nombre: "Video 4 V2: que la corrección pise la frase que él editó",
+    buscar: `if (t.body && t.body.includes(f5EN)) t.body = t.body.replace(f5EN, f5EN2);`,
+    reemplazo: `if (t.body) t.body = f5EN2;`,
+  },
+  {
+    nombre: "Video 4 V2: que el aparato nuevo reciba their names",
+    buscar: `In many places, people don't say women's names in public. And now`,
+    reemplazo: `In many places, people don't say their names in public. And now`,
+  },
+  {
     nombre: 'Video 4: cambiarle una palabra a su guion',
     buscar: `So don't take it for granted. Your voice is valuable. Use it.`,
     reemplazo: `So don't take it for granted. Your voice is important. Use it.`,
