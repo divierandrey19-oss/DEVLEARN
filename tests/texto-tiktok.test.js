@@ -146,8 +146,8 @@ test('el video 4 está en la semilla, tal cual, con su traducción', () => {
 });
 
 test('el video 4: cada frase con su traducción (Flip cuadra) y 8 bloques, uno por renglón', () => {
-  assert.equal(splitSentences(t4.body).length, 15);
-  assert.equal(splitSentences(t4.trans).length, 15);
+  assert.equal(splitSentences(t4.body).length, 14);
+  assert.equal(splitSentences(t4.trans).length, 14);
   assert.equal(t4.body.split(/\n\n/).length, 8);
   assert.equal(t4.trans.split(/\n\n/).length, 8);
   // Cada bloque con el mismo número de frases en los dos idiomas.
@@ -177,4 +177,59 @@ test('la corrección V2 del video 4 cambia solo esa frase en su texto ya sembrad
   // La de antes, exacta: así se encuentra en el texto que ya tiene.
   assert.match(fuente, /const f5EN = "In many places, people don't say their names in public\.";/);
   assert.match(fuente, /const f5ES = "En muchos lugares, la gente no dice sus nombres en público\.";/);
+});
+
+// ── Video 4, bloque 2 (3 de diciembre): "You just need to be human." ────────
+
+test('el video 4: el bloque 2 es solo "You just need to be human.", sin el médico ni el ingeniero', () => {
+  const bloques = t4.body.split(/\n\n/), traduccion = t4.trans.split(/\n\n/);
+  assert.equal(bloques[1], 'You just need to be human.');
+  assert.equal(traduccion[1], 'Solo necesitas ser humano.');
+  assert.doesNotMatch(t4.body, /doctor|engineer|anything special/);
+  assert.doesNotMatch(t4.trans, /médico|ingeniero|nada especial/);
+});
+
+// Corre el bloque _tiktok4V3 de migrateState tal cual, sobre un estado de prueba.
+const correrV3 = (() => {
+  const ini3 = fuente.indexOf('  if (!merged._tiktok4V3) {');
+  const fin3 = fuente.indexOf('\n  }\n', ini3);
+  assert.ok(ini3 > 0 && fin3 > ini3, 'falta la corrección _tiktok4V3 en migrateState');
+  const bloque = fuente.slice(ini3, fin3 + 4);
+  return merged => h.ejecutar(`${bloque} return merged;`, { merged });
+})();
+// Su texto como quedó sembrado (v19 + women's names), con 15 frases.
+const ANTES_EN = t4.body.replace('\n\nYou just need to be human.\n\n',
+  "\n\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.\n\n");
+const ANTES_ES = t4.trans.replace('\n\nSolo necesitas ser humano.\n\n',
+  '\n\nNo necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.\n\n');
+
+test('la corrección V3: su texto ya sembrado queda igual al nuevo, en los dos idiomas', () => {
+  assert.equal(splitSentences(ANTES_EN).length, 15, 'el texto de antes tenía 15 frases');
+  const m = correrV3({ texts: [{ id: 'txt_tiktok4', body: ANTES_EN, trans: ANTES_ES, lookups: { girls: 'niñas' } }] });
+  const t = m.texts[0];
+  assert.equal(t.body, t4.body);
+  assert.equal(t.trans, t4.trans);
+  assert.deepEqual(t.lookups, { girls: 'niñas' }, 'sus palabras buscadas no se tocan');
+  assert.equal(m._tiktok4V3, true);
+});
+
+test('la corrección V3: si él editó el inglés o el español, no se toca ninguno (el Flip no se descuadra)', () => {
+  const editadoEN = ANTES_EN.replace('anything special', 'a superhero');
+  let m = correrV3({ texts: [{ id: 'txt_tiktok4', body: editadoEN, trans: ANTES_ES }] });
+  assert.equal(m.texts[0].body, editadoEN);
+  assert.equal(m.texts[0].trans, ANTES_ES, 'la traducción tampoco: si no, quedaría 15 contra 14');
+  const editadoES = ANTES_ES.replace('nada especial', 'un superhéroe');
+  m = correrV3({ texts: [{ id: 'txt_tiktok4', body: ANTES_EN, trans: editadoES }] });
+  assert.equal(m.texts[0].body, ANTES_EN, 'el inglés tampoco, si él editó la traducción');
+  assert.equal(m.texts[0].trans, editadoES);
+  assert.equal(m._tiktok4V3, true);
+});
+
+test('la corrección V3: sin el texto en el aparato, la bandera no se marca', () => {
+  const m = correrV3({ texts: [{ id: 'txt_tiktok3', body: 'x', trans: 'x' }] });
+  assert.equal(m._tiktok4V3, undefined, 'si el texto llega después (de la nube), la corrección tiene que poder correr');
+  // Y con el texto ya nuevo, no cambia nada.
+  const n = correrV3({ texts: [{ id: 'txt_tiktok4', body: t4.body, trans: t4.trans }] });
+  assert.equal(n.texts[0].body, t4.body);
+  assert.equal(n.texts[0].trans, t4.trans);
 });

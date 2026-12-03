@@ -781,6 +781,26 @@ const MUTACIONES = [
     reemplazo: `In many places, people don't say their names in public. And now`,
   },
   {
+    nombre: 'Video 4 V3: que el aparato nuevo reciba lo del médico y el ingeniero',
+    buscar: `body: "You don't need to be a woman to stand up for women.\\n\\nYou just need to be human.`,
+    reemplazo: `body: "You don't need to be a woman to stand up for women.\\n\\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.`,
+  },
+  {
+    nombre: 'Video 4 V3: que cambie el inglés aunque él haya editado la traducción',
+    buscar: `if (t.body && t.trans && t.body.includes(b2EN) && t.trans.includes(b2ES)) {`,
+    reemplazo: `if (t.body && t.trans && t.body.includes(b2EN)) {`,
+  },
+  {
+    nombre: 'Video 4 V3: que cambie solo el inglés y el Flip quede 14 contra 15',
+    buscar: `        t.trans = t.trans.replace(b2ES, b2ES2);\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Video 4 V3: que la bandera se marque sin el texto en el aparato',
+    buscar: `  if (!merged._tiktok4V3) {`,
+    reemplazo: `  if (!merged._tiktok4V3) { merged._tiktok4V3 = true;`,
+  },
+  {
     nombre: 'Video 4: cambiarle una palabra a su guion',
     buscar: `So don't take it for granted. Your voice is valuable. Use it.`,
     reemplazo: `So don't take it for granted. Your voice is important. Use it.`,
