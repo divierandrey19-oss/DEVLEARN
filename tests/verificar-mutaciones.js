@@ -777,8 +777,8 @@ const MUTACIONES = [
   },
   {
     nombre: "Video 4 V2: que el aparato nuevo reciba their names",
-    buscar: `In many places, people don't say women's names in public. And now`,
-    reemplazo: `In many places, people don't say their names in public. And now`,
+    buscar: `In many families there, people don't say women's names in public. And now`,
+    reemplazo: `In many families there, people don't say their names in public. And now`,
   },
   {
     nombre: 'Video 4 V3: que el aparato nuevo reciba lo del médico y el ingeniero',
@@ -786,14 +786,29 @@ const MUTACIONES = [
     reemplazo: `body: "You don't need to be a woman to stand up for women.\\n\\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.`,
   },
   {
-    nombre: 'Video 4 V3: que cambie el inglés aunque él haya editado la traducción',
-    buscar: `if (t.body && t.trans && t.body.includes(b2EN) && t.trans.includes(b2ES)) {`,
-    reemplazo: `if (t.body && t.trans && t.body.includes(b2EN)) {`,
+    nombre: 'Video 4 V3: que el aparato nuevo reciba "In many places"',
+    buscar: `\\n\\nIn many families there, people don't say women's names in public.`,
+    reemplazo: `\\n\\nIn many places, people don't say women's names in public.`,
   },
   {
-    nombre: 'Video 4 V3: que cambie solo el inglés y el Flip quede 14 contra 15',
-    buscar: `        t.trans = t.trans.replace(b2ES, b2ES2);\n`,
+    nombre: 'Video 4 V3: que el aparato nuevo reciba "Use it."',
+    buscar: `Your voice is valuable.\\n\\nSpeak up for those who can't.`,
+    reemplazo: `Your voice is valuable. Use it.\\n\\nSpeak up for those who can't.`,
+  },
+  {
+    nombre: 'Video 4 V3: que cambie el inglés aunque él haya editado la traducción',
+    buscar: `if (t.body && t.trans && t.body.includes(en) && t.trans.includes(es)) {`,
+    reemplazo: `if (t.body && t.trans && t.body.includes(en)) {`,
+  },
+  {
+    nombre: 'Video 4 V3: que cambie solo el inglés y el Flip quede descuadrado',
+    buscar: `          t.trans = t.trans.replace(es, es2);\n`,
     reemplazo: ``,
+  },
+  {
+    nombre: 'Video 4 V3: que se salte el último cambio (el "Use it." se queda)',
+    buscar: `      cambiosV4.forEach(([en, en2, es, es2]) => {`,
+    reemplazo: `      cambiosV4.slice(0, 2).forEach(([en, en2, es, es2]) => {`,
   },
   {
     nombre: 'Video 4 V3: que la bandera se marque sin el texto en el aparato',
@@ -802,13 +817,13 @@ const MUTACIONES = [
   },
   {
     nombre: 'Video 4: cambiarle una palabra a su guion',
-    buscar: `So don't take it for granted. Your voice is valuable. Use it.`,
-    reemplazo: `So don't take it for granted. Your voice is important. Use it.`,
+    buscar: `Women can't even take a bus alone. They must`,
+    reemplazo: `Women can't even take the bus alone. They must`,
   },
   {
     nombre: 'Video 4: que la traducción pierda una frase (el Flip no cuadra)',
-    buscar: `Así que no lo des por sentado. Tu voz vale. Úsala.`,
-    reemplazo: `Así que no lo des por sentado; tu voz vale, úsala.`,
+    buscar: `Así que no lo des por sentado. Tu voz vale.\\n\\nAlza la voz`,
+    reemplazo: `Así que no lo des por sentado; tu voz vale.\\n\\nAlza la voz`,
   },
   {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',

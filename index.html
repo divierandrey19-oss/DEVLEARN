@@ -6654,23 +6654,38 @@ function migrateState(s) {
     }
   }
 
-  /* Video 4, bloque 2 (3 de diciembre): quitó "You don't need to be a doctor,
-   * an engineer, or anything special." y el bloque quedó solo "You just need
-   * to be human." Pasa de 15 frases a 14, así que el inglés y el español se
-   * cambian JUNTOS y solo si los dos siguen siendo la versión anterior exacta:
-   * cambiar uno solo descuadraría el Flip. Si él editó alguno, no se toca.
-   * Bandera solo si el texto está. */
+  /* Video 4, la versión final (3 de diciembre). Tres cambios:
+   * - bloque 2: quitó "You don't need to be a doctor, an engineer, or anything
+   *   special.", y quedó solo "You just need to be human.";
+   * - bloque 5: "In many places" pasó a "In many families there";
+   * - bloque 7: quitó "Use it.".
+   * Pasa de 15 frases a 13. Cada cambio toca el inglés y el español JUNTOS, y
+   * solo si los dos siguen siendo la versión anterior exacta: cambiar uno solo
+   * descuadraría el Flip. Si él editó una de esas frases, esa no se toca (las
+   * otras sí). Bandera solo si el texto está. */
   if (!merged._tiktok4V3) {
     const t = merged.texts.find(x => x && x.id === 'txt_tiktok4');
     if (t) {
-      const b2EN = "You don't need to be a doctor, an engineer, or anything special. You just need to be human.";
-      const b2EN2 = "You just need to be human.";
-      const b2ES = "No necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.";
-      const b2ES2 = "Solo necesitas ser humano.";
-      if (t.body && t.trans && t.body.includes(b2EN) && t.trans.includes(b2ES)) {
-        t.body = t.body.replace(b2EN, b2EN2);
-        t.trans = t.trans.replace(b2ES, b2ES2);
-      }
+      const cambiosV4 = [   // [inglés de antes, inglés nuevo, español de antes, español nuevo]
+        ["You don't need to be a doctor, an engineer, or anything special. You just need to be human.",
+         "You just need to be human.",
+         "No necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.",
+         "Solo necesitas ser humano."],
+        ["In many places, people don't say women's names in public.",
+         "In many families there, people don't say women's names in public.",
+         "En muchos lugares, la gente no dice los nombres de las mujeres en público.",
+         "En muchas familias de allá, la gente no dice los nombres de las mujeres en público."],
+        ["So don't take it for granted. Your voice is valuable. Use it.",
+         "So don't take it for granted. Your voice is valuable.",
+         "Así que no lo des por sentado. Tu voz vale. Úsala.",
+         "Así que no lo des por sentado. Tu voz vale."],
+      ];
+      cambiosV4.forEach(([en, en2, es, es2]) => {
+        if (t.body && t.trans && t.body.includes(en) && t.trans.includes(es)) {
+          t.body = t.body.replace(en, en2);
+          t.trans = t.trans.replace(es, es2);
+        }
+      });
       merged._tiktok4V3 = true;
     }
   }
@@ -6918,14 +6933,14 @@ function migrateState(s) {
         trans: "El mes pasado estuve en Cartagena… ¡nadando con peces! Dios mío, fue increíble. Déjame contarte.\n\nViajamos para celebrar los quince años de mi sobrina. Fuimos al Castillo de San Felipe a hacerle una sesión de fotos por su cumpleaños, ¡y estaba feliz!\n\nY esta es la Torre del Reloj, la entrada principal a la Ciudad Amurallada. Me encanta esta foto.\n\nEn la noche, caminamos por la Ciudad Amurallada. Las calles eran tan bonitas… parecía una película.\n\nEn Barú, hice snorkel. ¡Dios mío, el agua estaba tan clara! Podía ver los peces justo en frente de mí. Y las playas… guau, tan bonitas.\n\nCelebramos su cumpleaños con un picnic al atardecer. La verdad, ese fue uno de mis momentos favoritos.\n\n¿Pero la mejor parte? Pasar tiempo con mi familia. Fue una experiencia muy bonita, y nunca la voy a olvidar.\n\n¿Volvería? ¡Sí, claro que sí! Cartagena es una ciudad bonita e histórica, con muchas playas y lugares por descubrir. Ya la extraño.\n\n¿Has estado alguna vez en Cartagena? Si no, ¡tienes que ir!" },
       /* Su guion de TikTok (video 4, 2 de diciembre): defender a las mujeres de
        * Afganistán. Su texto tal cual, un bloque por renglón (8); la
-       * traducción en las mismas 14 frases para que el Flip cuadre (el 3 de
-       * diciembre quitó lo del médico y el ingeniero: el bloque 2 quedó "You
-       * just need to be human."). Título sin 'U<n>', así que no entra al
-       * repaso por unidad. */
+       * traducción en las mismas 13 frases para que el Flip cuadre. El 3 de
+       * diciembre lo dejó así: el bloque 2 solo "You just need to be human.",
+       * "In many families there" en el 5 y sin "Use it." en el 7. Título sin
+       * 'U<n>', así que no entra al repaso por unidad. */
       { id: 'txt_tiktok4', title: 'TikTok · Video 4',
         wh: [],
-        body: "You don't need to be a woman to stand up for women.\n\nYou just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many places, people don't say women's names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable. Use it.\n\nSpeak up for those who can't.",
-        trans: "No necesitas ser mujer para defender a las mujeres.\n\nSolo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchos lugares, la gente no dice los nombres de las mujeres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale. Úsala.\n\nAlza la voz por quienes no pueden." },
+        body: "You don't need to be a woman to stand up for women.\n\nYou just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many families there, people don't say women's names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable.\n\nSpeak up for those who can't.",
+        trans: "No necesitas ser mujer para defender a las mujeres.\n\nSolo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchas familias de allá, la gente no dice los nombres de las mujeres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale.\n\nAlza la voz por quienes no pueden." },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);
