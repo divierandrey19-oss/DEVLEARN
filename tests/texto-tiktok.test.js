@@ -161,3 +161,20 @@ test('el video 4 no entra al repaso por unidad', () => {
      ${h.extraerFuncion('textInReview')} return { textInReview };`, {});
   assert.equal(textInReview(t4), false);
 });
+
+test("el video 4: la frase 5 dice women's names (la que él escogió en el chat de TikTok)", () => {
+  assert.match(t4.body, /In many places, people don't say women's names in public\./);
+  assert.doesNotMatch(t4.body, /say their names/);
+  assert.match(t4.trans, /la gente no dice los nombres de las mujeres en público\./);
+  assert.equal(splitSentences(t4.trans).length, splitSentences(t4.body).length, 'sigue cuadrando el Flip');
+});
+
+test('la corrección V2 del video 4 cambia solo esa frase en su texto ya sembrado, sin pisar lo que él edite', () => {
+  assert.match(fuente, /if \(!merged\._tiktok4V2\) \{/);
+  assert.match(fuente, /const t = merged\.texts\.find\(x => x && x\.id === 'txt_tiktok4'\);\n\s*if \(t\) \{/);
+  assert.match(fuente, /if \(t\.body && t\.body\.includes\(f5EN\)\) t\.body = t\.body\.replace\(f5EN, f5EN2\);/);
+  assert.match(fuente, /if \(t\.trans && t\.trans\.includes\(f5ES\)\) t\.trans = t\.trans\.replace\(f5ES, f5ES2\);/);
+  // La de antes, exacta: así se encuentra en el texto que ya tiene.
+  assert.match(fuente, /const f5EN = "In many places, people don't say their names in public\.";/);
+  assert.match(fuente, /const f5ES = "En muchos lugares, la gente no dice sus nombres en público\.";/);
+});
