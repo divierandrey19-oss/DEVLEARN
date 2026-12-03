@@ -141,13 +141,12 @@ test('el video 4 está en la semilla, tal cual, con su traducción', () => {
   assert.match(t4.body, /In Afghanistan, girls can't go to school after sixth grade\. It's the only country in the world like this\./);
   assert.match(t4.body, /Women can't even take a bus alone\. They must cover their whole body, even their face\./);
   assert.match(t4.body, /Today you went out, you said your name, you laughed with your friends\. For them, that's not normal\./);
-  assert.match(t4.body, /So don't take it for granted\. Your voice is valuable\. Use it\./);
-  assert.match(t4.body, /Speak up for those who can't\.$/);
+  assert.match(t4.body, /So don't take it for granted\. Your voice is valuable\.\n\nSpeak up for those who can't\.$/);
 });
 
 test('el video 4: cada frase con su traducción (Flip cuadra) y 8 bloques, uno por renglón', () => {
-  assert.equal(splitSentences(t4.body).length, 15);
-  assert.equal(splitSentences(t4.trans).length, 15);
+  assert.equal(splitSentences(t4.body).length, 13);
+  assert.equal(splitSentences(t4.trans).length, 13);
   assert.equal(t4.body.split(/\n\n/).length, 8);
   assert.equal(t4.trans.split(/\n\n/).length, 8);
   // Cada bloque con el mismo número de frases en los dos idiomas.
@@ -163,7 +162,7 @@ test('el video 4 no entra al repaso por unidad', () => {
 });
 
 test("el video 4: la frase 5 dice women's names (la que él escogió en el chat de TikTok)", () => {
-  assert.match(t4.body, /In many places, people don't say women's names in public\./);
+  assert.match(t4.body, /people don't say women's names in public\./);
   assert.doesNotMatch(t4.body, /say their names/);
   assert.match(t4.trans, /la gente no dice los nombres de las mujeres en público\./);
   assert.equal(splitSentences(t4.trans).length, splitSentences(t4.body).length, 'sigue cuadrando el Flip');
@@ -177,4 +176,71 @@ test('la corrección V2 del video 4 cambia solo esa frase en su texto ya sembrad
   // La de antes, exacta: así se encuentra en el texto que ya tiene.
   assert.match(fuente, /const f5EN = "In many places, people don't say their names in public\.";/);
   assert.match(fuente, /const f5ES = "En muchos lugares, la gente no dice sus nombres en público\.";/);
+});
+
+// ── Video 4, la versión final (3 de diciembre) ─────────────────────────────
+// Bloque 2 solo "You just need to be human.", "In many families there" en el
+// 5 y sin "Use it." en el 7: de 15 frases a 13.
+
+test('el video 4: la versión final, renglón por renglón', () => {
+  const bloques = t4.body.split(/\n\n/), traduccion = t4.trans.split(/\n\n/);
+  assert.equal(bloques[1], 'You just need to be human.');
+  assert.equal(traduccion[1], 'Solo necesitas ser humano.');
+  assert.equal(bloques[4], "In many families there, people don't say women's names in public. And now, even their voices are not allowed outside.");
+  assert.equal(traduccion[4], 'En muchas familias de allá, la gente no dice los nombres de las mujeres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.');
+  assert.equal(bloques[6], "So don't take it for granted. Your voice is valuable.");
+  assert.equal(traduccion[6], 'Así que no lo des por sentado. Tu voz vale.');
+  assert.doesNotMatch(t4.body, /doctor|engineer|anything special|In many places|Use it/);
+  assert.doesNotMatch(t4.trans, /médico|ingeniero|nada especial|muchos lugares|Úsala/);
+});
+
+// Corre el bloque _tiktok4V3 de migrateState tal cual, sobre un estado de prueba.
+const correrV3 = (() => {
+  const ini3 = fuente.indexOf('  if (!merged._tiktok4V3) {');
+  const fin3 = fuente.indexOf('\n  }\n', ini3);
+  assert.ok(ini3 > 0 && fin3 > ini3, 'falta la corrección _tiktok4V3 en migrateState');
+  const bloque = fuente.slice(ini3, fin3 + 4);
+  return merged => h.ejecutar(`${bloque} return merged;`, { merged });
+})();
+// El texto que está hoy en sus aparatos (v19 + women's names, publicado en el
+// #127), copiado tal cual: 15 frases.
+const ANTES_EN = "You don't need to be a woman to stand up for women.\n\nYou don't need to be a doctor, an engineer, or anything special. You just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many places, people don't say women's names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable. Use it.\n\nSpeak up for those who can't.";
+const ANTES_ES = "No necesitas ser mujer para defender a las mujeres.\n\nNo necesitas ser médico, ingeniero ni nada especial. Solo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchos lugares, la gente no dice los nombres de las mujeres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale. Úsala.\n\nAlza la voz por quienes no pueden.";
+
+test('la corrección V3: su texto de hoy queda igual al nuevo, en los dos idiomas', () => {
+  assert.equal(splitSentences(ANTES_EN).length, 15, 'el texto de antes tenía 15 frases');
+  const m = correrV3({ texts: [{ id: 'txt_tiktok4', body: ANTES_EN, trans: ANTES_ES, lookups: { girls: 'niñas' } }] });
+  const t = m.texts[0];
+  assert.equal(t.body, t4.body);
+  assert.equal(t.trans, t4.trans);
+  assert.deepEqual(t.lookups, { girls: 'niñas' }, 'sus palabras buscadas no se tocan');
+  assert.equal(m._tiktok4V3, true);
+});
+
+test('la corrección V3: la frase que él editó (en inglés o en español) no se toca; las otras sí, y el Flip cuadra', () => {
+  // Editó el inglés del bloque 2: ese bloque se queda en los dos idiomas.
+  const editadoEN = ANTES_EN.replace('anything special', 'a superhero');
+  let t = correrV3({ texts: [{ id: 'txt_tiktok4', body: editadoEN, trans: ANTES_ES }] }).texts[0];
+  assert.match(t.body, /a doctor, an engineer, or a superhero\. You just need to be human\./);
+  assert.match(t.trans, /No necesitas ser médico, ingeniero ni nada especial\. Solo necesitas ser humano\./,
+    'la traducción del bloque 2 tampoco: si no, quedaría descuadrado');
+  assert.match(t.body, /In many families there/, 'los otros cambios sí entran');
+  assert.doesNotMatch(t.body, /Use it/);
+  assert.equal(splitSentences(t.trans).length, splitSentences(t.body).length, 'el Flip cuadra');
+  // Editó el español del bloque 7: ese bloque se queda en los dos idiomas.
+  const editadoES = ANTES_ES.replace('Tu voz vale. Úsala.', 'Tu voz vale mucho. Úsala.');
+  t = correrV3({ texts: [{ id: 'txt_tiktok4', body: ANTES_EN, trans: editadoES }] }).texts[0];
+  assert.match(t.body, /Your voice is valuable\. Use it\./, 'el inglés tampoco, si él editó la traducción');
+  assert.match(t.trans, /Tu voz vale mucho\. Úsala\./);
+  assert.equal(t.body.split(/\n\n/)[1], 'You just need to be human.', 'los otros cambios sí entran');
+  assert.equal(splitSentences(t.trans).length, splitSentences(t.body).length, 'el Flip cuadra');
+});
+
+test('la corrección V3: sin el texto en el aparato, la bandera no se marca', () => {
+  const m = correrV3({ texts: [{ id: 'txt_tiktok3', body: 'x', trans: 'x' }] });
+  assert.equal(m._tiktok4V3, undefined, 'si el texto llega después (de la nube), la corrección tiene que poder correr');
+  // Y con el texto ya nuevo, no cambia nada.
+  const n = correrV3({ texts: [{ id: 'txt_tiktok4', body: t4.body, trans: t4.trans }] });
+  assert.equal(n.texts[0].body, t4.body);
+  assert.equal(n.texts[0].trans, t4.trans);
 });
