@@ -792,28 +792,58 @@ const MUTACIONES = [
   },
   {
     nombre: 'Video 4 V3: que el aparato nuevo reciba "Use it."',
-    buscar: `Your voice is valuable.\\n\\nSpeak up for those who can't.`,
-    reemplazo: `Your voice is valuable. Use it.\\n\\nSpeak up for those who can't.`,
+    buscar: `So don't take it for granted. Your voice is valuable.\\n\\nYou can't change a law.`,
+    reemplazo: `So don't take it for granted. Your voice is valuable. Use it.\\n\\nYou can't change a law.`,
   },
   {
-    nombre: 'Video 4 V3: que cambie el inglés aunque él haya editado la traducción',
+    nombre: 'Cambios de texto: que cambie el inglés aunque él haya editado la traducción',
     buscar: `if (t.body && t.trans && t.body.includes(en) && t.trans.includes(es)) {`,
     reemplazo: `if (t.body && t.trans && t.body.includes(en)) {`,
   },
   {
-    nombre: 'Video 4 V3: que cambie solo el inglés y el Flip quede descuadrado',
-    buscar: `          t.trans = t.trans.replace(es, es2);\n`,
+    nombre: 'Cambios de texto: que cambie solo el inglés y el Flip quede descuadrado',
+    buscar: `      t.trans = t.trans.replace(es, es2);\n`,
     reemplazo: ``,
   },
   {
     nombre: 'Video 4 V3: que se salte el último cambio (el "Use it." se queda)',
-    buscar: `      cambiosV4.forEach(([en, en2, es, es2]) => {`,
-    reemplazo: `      cambiosV4.slice(0, 2).forEach(([en, en2, es, es2]) => {`,
+    buscar: `      aplicarCambiosTexto(t, cambiosV4);`,
+    reemplazo: `      aplicarCambiosTexto(t, cambiosV4.slice(0, 2));`,
   },
   {
     nombre: 'Video 4 V3: que la bandera se marque sin el texto en el aparato',
     buscar: `  if (!merged._tiktok4V3) {`,
     reemplazo: `  if (!merged._tiktok4V3) { merged._tiktok4V3 = true;`,
+  },
+  {
+    nombre: 'Video 4 V4: que el aparato nuevo no reciba el bloque 3 ("Imagine you\'re twelve")',
+    buscar: `stand up for women.\\n\\nYou just need to be human.\\n\\nImagine you're twelve, and your school days are over.`,
+    reemplazo: `stand up for women.\\n\\nYou just need to be human.`,
+  },
+  {
+    nombre: 'Video 4 V4: que el aparato nuevo reciba el "even" del bloque 6',
+    buscar: `in public. And now, their voices`,
+    reemplazo: `in public. And now, even their voices`,
+  },
+  {
+    nombre: 'Video 4 V4: que el aparato nuevo no reciba el bloque 9 ("You can\'t change a law")',
+    buscar: `So don't take it for granted. Your voice is valuable.\\n\\nYou can't change a law. But you can make sure people don't forget.\\n\\nSpeak up`,
+    reemplazo: `So don't take it for granted. Your voice is valuable.\\n\\nSpeak up`,
+  },
+  {
+    nombre: 'Video 4 V4: que la corrección meta otra traducción del bloque 3 que la semilla',
+    buscar: `"Solo necesitas ser humano.\\n\\nImagina que tienes doce años`,
+    reemplazo: `"Solo necesitas ser humano.\\n\\nImagina que tienes 12 años`,
+  },
+  {
+    nombre: 'Video 4 V4: que se salte el último cambio (el bloque 9 no entra)',
+    buscar: `      aplicarCambiosTexto(t, diezBloques);`,
+    reemplazo: `      aplicarCambiosTexto(t, diezBloques.slice(0, 2));`,
+  },
+  {
+    nombre: 'Video 4 V4: que la bandera se marque sin el texto en el aparato',
+    buscar: `  if (!merged._tiktok4V4) {`,
+    reemplazo: `  if (!merged._tiktok4V4) { merged._tiktok4V4 = true;`,
   },
   {
     nombre: 'Video 4: cambiarle una palabra a su guion',
@@ -822,8 +852,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Video 4: que la traducción pierda una frase (el Flip no cuadra)',
-    buscar: `Así que no lo des por sentado. Tu voz vale.\\n\\nAlza la voz`,
-    reemplazo: `Así que no lo des por sentado; tu voz vale.\\n\\nAlza la voz`,
+    buscar: `Así que no lo des por sentado. Tu voz vale.\\n\\nNo puedes cambiar una ley. Pero`,
+    reemplazo: `Así que no lo des por sentado. Tu voz vale.\\n\\nNo puedes cambiar una ley, pero`,
   },
   {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',
