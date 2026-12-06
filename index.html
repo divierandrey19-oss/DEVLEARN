@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-03b -->
+<!-- DEVLEARN_BUILD: 2026-12-06a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-03b';
+const APP_BUILD = '2026-12-06a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6425,6 +6425,20 @@ function healUnitTitles(units) {
   return units;
 }
 
+/* Cambios a un texto suyo ya sembrado (sus guiones de TikTok). Cada cambio es
+ * [inglés de antes, inglés nuevo, español de antes, español nuevo] y se aplica
+ * solo si los dos de antes siguen exactos, y los dos juntos: cambiar uno solo
+ * descuadraría el Flip. Si él editó una de esas frases, esa no se toca (las
+ * demás sí). */
+function aplicarCambiosTexto(t, cambios) {
+  cambios.forEach(([en, en2, es, es2]) => {
+    if (t.body && t.trans && t.body.includes(en) && t.trans.includes(es)) {
+      t.body = t.body.replace(en, en2);
+      t.trans = t.trans.replace(es, es2);
+    }
+  });
+}
+
 function migrateState(s) {
   const base = defaultState();
   const merged = { ...base, ...s };
@@ -6659,10 +6673,8 @@ function migrateState(s) {
    *   special.", y quedó solo "You just need to be human.";
    * - bloque 5: "In many places" pasó a "In many families there";
    * - bloque 7: quitó "Use it.".
-   * Pasa de 15 frases a 13. Cada cambio toca el inglés y el español JUNTOS, y
-   * solo si los dos siguen siendo la versión anterior exacta: cambiar uno solo
-   * descuadraría el Flip. Si él editó una de esas frases, esa no se toca (las
-   * otras sí). Bandera solo si el texto está. */
+   * Pasa de 15 frases a 13. Cada cambio toca el inglés y el español JUNTOS
+   * (aplicarCambiosTexto). Bandera solo si el texto está. */
   if (!merged._tiktok4V3) {
     const t = merged.texts.find(x => x && x.id === 'txt_tiktok4');
     if (t) {
@@ -6680,13 +6692,40 @@ function migrateState(s) {
          "Así que no lo des por sentado. Tu voz vale. Úsala.",
          "Así que no lo des por sentado. Tu voz vale."],
       ];
-      cambiosV4.forEach(([en, en2, es, es2]) => {
-        if (t.body && t.trans && t.body.includes(en) && t.trans.includes(es)) {
-          t.body = t.body.replace(en, en2);
-          t.trans = t.trans.replace(es, es2);
-        }
-      });
+      aplicarCambiosTexto(t, cambiosV4);
       merged._tiktok4V3 = true;
+    }
+  }
+
+  /* Video 4, el guion nuevo (6 de diciembre): de 8 bloques a 10, de 13 frases
+   * a 16.
+   * - bloque 3 nuevo: "Imagine you're twelve, and your school days are over.";
+   * - bloque 6: sin "even" ("And now, their voices are not allowed outside.");
+   * - bloque 9 nuevo: "You can't change a law. But you can make sure people
+   *   don't forget.".
+   * Los bloques nuevos entran entre los dos que los rodean, así que solo
+   * entran si esos siguen como estaban. Corre después de la V3, así que un
+   * aparato que aún tenga una versión anterior llega igual al guion nuevo.
+   * Bandera solo si el texto está. */
+  if (!merged._tiktok4V4) {
+    const t = merged.texts.find(x => x && x.id === 'txt_tiktok4');
+    if (t) {
+      const diezBloques = [   // [inglés de antes, inglés nuevo, español de antes, español nuevo]
+        ["You just need to be human.\n\nIn Afghanistan,",
+         "You just need to be human.\n\nImagine you're twelve, and your school days are over.\n\nIn Afghanistan,",
+         "Solo necesitas ser humano.\n\nEn Afganistán,",
+         "Solo necesitas ser humano.\n\nImagina que tienes doce años y ya se acabaron tus días de colegio.\n\nEn Afganistán,"],
+        ["And now, even their voices are not allowed outside.",
+         "And now, their voices are not allowed outside.",
+         "Y ahora, ni siquiera se permite que se escuchen sus voces afuera.",
+         "Y ahora, no se permite que se escuchen sus voces afuera."],
+        ["Your voice is valuable.\n\nSpeak up for those who can't.",
+         "Your voice is valuable.\n\nYou can't change a law. But you can make sure people don't forget.\n\nSpeak up for those who can't.",
+         "Tu voz vale.\n\nAlza la voz por quienes no pueden.",
+         "Tu voz vale.\n\nNo puedes cambiar una ley. Pero sí puedes hacer que la gente no lo olvide.\n\nAlza la voz por quienes no pueden."],
+      ];
+      aplicarCambiosTexto(t, diezBloques);
+      merged._tiktok4V4 = true;
     }
   }
 
@@ -6932,15 +6971,15 @@ function migrateState(s) {
         body: "Last month, I was in Cartagena… swimming with fish! Oh my God, it was amazing. Let me tell you about it.\n\nWe traveled to celebrate my niece's fifteenth birthday. We went to San Felipe Castle to do a photo shoot for her birthday, and she was so happy!\n\nAnd this is the Clock Tower, the main entrance to the Walled City. I love this picture.\n\nAt night, we walked around the Walled City. The streets were so beautiful… it felt like a movie.\n\nIn Barú, I went snorkeling. Oh my God, the water was so clear! I could see the fish right in front of me. And the beaches… wow, so beautiful.\n\nWe celebrated her birthday with a picnic at sunset. Honestly, that was one of my favorite moments.\n\nBut the best part? Spending time with my family. It was a really beautiful experience, and I'll never forget it.\n\nWould I go back? Yes, definitely! Cartagena is a beautiful, historic city, with many beaches and places to discover. I miss it already.\n\nHave you ever been to Cartagena? If you haven't, you have to go!",
         trans: "El mes pasado estuve en Cartagena… ¡nadando con peces! Dios mío, fue increíble. Déjame contarte.\n\nViajamos para celebrar los quince años de mi sobrina. Fuimos al Castillo de San Felipe a hacerle una sesión de fotos por su cumpleaños, ¡y estaba feliz!\n\nY esta es la Torre del Reloj, la entrada principal a la Ciudad Amurallada. Me encanta esta foto.\n\nEn la noche, caminamos por la Ciudad Amurallada. Las calles eran tan bonitas… parecía una película.\n\nEn Barú, hice snorkel. ¡Dios mío, el agua estaba tan clara! Podía ver los peces justo en frente de mí. Y las playas… guau, tan bonitas.\n\nCelebramos su cumpleaños con un picnic al atardecer. La verdad, ese fue uno de mis momentos favoritos.\n\n¿Pero la mejor parte? Pasar tiempo con mi familia. Fue una experiencia muy bonita, y nunca la voy a olvidar.\n\n¿Volvería? ¡Sí, claro que sí! Cartagena es una ciudad bonita e histórica, con muchas playas y lugares por descubrir. Ya la extraño.\n\n¿Has estado alguna vez en Cartagena? Si no, ¡tienes que ir!" },
       /* Su guion de TikTok (video 4, 2 de diciembre): defender a las mujeres de
-       * Afganistán. Su texto tal cual, un bloque por renglón (8); la
-       * traducción en las mismas 13 frases para que el Flip cuadre. El 3 de
-       * diciembre lo dejó así: el bloque 2 solo "You just need to be human.",
-       * "In many families there" en el 5 y sin "Use it." en el 7. Título sin
-       * 'U<n>', así que no entra al repaso por unidad. */
+       * Afganistán. Su texto tal cual, un bloque por renglón (10, el guion del
+       * 6 de diciembre); la traducción en las mismas 16 frases para que el Flip
+       * cuadre. Los aparatos que ya lo tienen llegan aquí con las correcciones
+       * _tiktok4V2, V3 y V4. Título sin 'U<n>', así que no entra al repaso por
+       * unidad. */
       { id: 'txt_tiktok4', title: 'TikTok · Video 4',
         wh: [],
-        body: "You don't need to be a woman to stand up for women.\n\nYou just need to be human.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many families there, people don't say women's names in public. And now, even their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable.\n\nSpeak up for those who can't.",
-        trans: "No necesitas ser mujer para defender a las mujeres.\n\nSolo necesitas ser humano.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchas familias de allá, la gente no dice los nombres de las mujeres en público. Y ahora, ni siquiera se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale.\n\nAlza la voz por quienes no pueden." },
+        body: "You don't need to be a woman to stand up for women.\n\nYou just need to be human.\n\nImagine you're twelve, and your school days are over.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many families there, people don't say women's names in public. And now, their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable.\n\nYou can't change a law. But you can make sure people don't forget.\n\nSpeak up for those who can't.",
+        trans: "No necesitas ser mujer para defender a las mujeres.\n\nSolo necesitas ser humano.\n\nImagina que tienes doce años y ya se acabaron tus días de colegio.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchas familias de allá, la gente no dice los nombres de las mujeres en público. Y ahora, no se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale.\n\nNo puedes cambiar una ley. Pero sí puedes hacer que la gente no lo olvide.\n\nAlza la voz por quienes no pueden." },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);
