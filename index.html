@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-06a -->
+<!-- DEVLEARN_BUILD: 2026-12-10a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-06a';
+const APP_BUILD = '2026-12-10a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6791,7 +6791,8 @@ function migrateState(s) {
   // 16: el de las pp. 116-117 (sueños, fortalezas y debilidades): sus sueños de
   // los textos anteriores; fortalezas y debilidades, las que él dijo. El consejo
   // del artículo lo escogí yo, como él pidió ("busca uno que vaya con lo mío").
-  const SEED_VERSION = 19;   // v19: su guion de TikTok (video 4), txt_tiktok4
+  // 19: su guion de TikTok (video 4), txt_tiktok4.
+  const SEED_VERSION = 20;   // v20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5
   /* Sus textos cuentan su vida: solo entran en un aparato suyo, el que ya los
    * había recibido antes. El 8 de octubre compartió la app con una compañera y
    * no quiere que ella los vea. Un aparato nuevo suyo los trae de su nube al
@@ -6980,6 +6981,15 @@ function migrateState(s) {
         wh: [],
         body: "You don't need to be a woman to stand up for women.\n\nYou just need to be human.\n\nImagine you're twelve, and your school days are over.\n\nIn Afghanistan, girls can't go to school after sixth grade. It's the only country in the world like this.\n\nWomen can't even take a bus alone. They must cover their whole body, even their face.\n\nIn many families there, people don't say women's names in public. And now, their voices are not allowed outside.\n\nToday you went out, you said your name, you laughed with your friends. For them, that's not normal.\n\nSo don't take it for granted. Your voice is valuable.\n\nYou can't change a law. But you can make sure people don't forget.\n\nSpeak up for those who can't.",
         trans: "No necesitas ser mujer para defender a las mujeres.\n\nSolo necesitas ser humano.\n\nImagina que tienes doce años y ya se acabaron tus días de colegio.\n\nEn Afganistán, las niñas no pueden ir al colegio después de sexto grado. Es el único país del mundo así.\n\nLas mujeres ni siquiera pueden tomar un bus solas. Tienen que cubrirse todo el cuerpo, hasta la cara.\n\nEn muchas familias de allá, la gente no dice los nombres de las mujeres en público. Y ahora, no se permite que se escuchen sus voces afuera.\n\nHoy saliste, dijiste tu nombre, te reíste con tus amigos. Para ellas, eso no es normal.\n\nAsí que no lo des por sentado. Tu voz vale.\n\nNo puedes cambiar una ley. Pero sí puedes hacer que la gente no lo olvide.\n\nAlza la voz por quienes no pueden." },
+      /* Su guion de TikTok (video 5, 10 de diciembre): su rutina de la mañana
+       * (la cama, el skincare, el desayuno, el gimnasio en scooter, el gato de su
+       * hermano, abrir la tienda y sacar a Kylie). Su texto y su traducción tal
+       * cual los mandó: 10 bloques, 17 frases en cada idioma, para que el Flip
+       * cuadre. Título sin 'U<n>', así que no entra al repaso por unidad. */
+      { id: 'txt_tiktok5', title: 'TikTok · Video 5',
+        wh: [],
+        body: "Good morning, guys! Welcome to my morning routine… in English!\n\nThe first thing I do every morning? Make my bed.\n\nThen I brush my teeth and do my skincare: a little moisturizer… and sunscreen.\n\nFor breakfast, I make scrambled eggs with plantain. Nothing fancy… but I love it.\n\nBefore I leave, I pack my food for the day.\n\nOkay, I'm ready! I'm going to the gym right now. Oh, and this is my brother's cat… he's not a morning person either.\n\nSometimes I go to the gym on my scooter. It's fast… and it wakes me up.\n\nToday is leg day… and it's killing me.\n\nAfter the gym, I open my shop… and take Kylie out. She's the boss here.\n\nFor the rest of the morning, I clean, organize the shop, and help my customers… and that's my morning!",
+        trans: "¡Buenos días, chicos! Bienvenidos a mi rutina de la mañana… ¡en inglés!\n\n¿Lo primero que hago todas las mañanas? Tender la cama.\n\nLuego me cepillo los dientes y me hago el skincare: un poco de crema hidratante… y protector solar.\n\nDe desayuno hago huevos revueltos con plátano. Nada del otro mundo… pero me encanta.\n\nAntes de salir, empaco mi comida del día.\n\n¡Listo, ya estoy! Me voy para el gimnasio ahora mismo. Ah, y este es el gato de mi hermano… él tampoco es de madrugar.\n\nA veces voy al gimnasio en mi scooter. Es rápido… y me despierta.\n\nHoy toca pierna… y me está matando.\n\nDespués del gimnasio abro mi local… y saco a Kylie. Ella es la que manda aquí.\n\nEl resto de la mañana limpio, organizo el local y atiendo a mis clientes… ¡y esa es mi mañana!" },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);
