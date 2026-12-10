@@ -767,8 +767,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Textos: no subir SEED_VERSION al agregar contenido (nunca le llegarían)',
-    buscar: `  const SEED_VERSION = 19;   // v19: su guion de TikTok (video 4), txt_tiktok4`,
-    reemplazo: `  const SEED_VERSION = 18;   // v19: su guion de TikTok (video 4), txt_tiktok4`,
+    buscar: `  const SEED_VERSION = 20;   // v20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5`,
+    reemplazo: `  const SEED_VERSION = 19;   // v20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5`,
   },
   {
     nombre: "Video 4 V2: que la corrección pise la frase que él editó",
@@ -854,6 +854,31 @@ const MUTACIONES = [
     nombre: 'Video 4: que la traducción pierda una frase (el Flip no cuadra)',
     buscar: `Así que no lo des por sentado. Tu voz vale.\\n\\nNo puedes cambiar una ley. Pero`,
     reemplazo: `Así que no lo des por sentado. Tu voz vale.\\n\\nNo puedes cambiar una ley, pero`,
+  },
+  {
+    nombre: 'Video 5: cambiarle una palabra a su guion',
+    buscar: `For breakfast, I make scrambled eggs with plantain.`,
+    reemplazo: `For breakfast, I make scrambled eggs with banana.`,
+  },
+  {
+    nombre: 'Video 5: cambiarle una palabra a su traducción',
+    buscar: `Hoy toca pierna… y me está matando.`,
+    reemplazo: `Hoy es día de pierna… y me está matando.`,
+  },
+  {
+    nombre: 'Video 5: que la traducción pierda una frase (el Flip no cuadra)',
+    buscar: `Después del gimnasio abro mi local… y saco a Kylie. Ella es la que manda aquí.`,
+    reemplazo: `Después del gimnasio abro mi local… y saco a Kylie, que es la que manda aquí.`,
+  },
+  {
+    nombre: 'Video 5: que no llegue (sin su id en la semilla)',
+    buscar: `{ id: 'txt_tiktok5', title: 'TikTok · Video 5',`,
+    reemplazo: `{ id: 'txt_tiktok_5', title: 'TikTok · Video 5',`,
+  },
+  {
+    nombre: 'Video 5: que entre al repaso por unidad (título con U<n>)',
+    buscar: `title: 'TikTok · Video 5',`,
+    reemplazo: `title: 'U10 · Video 5',`,
   },
   {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',

@@ -19,6 +19,7 @@ const semilla = h.ejecutar(`return ${fuente.slice(ini + '    const seed = '.leng
 const t = semilla.find(x => x.id === 'txt_tiktok2');
 const t3 = semilla.find(x => x.id === 'txt_tiktok3');
 const t4 = semilla.find(x => x.id === 'txt_tiktok4');
+const t5 = semilla.find(x => x.id === 'txt_tiktok5');
 
 const { splitSentences } = h.ejecutar(`${h.extraerFuncion('splitSentences')} return { splitSentences };`, {});
 
@@ -294,4 +295,39 @@ test('la corrección V4: sin el texto en el aparato, la bandera no se marca; con
   const n = correrV4({ texts: [{ id: 'txt_tiktok4', body: t4.body, trans: t4.trans }] });
   assert.equal(n.texts[0].body, t4.body, 'no mete los bloques nuevos dos veces');
   assert.equal(n.texts[0].trans, t4.trans);
+});
+
+// ── Video 5: su rutina de la mañana (10 de diciembre) ──────────────────────
+
+// Su texto y su traducción, tal cual los mandó.
+const SUYO_V5_EN = "Good morning, guys! Welcome to my morning routine… in English!\n\nThe first thing I do every morning? Make my bed.\n\nThen I brush my teeth and do my skincare: a little moisturizer… and sunscreen.\n\nFor breakfast, I make scrambled eggs with plantain. Nothing fancy… but I love it.\n\nBefore I leave, I pack my food for the day.\n\nOkay, I'm ready! I'm going to the gym right now. Oh, and this is my brother's cat… he's not a morning person either.\n\nSometimes I go to the gym on my scooter. It's fast… and it wakes me up.\n\nToday is leg day… and it's killing me.\n\nAfter the gym, I open my shop… and take Kylie out. She's the boss here.\n\nFor the rest of the morning, I clean, organize the shop, and help my customers… and that's my morning!";
+const SUYO_V5_ES = "¡Buenos días, chicos! Bienvenidos a mi rutina de la mañana… ¡en inglés!\n\n¿Lo primero que hago todas las mañanas? Tender la cama.\n\nLuego me cepillo los dientes y me hago el skincare: un poco de crema hidratante… y protector solar.\n\nDe desayuno hago huevos revueltos con plátano. Nada del otro mundo… pero me encanta.\n\nAntes de salir, empaco mi comida del día.\n\n¡Listo, ya estoy! Me voy para el gimnasio ahora mismo. Ah, y este es el gato de mi hermano… él tampoco es de madrugar.\n\nA veces voy al gimnasio en mi scooter. Es rápido… y me despierta.\n\nHoy toca pierna… y me está matando.\n\nDespués del gimnasio abro mi local… y saco a Kylie. Ella es la que manda aquí.\n\nEl resto de la mañana limpio, organizo el local y atiendo a mis clientes… ¡y esa es mi mañana!";
+
+test('el video 5 está en la semilla, tal cual lo mandó, con su traducción', () => {
+  assert.ok(t5, 'falta txt_tiktok5');
+  assert.equal(t5.title, 'TikTok · Video 5');
+  assert.deepEqual(t5.wh, [], 'sin preguntas WH: es un guion para leer en voz alta');
+  assert.equal(t5.body, SUYO_V5_EN, 'su texto, sin cambiarle una palabra');
+  assert.equal(t5.trans, SUYO_V5_ES, 'su traducción, sin cambiarle una palabra');
+});
+
+test('el video 5: 10 bloques y 17 frases en cada idioma (el Flip cuadra bloque por bloque)', () => {
+  assert.equal(t5.body.split(/\n\n/).length, 10);
+  assert.equal(t5.trans.split(/\n\n/).length, 10);
+  assert.equal(splitSentences(t5.body).length, 17, 'los "…" no parten frase');
+  assert.equal(splitSentences(t5.trans).length, 17, 'ni los "…¡" del español');
+  const porBloque = x => x.split(/\n\n/).map(b => splitSentences(b).length);
+  assert.deepEqual(porBloque(t5.trans), porBloque(t5.body));
+});
+
+test('el video 5 no entra al repaso por unidad', () => {
+  const { textInReview } = h.ejecutar(
+    `let _unidadesTextoEnRepaso = [1,2,3,4,5,6,7,8,9,10];
+     ${h.extraerFuncion('textInReview')} return { textInReview };`, {});
+  assert.equal(textInReview(t5), false);
+});
+
+test('el video 5 se entrega subiendo SEED_VERSION a 20', () => {
+  const m = fuente.match(/const SEED_VERSION = (\d+);/);
+  assert.ok(m && Number(m[1]) >= 20, 'con 19, quien ya tiene el video 4 nunca recibe el 5');
 });
