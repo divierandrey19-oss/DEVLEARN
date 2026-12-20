@@ -20,6 +20,7 @@ const t = semilla.find(x => x.id === 'txt_tiktok2');
 const t3 = semilla.find(x => x.id === 'txt_tiktok3');
 const t4 = semilla.find(x => x.id === 'txt_tiktok4');
 const t5 = semilla.find(x => x.id === 'txt_tiktok5');
+const t6 = semilla.find(x => x.id === 'txt_tiktok6');
 
 const { splitSentences } = h.ejecutar(`${h.extraerFuncion('splitSentences')} return { splitSentences };`, {});
 
@@ -330,4 +331,39 @@ test('el video 5 no entra al repaso por unidad', () => {
 test('el video 5 se entrega subiendo SEED_VERSION a 20', () => {
   const m = fuente.match(/const SEED_VERSION = (\d+);/);
   assert.ok(m && Number(m[1]) >= 20, 'con 19, quien ya tiene el video 4 nunca recibe el 5');
+});
+
+// ── Video 6: motivación, disciplina y obsesión (20 de diciembre) ────────────
+
+// Su texto, tal cual lo mandó (sin las etiquetas "A cámara" / "Voz en off").
+const SUYO_V6_EN = "You're not lazy. You're just waiting for the wrong thing: to feel obsessed. But nobody starts obsessed.\n\nFirst comes motivation. It's the moment you think, \"I want that.\" For me, it was English. But motivation doesn't last. Use it to start, not to keep going.\n\nThat's what discipline is for. Don't wait to feel like it. Put it in your schedule: same days, same time, no excuses.\n\nAnd if you stop, that's okay. Just don't stay there. Come back.\n\nThen the results come, small at first. You see it's working, and you want more. That's obsession. It comes at the end, not at the beginning.\n\nSo motivation gets you in, discipline keeps you there, and obsession comes with results. Stop waiting. Just start.";
+
+test('el video 6 está en la semilla, tal cual lo mandó, con traducción', () => {
+  assert.ok(t6, 'falta txt_tiktok6');
+  assert.equal(t6.title, 'TikTok · Video 6');
+  assert.deepEqual(t6.wh, [], 'sin preguntas WH: es un guion para leer en voz alta');
+  assert.equal(t6.body, SUYO_V6_EN, 'su texto, sin cambiarle una palabra');
+  assert.doesNotMatch(t6.body, /cámara|Voz en off/, 'las etiquetas de las tomas no se dicen');
+  assert.ok(t6.trans && t6.trans.length > 400, 'con la traducción al español');
+});
+
+test('el video 6: 6 bloques y 21 frases en cada idioma (el Flip cuadra bloque por bloque)', () => {
+  assert.equal(t6.body.split(/\n\n/).length, 6);
+  assert.equal(t6.trans.split(/\n\n/).length, 6);
+  assert.equal(splitSentences(t6.body).length, 21, 'la cita "I want that." no parte la frase en dos');
+  assert.equal(splitSentences(t6.trans).length, 21);
+  const porBloque = x => x.split(/\n\n/).map(b => splitSentences(b).length);
+  assert.deepEqual(porBloque(t6.trans), porBloque(t6.body));
+});
+
+test('el video 6 no entra al repaso por unidad', () => {
+  const { textInReview } = h.ejecutar(
+    `let _unidadesTextoEnRepaso = [1,2,3,4,5,6,7,8,9,10];
+     ${h.extraerFuncion('textInReview')} return { textInReview };`, {});
+  assert.equal(textInReview(t6), false);
+});
+
+test('el video 6 se entrega subiendo SEED_VERSION a 21', () => {
+  const m = fuente.match(/const SEED_VERSION = (\d+);/);
+  assert.ok(m && Number(m[1]) >= 21, 'con 20, quien ya tiene el video 5 nunca recibe el 6');
 });

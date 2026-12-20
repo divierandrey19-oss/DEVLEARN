@@ -767,8 +767,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Textos: no subir SEED_VERSION al agregar contenido (nunca le llegarían)',
-    buscar: `  const SEED_VERSION = 20;   // v20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5`,
-    reemplazo: `  const SEED_VERSION = 19;   // v20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5`,
+    buscar: `  const SEED_VERSION = 21;   // v21: su guion de TikTok (video 6, motivación, disciplina y obsesión), txt_tiktok6`,
+    reemplazo: `  const SEED_VERSION = 20;   // v21: su guion de TikTok (video 6, motivación, disciplina y obsesión), txt_tiktok6`,
   },
   {
     nombre: "Video 4 V2: que la corrección pise la frase que él editó",
@@ -879,6 +879,31 @@ const MUTACIONES = [
     nombre: 'Video 5: que entre al repaso por unidad (título con U<n>)',
     buscar: `title: 'TikTok · Video 5',`,
     reemplazo: `title: 'U10 · Video 5',`,
+  },
+  {
+    nombre: 'Video 6: cambiarle una palabra a su guion',
+    buscar: `But nobody starts obsessed.`,
+    reemplazo: `But nobody starts motivated.`,
+  },
+  {
+    nombre: 'Video 6: que la traducción parta en dos la frase de la cita (el Flip no cuadra)',
+    buscar: `Es el momento en que piensas: \\"Quiero eso.\\"`,
+    reemplazo: `Es el momento en que piensas. Quiero eso.`,
+  },
+  {
+    nombre: 'Video 6: que la traducción junte dos frases (el Flip no cuadra)',
+    buscar: `Deja de esperar. Solo empieza.`,
+    reemplazo: `Deja de esperar y solo empieza.`,
+  },
+  {
+    nombre: 'Video 6: que no llegue (sin su id en la semilla)',
+    buscar: `{ id: 'txt_tiktok6', title: 'TikTok · Video 6',`,
+    reemplazo: `{ id: 'txt_tiktok_6', title: 'TikTok · Video 6',`,
+  },
+  {
+    nombre: 'Video 6: que entre al repaso por unidad (título con U<n>)',
+    buscar: `title: 'TikTok · Video 6',`,
+    reemplazo: `title: 'U1 · Video 6',`,
   },
   {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',
