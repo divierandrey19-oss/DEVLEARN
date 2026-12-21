@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-10a -->
+<!-- DEVLEARN_BUILD: 2026-12-20a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-10a';
+const APP_BUILD = '2026-12-20a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6792,7 +6792,8 @@ function migrateState(s) {
   // los textos anteriores; fortalezas y debilidades, las que él dijo. El consejo
   // del artículo lo escogí yo, como él pidió ("busca uno que vaya con lo mío").
   // 19: su guion de TikTok (video 4), txt_tiktok4.
-  const SEED_VERSION = 20;   // v20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5
+  // 20: su guion de TikTok (video 5, su rutina de la mañana), txt_tiktok5.
+  const SEED_VERSION = 21;   // v21: su guion de TikTok (video 6, motivación, disciplina y obsesión), txt_tiktok6
   /* Sus textos cuentan su vida: solo entran en un aparato suyo, el que ya los
    * había recibido antes. El 8 de octubre compartió la app con una compañera y
    * no quiere que ella los vea. Un aparato nuevo suyo los trae de su nube al
@@ -6990,6 +6991,16 @@ function migrateState(s) {
         wh: [],
         body: "Good morning, guys! Welcome to my morning routine… in English!\n\nThe first thing I do every morning? Make my bed.\n\nThen I brush my teeth and do my skincare: a little moisturizer… and sunscreen.\n\nFor breakfast, I make scrambled eggs with plantain. Nothing fancy… but I love it.\n\nBefore I leave, I pack my food for the day.\n\nOkay, I'm ready! I'm going to the gym right now. Oh, and this is my brother's cat… he's not a morning person either.\n\nSometimes I go to the gym on my scooter. It's fast… and it wakes me up.\n\nToday is leg day… and it's killing me.\n\nAfter the gym, I open my shop… and take Kylie out. She's the boss here.\n\nFor the rest of the morning, I clean, organize the shop, and help my customers… and that's my morning!",
         trans: "¡Buenos días, chicos! Bienvenidos a mi rutina de la mañana… ¡en inglés!\n\n¿Lo primero que hago todas las mañanas? Tender la cama.\n\nLuego me cepillo los dientes y me hago el skincare: un poco de crema hidratante… y protector solar.\n\nDe desayuno hago huevos revueltos con plátano. Nada del otro mundo… pero me encanta.\n\nAntes de salir, empaco mi comida del día.\n\n¡Listo, ya estoy! Me voy para el gimnasio ahora mismo. Ah, y este es el gato de mi hermano… él tampoco es de madrugar.\n\nA veces voy al gimnasio en mi scooter. Es rápido… y me despierta.\n\nHoy toca pierna… y me está matando.\n\nDespués del gimnasio abro mi local… y saco a Kylie. Ella es la que manda aquí.\n\nEl resto de la mañana limpio, organizo el local y atiendo a mis clientes… ¡y esa es mi mañana!" },
+      /* Su guion de TikTok (video 6, 20 de diciembre): motivación, disciplina
+       * y obsesión ("nobody starts obsessed"). Su texto tal cual, un bloque por
+       * toma (6; la 1 y la 6 a cámara, las demás en voz en off: esas etiquetas
+       * no se dicen y no van en el texto). Él no mandó traducción: la escribí
+       * yo, en las mismas 21 frases para que el Flip cuadre bloque por bloque.
+       * Título sin 'U<n>', así que no entra al repaso por unidad. */
+      { id: 'txt_tiktok6', title: 'TikTok · Video 6',
+        wh: [],
+        body: "You're not lazy. You're just waiting for the wrong thing: to feel obsessed. But nobody starts obsessed.\n\nFirst comes motivation. It's the moment you think, \"I want that.\" For me, it was English. But motivation doesn't last. Use it to start, not to keep going.\n\nThat's what discipline is for. Don't wait to feel like it. Put it in your schedule: same days, same time, no excuses.\n\nAnd if you stop, that's okay. Just don't stay there. Come back.\n\nThen the results come, small at first. You see it's working, and you want more. That's obsession. It comes at the end, not at the beginning.\n\nSo motivation gets you in, discipline keeps you there, and obsession comes with results. Stop waiting. Just start.",
+        trans: "No eres perezoso. Solo estás esperando lo que no es: sentirte obsesionado. Pero nadie empieza obsesionado.\n\nPrimero llega la motivación. Es el momento en que piensas: \"Quiero eso.\" Para mí, fue el inglés. Pero la motivación no dura. Úsala para empezar, no para seguir.\n\nPara eso está la disciplina. No esperes a tener ganas. Ponlo en tu horario: los mismos días, a la misma hora, sin excusas.\n\nY si paras, está bien. Eso sí, no te quedes ahí. Vuelve.\n\nLuego llegan los resultados, pequeños al principio. Ves que está funcionando y quieres más. Eso es la obsesión. Llega al final, no al principio.\n\nAsí que la motivación te hace arrancar, la disciplina te mantiene ahí y la obsesión llega con los resultados. Deja de esperar. Solo empieza." },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);
