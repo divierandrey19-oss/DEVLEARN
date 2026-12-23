@@ -906,6 +906,31 @@ const MUTACIONES = [
     reemplazo: `title: 'U1 · Video 6',`,
   },
   {
+    nombre: 'Doble toque: que el segundo toque vuelva a calificar',
+    buscar: `  if (fcOcupada() || Date.now() - (fc.volteada || 0) < 300) return;`,
+    reemplazo: `  if (Date.now() - (fc.volteada || 0) < 300) return;`,
+  },
+  {
+    nombre: 'Doble toque: que voltear dos veces califique',
+    buscar: `  if (fcOcupada() || Date.now() - (fc.volteada || 0) < 300) return;`,
+    reemplazo: `  if (fcOcupada()) return;`,
+  },
+  {
+    nombre: 'Doble toque: que caiga en el Skip de la tarjeta nueva',
+    buscar: `  if (fcOcupada() || Date.now() - (fc.desde || 0) < 400) return;`,
+    reemplazo: `  if (fcOcupada()) return;`,
+  },
+  {
+    nombre: 'Doble toque: que el seguro no se suelte al avanzar',
+    buscar: `  fc.pasando = 0;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Doble toque: que el seguro no venza',
+    buscar: `!!fc.pasando && Date.now() - fc.pasando < 4000`,
+    reemplazo: `!!fc.pasando`,
+  },
+  {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',
     buscar: `if (t.body === v2EN && t.trans === v2ES) { t.body = v4EN; t.trans = v4ES; }`,
     reemplazo: `if (true) { t.body = v4EN; t.trans = v4ES; }`,

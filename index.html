@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-20a -->
+<!-- DEVLEARN_BUILD: 2026-12-23a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-20a';
+const APP_BUILD = '2026-12-23a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -20423,7 +20423,7 @@ function renderFcStage() {
       </div>
       <div class="fc-controls" id="fc-controls">
         <button class="fc-btn fc-btn-flip" onclick="flipCard()">↩</button>
-        <button class="fc-btn fc-btn-ghost" onclick="nextFc()">→</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→</button>
       </div>
     `;
   } else if (fc.mode === 'quiz') {
@@ -20466,7 +20466,7 @@ function renderFcStage() {
         </div>
       </div>
       <div class="fc-controls" style="margin-top:14px;">
-        <button class="fc-btn fc-btn-ghost" onclick="nextFc()">→ Skip</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→ Skip</button>
       </div>
     `;
 
@@ -20494,7 +20494,7 @@ function renderFcStage() {
         </div>
       </div>
       <div class="fc-controls" style="margin-top:14px;">
-        <button class="fc-btn fc-btn-ghost" onclick="nextFc()">→ Skip</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→ Skip</button>
       </div>
     `;
 
@@ -20525,7 +20525,7 @@ function renderFcStage() {
         </div>
       </div>
       <div class="fc-controls" style="margin-top:14px;">
-        <button class="fc-btn fc-btn-ghost" onclick="nextFc()">→ Skip</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→ Skip</button>
       </div>
     `;
 
@@ -20547,7 +20547,7 @@ function renderFcStage() {
         </div>
       </div>
       <div class="fc-controls" style="margin-top:14px;">
-        <button class="fc-btn fc-btn-ghost" onclick="nextFc()">→ Skip</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→ Skip</button>
       </div>
     `;
   }
@@ -20622,6 +20622,8 @@ function renderFcStage() {
  * always in the DOM with backface-visibility:hidden.
  */
 function flipCard() {
+  if (fcOcupada()) return;
+  fc.volteada = Date.now();
   fc.flipped = !fc.flipped;
   Sound.flip();
 
@@ -20656,13 +20658,34 @@ function flipCard() {
     } else {
       controls.innerHTML = `
         <button class="fc-btn fc-btn-flip"  onclick="flipCard()" title="Flip">↩</button>
-        <button class="fc-btn fc-btn-ghost" onclick="nextFc()"   title="Skip">→</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()"   title="Skip">→</button>
       `;
     }
   }
 }
 
+/* El doble toque (23 de diciembre): tras calificar, la tarjeta sigue en pantalla
+ * hasta 0,9 s, y un segundo toque rápido la calificaba otra vez y avanzaba dos:
+ * la siguiente se perdía sin verla y la meta quedaba en 99 o 119. Ahora cada
+ * tarjeta se responde y avanza una sola vez.
+ * - fc.pasando: hora en que se respondió; nextFc la borra. Vence a los 4 s, para
+ *   que un error nunca deje los botones muertos.
+ * - fc.desde: hora en que salió la tarjeta; el toque de más caía en su Skip.
+ * - fc.volteada: hora en que se volteó; el de más caía en su calificación. */
+function fcOcupada() { return !!fc.pasando && Date.now() - fc.pasando < 4000; }
+function pasarFc(ms) {
+  if (fcOcupada()) return;
+  fc.pasando = Date.now();
+  setTimeout(() => nextFc(), ms);
+}
+function saltarFc() {
+  if (fcOcupada() || Date.now() - (fc.desde || 0) < 400) return;
+  nextFc();
+}
+
 function nextFc() {
+  fc.pasando = 0;
+  fc.desde = Date.now();
   fc.flipped = false;
   if (!fc.queue || fc.queue.length === 0) { showFcResult(); return; }
 
@@ -21383,6 +21406,7 @@ function openDailyReview() {
   Sound.tap();
 }
 function rateFc(rating) {
+  if (fcOcupada() || Date.now() - (fc.volteada || 0) < 300) return;   // doble toque
   const lid = fc.isDailyReview
     ? (fc.sessionUnits?.[fc.idx]?.lid || fc.unitLid)
     : (fc.unitLid || current.lid);
@@ -21390,10 +21414,10 @@ function rateFc(rating) {
     ? (fc.sessionUnits?.[fc.idx]?.uid || fc.unitUid)
     : (fc.unitUid || current.uid);
 
-  if (!lid || !uid) { setTimeout(() => nextFc(), 300); return; }
+  if (!lid || !uid) { pasarFc(300); return; }
   const u = getUnit(lid, uid);
   const v = fc.vocab[fc.idx];
-  if (!u || !v) { setTimeout(() => nextFc(), 300); return; }
+  if (!u || !v) { pasarFc(300); return; }
 
   // Track per-word session appearances to prevent infinite loops
   if (!fc.sessionAppearances) fc.sessionAppearances = {};
@@ -21445,7 +21469,7 @@ function rateFc(rating) {
     }
 
     save();
-    setTimeout(() => nextFc(), rating >= 2 ? 700 : 350);
+    pasarFc(rating >= 2 ? 700 : 350);
     return; // ← exits here for all practice modes
   }
 
@@ -21481,7 +21505,7 @@ function rateFc(rating) {
       if (cardEl) { cardEl.classList.add('glow-green'); setTimeout(() => cardEl.classList.remove('glow-green'), 900); }
       // Word is now scheduled for tomorrow — remove from session queue
       save();
-      setTimeout(() => nextFc(), 900);
+      pasarFc(900);
       return;
 
     } else if (advancedStep) {
@@ -21495,7 +21519,7 @@ function rateFc(rating) {
       if (fc.queue) {
         fc.queue.splice(insertAt, 0, fc.queue[0]);
       }
-      setTimeout(() => nextFc(), 700);
+      pasarFc(700);
       return;
 
     } else if (!wasLearning) {
@@ -21509,7 +21533,7 @@ function rateFc(rating) {
       if (allDone) {
         save();
         if (cardEl) { cardEl.classList.add('glow-green'); setTimeout(() => cardEl.classList.remove('glow-green'), 700); }
-        setTimeout(() => nextFc(), 700);
+        pasarFc(700);
         return;
       }
       showFeedback({ type: rating === 3 ? 'mastered' : 'correct' });
@@ -21531,7 +21555,7 @@ function rateFc(rating) {
     if (appearances >= 3) {
       toast(`"${v.word}" will return tomorrow`);
       save();
-      setTimeout(() => nextFc(), 600);
+      pasarFc(600);
       return;
     }
 
@@ -21543,7 +21567,7 @@ function rateFc(rating) {
   }
 
   save();
-  setTimeout(() => nextFc(), rating >= 2 ? 750 : 400);
+  pasarFc(rating >= 2 ? 750 : 400);
 }
 
 /* Build prioritized session queue using SRS state */
@@ -21612,6 +21636,7 @@ function buildFcQueue(lid, uid, dueOnly = false, newOnly = false) {
 }
 
 function checkQuizAnswer(btn, selected, correct) {
+  if (fcOcupada()) return;
   const opts = btn.parentElement.querySelectorAll('.fc-quiz-opt');
   opts.forEach(o => o.style.pointerEvents = 'none');
   const isCorrect = selected === correct;
@@ -21636,7 +21661,7 @@ function checkQuizAnswer(btn, selected, correct) {
   fc.sessionSeen = (fc.sessionSeen || 0) + 1;
 
   save();
-  setTimeout(() => nextFc(), 1500);
+  pasarFc(1500);
 }
 
 /**
@@ -21855,7 +21880,7 @@ function _checkOpenLocal(idx, input, ans, exp, question, fb) {
 
 function checkWriting() {
   const input = document.getElementById('fc-write');
-  if (!input) return;
+  if (!input || fcOcupada()) return;
   // Use data-target if set (mixed direction), otherwise fall back to word
   const targetWord = input.dataset.target || fc.vocab[fc.idx].word || '';
   const fb = document.getElementById('fc-write-feedback');
@@ -21877,13 +21902,13 @@ function checkWriting() {
     return; // Don't auto-advance on wrong
   }
   save();
-  setTimeout(() => nextFc(), 1400);
+  pasarFc(1400);
 }
 
 async function checkSentence(word, modelExample) {
   const input = document.getElementById('fc-sentence');
   const fb    = document.getElementById('fc-sentence-feedback');
-  if (!input || !fb) return;
+  if (!input || !fb || fcOcupada()) return;
   const sentence = input.value.trim();
   if (!sentence) { fb.textContent = 'Write a sentence first.'; return; }
 
@@ -21924,7 +21949,7 @@ Respond ONLY with JSON:
           u.ownExamples[word] = sentence;
           save();
         }
-        setTimeout(() => nextFc(), 1800);
+        pasarFc(1800);
       } else {
         fb.style.color = 'var(--red)';
         fb.innerHTML = `❌ ${data.error || 'Check your sentence'} ${data.corrected ? '→ ' + data.corrected : ''}<br><span style="color:var(--text-3);font-size:0.75rem;">${data.praise || 'Try again!'}</span>`;
@@ -21952,7 +21977,7 @@ Respond ONLY with JSON:
     fb.style.color = 'var(--green)';
     fb.textContent = '✅ Good! Add Claude API in Settings for detailed grammar feedback.';
     Sound.correct();
-    setTimeout(() => nextFc(), 1600);
+    pasarFc(1600);
   } else {
     fb.style.color = 'var(--red)';
     fb.textContent = `❌ Your sentence should include the word "${word}".`;
@@ -21963,7 +21988,7 @@ Respond ONLY with JSON:
 
 function checkListening() {
   const input = document.getElementById('fc-listen');
-  if (!input) return;
+  if (!input || fcOcupada()) return;
   const targetWord = fc.vocab[fc.idx].word || '';
   const fb = document.getElementById('fc-listen-feedback');
   const isCorrect = smartCheck(input.value, targetWord);
@@ -21981,7 +22006,7 @@ function checkListening() {
     Sound.wrong();
   }
   save();
-  setTimeout(() => nextFc(), 1800);
+  pasarFc(1800);
 }
 
 function randomEncouragement() {
