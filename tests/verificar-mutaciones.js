@@ -882,18 +882,28 @@ const MUTACIONES = [
   },
   {
     nombre: 'Video 6: cambiarle una palabra a su guion',
-    buscar: `But nobody starts obsessed.`,
-    reemplazo: `But nobody starts motivated.`,
-  },
-  {
-    nombre: 'Video 6: que la traducción parta en dos la frase de la cita (el Flip no cuadra)',
-    buscar: `Es el momento en que piensas: \\"Quiero eso.\\"`,
-    reemplazo: `Es el momento en que piensas. Quiero eso.`,
+    buscar: `        body: "This year was hard, I know.`,
+    reemplazo: `        body: "This year was bad, I know.`,
   },
   {
     nombre: 'Video 6: que la traducción junte dos frases (el Flip no cuadra)',
-    buscar: `Deja de esperar. Solo empieza.`,
-    reemplazo: `Deja de esperar y solo empieza.`,
+    buscar: `        trans: "Este año fue duro, lo sé. Pero`,
+    reemplazo: `        trans: "Este año fue duro, lo sé, pero`,
+  },
+  {
+    nombre: 'Video 6 V2: que la corrección pise el texto que él editó',
+    buscar: `if (t.body === v6EN && t.trans === v6ES) {`,
+    reemplazo: `if (true) {`,
+  },
+  {
+    nombre: 'Video 6 V2: que se quede el guion anterior',
+    buscar: `{ t.body = v6EN2; t.trans = v6ES2; }`,
+    reemplazo: `{ }`,
+  },
+  {
+    nombre: 'Video 6 V2: que la bandera se marque sin el texto',
+    buscar: `  if (!merged._tiktok6V2) {`,
+    reemplazo: `  if (!merged._tiktok6V2) { merged._tiktok6V2 = true;`,
   },
   {
     nombre: 'Video 6: que no llegue (sin su id en la semilla)',
