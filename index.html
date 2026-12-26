@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-23a -->
+<!-- DEVLEARN_BUILD: 2026-12-26a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4982,7 +4982,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-23a';
+const APP_BUILD = '2026-12-26a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -6729,6 +6729,21 @@ function migrateState(s) {
     }
   }
 
+  /* Video 6 (26 de diciembre): cambió el guion entero. Se reemplaza en su texto
+   * ya sembrado solo si sigue siendo el anterior exacto en los dos idiomas; si
+   * lo editó, no se toca. Bandera solo si el texto está. */
+  if (!merged._tiktok6V2) {
+    const t = merged.texts.find(x => x && x.id === 'txt_tiktok6');
+    if (t) {
+      const v6EN = "You're not lazy. You're just waiting for the wrong thing: to feel obsessed. But nobody starts obsessed.\n\nFirst comes motivation. It's the moment you think, \"I want that.\" For me, it was English. But motivation doesn't last. Use it to start, not to keep going.\n\nThat's what discipline is for. Don't wait to feel like it. Put it in your schedule: same days, same time, no excuses.\n\nAnd if you stop, that's okay. Just don't stay there. Come back.\n\nThen the results come, small at first. You see it's working, and you want more. That's obsession. It comes at the end, not at the beginning.\n\nSo motivation gets you in, discipline keeps you there, and obsession comes with results. Stop waiting. Just start.";
+      const v6EN2 = "This year was hard, I know. But January 1st won't change your life.\n\nNothing changes at midnight. A new year is just a new date. You change when you decide to.\n\nMaybe this year you felt lost. Maybe you stopped. Maybe you thought you weren't good enough.\n\nThat doesn't mean you failed. You're not behind. You're still here, and that counts.\n\nSo don't make a list of twenty goals. Choose one thing, and do it a little every day.\n\nDon't wait for January 1st. Start today.";
+      const v6ES = "No eres perezoso. Solo estás esperando lo que no es: sentirte obsesionado. Pero nadie empieza obsesionado.\n\nPrimero llega la motivación. Es el momento en que piensas: \"Quiero eso.\" Para mí, fue el inglés. Pero la motivación no dura. Úsala para empezar, no para seguir.\n\nPara eso está la disciplina. No esperes a tener ganas. Ponlo en tu horario: los mismos días, a la misma hora, sin excusas.\n\nY si paras, está bien. Eso sí, no te quedes ahí. Vuelve.\n\nLuego llegan los resultados, pequeños al principio. Ves que está funcionando y quieres más. Eso es la obsesión. Llega al final, no al principio.\n\nAsí que la motivación te hace arrancar, la disciplina te mantiene ahí y la obsesión llega con los resultados. Deja de esperar. Solo empieza.";
+      const v6ES2 = "Este año fue duro, lo sé. Pero el primero de enero no te va a cambiar la vida.\n\nNada cambia a medianoche. Un año nuevo es solo una fecha nueva. Tú cambias cuando lo decides.\n\nTal vez este año te sentiste perdido. Tal vez paraste. Tal vez pensaste que no eras suficiente.\n\nEso no significa que fracasaste. No vas atrasado. Sigues aquí, y eso cuenta.\n\nAsí que no hagas una lista de veinte metas. Escoge una sola cosa y hazla un poquito todos los días.\n\nNo esperes al primero de enero. Empieza hoy.";
+      if (t.body === v6EN && t.trans === v6ES) { t.body = v6EN2; t.trans = v6ES2; }
+      merged._tiktok6V2 = true;
+    }
+  }
+
   /* Los phrasal verbs de las Units 7 y 8 entran como un lote propio dentro de
    * su unidad, no mezclados con las demás palabras: así pasan por Flashcards,
    * Quiz, Write y Listen igual que el resto, pero él los puede estudiar como
@@ -6991,16 +7006,15 @@ function migrateState(s) {
         wh: [],
         body: "Good morning, guys! Welcome to my morning routine… in English!\n\nThe first thing I do every morning? Make my bed.\n\nThen I brush my teeth and do my skincare: a little moisturizer… and sunscreen.\n\nFor breakfast, I make scrambled eggs with plantain. Nothing fancy… but I love it.\n\nBefore I leave, I pack my food for the day.\n\nOkay, I'm ready! I'm going to the gym right now. Oh, and this is my brother's cat… he's not a morning person either.\n\nSometimes I go to the gym on my scooter. It's fast… and it wakes me up.\n\nToday is leg day… and it's killing me.\n\nAfter the gym, I open my shop… and take Kylie out. She's the boss here.\n\nFor the rest of the morning, I clean, organize the shop, and help my customers… and that's my morning!",
         trans: "¡Buenos días, chicos! Bienvenidos a mi rutina de la mañana… ¡en inglés!\n\n¿Lo primero que hago todas las mañanas? Tender la cama.\n\nLuego me cepillo los dientes y me hago el skincare: un poco de crema hidratante… y protector solar.\n\nDe desayuno hago huevos revueltos con plátano. Nada del otro mundo… pero me encanta.\n\nAntes de salir, empaco mi comida del día.\n\n¡Listo, ya estoy! Me voy para el gimnasio ahora mismo. Ah, y este es el gato de mi hermano… él tampoco es de madrugar.\n\nA veces voy al gimnasio en mi scooter. Es rápido… y me despierta.\n\nHoy toca pierna… y me está matando.\n\nDespués del gimnasio abro mi local… y saco a Kylie. Ella es la que manda aquí.\n\nEl resto de la mañana limpio, organizo el local y atiendo a mis clientes… ¡y esa es mi mañana!" },
-      /* Su guion de TikTok (video 6, 20 de diciembre): motivación, disciplina
-       * y obsesión ("nobody starts obsessed"). Su texto tal cual, un bloque por
-       * toma (6; la 1 y la 6 a cámara, las demás en voz en off: esas etiquetas
-       * no se dicen y no van en el texto). Él no mandó traducción: la escribí
-       * yo, en las mismas 21 frases para que el Flip cuadre bloque por bloque.
-       * Título sin 'U<n>', así que no entra al repaso por unidad. */
+      /* Su guion de TikTok (video 6, el del 26 de diciembre): no esperar al 1 de
+       * enero para empezar. Reemplazó al de motivación y disciplina del 20
+       * (_tiktok6V2). Un bloque por toma (6), sin las etiquetas "A cámara" y
+       * "Voz en off", que no se dicen. La traducción la escribí yo, en las
+       * mismas 15 frases para que el Flip cuadre. */
       { id: 'txt_tiktok6', title: 'TikTok · Video 6',
         wh: [],
-        body: "You're not lazy. You're just waiting for the wrong thing: to feel obsessed. But nobody starts obsessed.\n\nFirst comes motivation. It's the moment you think, \"I want that.\" For me, it was English. But motivation doesn't last. Use it to start, not to keep going.\n\nThat's what discipline is for. Don't wait to feel like it. Put it in your schedule: same days, same time, no excuses.\n\nAnd if you stop, that's okay. Just don't stay there. Come back.\n\nThen the results come, small at first. You see it's working, and you want more. That's obsession. It comes at the end, not at the beginning.\n\nSo motivation gets you in, discipline keeps you there, and obsession comes with results. Stop waiting. Just start.",
-        trans: "No eres perezoso. Solo estás esperando lo que no es: sentirte obsesionado. Pero nadie empieza obsesionado.\n\nPrimero llega la motivación. Es el momento en que piensas: \"Quiero eso.\" Para mí, fue el inglés. Pero la motivación no dura. Úsala para empezar, no para seguir.\n\nPara eso está la disciplina. No esperes a tener ganas. Ponlo en tu horario: los mismos días, a la misma hora, sin excusas.\n\nY si paras, está bien. Eso sí, no te quedes ahí. Vuelve.\n\nLuego llegan los resultados, pequeños al principio. Ves que está funcionando y quieres más. Eso es la obsesión. Llega al final, no al principio.\n\nAsí que la motivación te hace arrancar, la disciplina te mantiene ahí y la obsesión llega con los resultados. Deja de esperar. Solo empieza." },
+        body: "This year was hard, I know. But January 1st won't change your life.\n\nNothing changes at midnight. A new year is just a new date. You change when you decide to.\n\nMaybe this year you felt lost. Maybe you stopped. Maybe you thought you weren't good enough.\n\nThat doesn't mean you failed. You're not behind. You're still here, and that counts.\n\nSo don't make a list of twenty goals. Choose one thing, and do it a little every day.\n\nDon't wait for January 1st. Start today.",
+        trans: "Este año fue duro, lo sé. Pero el primero de enero no te va a cambiar la vida.\n\nNada cambia a medianoche. Un año nuevo es solo una fecha nueva. Tú cambias cuando lo decides.\n\nTal vez este año te sentiste perdido. Tal vez paraste. Tal vez pensaste que no eras suficiente.\n\nEso no significa que fracasaste. No vas atrasado. Sigues aquí, y eso cuenta.\n\nAsí que no hagas una lista de veinte metas. Escoge una sola cosa y hazla un poquito todos los días.\n\nNo esperes al primero de enero. Empieza hoy." },
     ];
     seed.forEach((t, i) => {
       const existente = merged.texts.find(x => x && x.id === t.id);

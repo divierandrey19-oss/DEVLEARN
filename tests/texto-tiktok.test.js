@@ -333,10 +333,10 @@ test('el video 5 se entrega subiendo SEED_VERSION a 20', () => {
   assert.ok(m && Number(m[1]) >= 20, 'con 19, quien ya tiene el video 4 nunca recibe el 5');
 });
 
-// ── Video 6: motivación, disciplina y obsesión (20 de diciembre) ────────────
+// ── Video 6: no esperar al 1 de enero (guion del 26 de diciembre) ──────────
 
 // Su texto, tal cual lo mandó (sin las etiquetas "A cámara" / "Voz en off").
-const SUYO_V6_EN = "You're not lazy. You're just waiting for the wrong thing: to feel obsessed. But nobody starts obsessed.\n\nFirst comes motivation. It's the moment you think, \"I want that.\" For me, it was English. But motivation doesn't last. Use it to start, not to keep going.\n\nThat's what discipline is for. Don't wait to feel like it. Put it in your schedule: same days, same time, no excuses.\n\nAnd if you stop, that's okay. Just don't stay there. Come back.\n\nThen the results come, small at first. You see it's working, and you want more. That's obsession. It comes at the end, not at the beginning.\n\nSo motivation gets you in, discipline keeps you there, and obsession comes with results. Stop waiting. Just start.";
+const SUYO_V6_EN = "This year was hard, I know. But January 1st won't change your life.\n\nNothing changes at midnight. A new year is just a new date. You change when you decide to.\n\nMaybe this year you felt lost. Maybe you stopped. Maybe you thought you weren't good enough.\n\nThat doesn't mean you failed. You're not behind. You're still here, and that counts.\n\nSo don't make a list of twenty goals. Choose one thing, and do it a little every day.\n\nDon't wait for January 1st. Start today.";
 
 test('el video 6 está en la semilla, tal cual lo mandó, con traducción', () => {
   assert.ok(t6, 'falta txt_tiktok6');
@@ -344,14 +344,14 @@ test('el video 6 está en la semilla, tal cual lo mandó, con traducción', () =
   assert.deepEqual(t6.wh, [], 'sin preguntas WH: es un guion para leer en voz alta');
   assert.equal(t6.body, SUYO_V6_EN, 'su texto, sin cambiarle una palabra');
   assert.doesNotMatch(t6.body, /cámara|Voz en off/, 'las etiquetas de las tomas no se dicen');
-  assert.ok(t6.trans && t6.trans.length > 400, 'con la traducción al español');
+  assert.ok(t6.trans && t6.trans.length > 300, 'con la traducción al español');
 });
 
-test('el video 6: 6 bloques y 21 frases en cada idioma (el Flip cuadra bloque por bloque)', () => {
+test('el video 6: 6 bloques y 15 frases en cada idioma (el Flip cuadra bloque por bloque)', () => {
   assert.equal(t6.body.split(/\n\n/).length, 6);
   assert.equal(t6.trans.split(/\n\n/).length, 6);
-  assert.equal(splitSentences(t6.body).length, 21, 'la cita "I want that." no parte la frase en dos');
-  assert.equal(splitSentences(t6.trans).length, 21);
+  assert.equal(splitSentences(t6.body).length, 15);
+  assert.equal(splitSentences(t6.trans).length, 15);
   const porBloque = x => x.split(/\n\n/).map(b => splitSentences(b).length);
   assert.deepEqual(porBloque(t6.trans), porBloque(t6.body));
 });
@@ -366,4 +366,24 @@ test('el video 6 no entra al repaso por unidad', () => {
 test('el video 6 se entrega subiendo SEED_VERSION a 21', () => {
   const m = fuente.match(/const SEED_VERSION = (\d+);/);
   assert.ok(m && Number(m[1]) >= 21, 'con 20, quien ya tiene el video 5 nunca recibe el 6');
+});
+
+// El del 20 de diciembre, tal cual se publicó en el #131.
+const V6_ANTES_EN = "You're not lazy. You're just waiting for the wrong thing: to feel obsessed. But nobody starts obsessed.\n\nFirst comes motivation. It's the moment you think, \"I want that.\" For me, it was English. But motivation doesn't last. Use it to start, not to keep going.\n\nThat's what discipline is for. Don't wait to feel like it. Put it in your schedule: same days, same time, no excuses.\n\nAnd if you stop, that's okay. Just don't stay there. Come back.\n\nThen the results come, small at first. You see it's working, and you want more. That's obsession. It comes at the end, not at the beginning.\n\nSo motivation gets you in, discipline keeps you there, and obsession comes with results. Stop waiting. Just start.";
+const V6_ANTES_ES = "No eres perezoso. Solo estás esperando lo que no es: sentirte obsesionado. Pero nadie empieza obsesionado.\n\nPrimero llega la motivación. Es el momento en que piensas: \"Quiero eso.\" Para mí, fue el inglés. Pero la motivación no dura. Úsala para empezar, no para seguir.\n\nPara eso está la disciplina. No esperes a tener ganas. Ponlo en tu horario: los mismos días, a la misma hora, sin excusas.\n\nY si paras, está bien. Eso sí, no te quedes ahí. Vuelve.\n\nLuego llegan los resultados, pequeños al principio. Ves que está funcionando y quieres más. Eso es la obsesión. Llega al final, no al principio.\n\nAsí que la motivación te hace arrancar, la disciplina te mantiene ahí y la obsesión llega con los resultados. Deja de esperar. Solo empieza.";
+const correrV6 = correr('_tiktok6V2');
+
+test('el video 6 anterior se reemplaza por el nuevo en su aparato, en los dos idiomas', () => {
+  const m = correrV6({ texts: [{ id: 'txt_tiktok6', body: V6_ANTES_EN, trans: V6_ANTES_ES, lookups: { lazy: 'perezoso' } }] });
+  assert.equal(m.texts[0].body, t6.body);
+  assert.equal(m.texts[0].trans, t6.trans);
+  assert.deepEqual(m.texts[0].lookups, { lazy: 'perezoso' });
+  assert.equal(m._tiktok6V2, true);
+});
+
+test('el video 6: si él lo editó no se toca, y sin el texto la bandera no se marca', () => {
+  const body = V6_ANTES_EN + ' Go!';
+  assert.equal(correrV6({ texts: [{ id: 'txt_tiktok6', body, trans: V6_ANTES_ES }] }).texts[0].body, body);
+  assert.equal(correrV6({ texts: [{ id: 'txt_tiktok6', body: V6_ANTES_EN, trans: 'mía' }] }).texts[0].body, V6_ANTES_EN);
+  assert.equal(correrV6({ texts: [] })._tiktok6V2, undefined);
 });
