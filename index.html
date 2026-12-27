@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-26a -->
+<!-- DEVLEARN_BUILD: 2026-12-27a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -588,7 +588,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .btn {
   padding: 8px 18px; border-radius: 999px;
   font-size: 0.82rem; font-weight: 500;
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   transition: transform var(--t-fast) var(--ease-spring), box-shadow var(--t) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -756,97 +756,35 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 
 .dash-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 18px;
-  margin-bottom: 22px;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+  align-items: start;
 }
+.dash-grid > * { min-width: 0; }
 @media (max-width: 920px) { .dash-grid { grid-template-columns: 1fr; } }
 .section-title.dash-section { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin: 24px 0 10px; }
 .section-title.dash-section:first-child { margin-top: 2px; }
-.quick-row.dash-shortcuts { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 600px) { .quick-row.dash-shortcuts { grid-template-columns: 1fr; } }
 
+/* Continuar: un renglón. En un aparato nuevo, los dos botones bajan solos. */
 .continue-card {
-  background: var(--surface);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: 24px;
-  display: flex; flex-direction: column;
-  position: relative; overflow: hidden;
-  transition: transform var(--t) var(--ease-spring), border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: var(--shadow-sm);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
 }
-.continue-card::before {
-  content: ''; position: absolute;
-  top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--highlight-strong), transparent);
-  pointer-events: none;
+.cc-texto { flex: 1 1 180px; min-width: 0; }
+.cc-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 2px;
 }
-.continue-card:hover {
-  border-color: var(--border-2);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
+.cc-title { font-size: 0.92rem; font-weight: var(--fw-semibold); letter-spacing: -0.015em; }
+.cc-sub {
+  font-size: 0.76rem; color: var(--text-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.continue-card .cc-progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  border-radius: 999px;
-  transition: width 1.2s var(--ease-out-quart);
-  position: relative;
-  overflow: hidden;
-}
-.continue-card .cc-progress-bar::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-  animation: barShimmer 2.5s infinite;
-}
-@keyframes barShimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-.continue-card .cc-label {
-  font-size: var(--fs-eyebrow);
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: var(--tr-eyebrow);
-  margin-bottom: 10px;
-  font-weight: var(--fw-semibold);
-}
-.continue-card .cc-title {
-  font-family: var(--font-sans);
-  font-weight: var(--fw-regular);
-  font-size: 1.1rem;
-  font-weight: var(--fw-semibold);
-  margin-bottom: 6px;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-  color: var(--text);
-}
-.continue-card .cc-sub {
-  font-size: var(--fs-body);
-  color: var(--text-2);
-  margin-bottom: 20px;
-  letter-spacing: -0.011em;
-  line-height: var(--lh-normal);
-}
-.continue-card .cc-progress {
-  height: 5px; background: var(--surface-3);
-  border-radius: 999px; overflow: hidden;
-  margin-bottom: 10px;
-}
-.continue-card .cc-meta {
-  display: flex; justify-content: space-between;
-  font-size: var(--fs-caption);
-  color: var(--text-3);
-  margin-bottom: 18px;
-  letter-spacing: -0.011em;
-  font-variant-numeric: tabular-nums;
-}
-.continue-card .cc-btn { align-self: flex-start; }
+.cc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .streak-board {
   background: var(--surface);
@@ -957,7 +895,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   padding-bottom: 6px;
 }
 .cal-day {
-  aspect-ratio: 1; border-radius: 6px;
+  height: 20px; border-radius: 6px;   /* cuadrados, en el computador medía más que la pantalla */
   background: var(--surface-2);
   display: flex; align-items: center; justify-content: center;
   font-size: 0.6rem;
@@ -996,125 +934,6 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   border: 1px solid rgba(255,159,10,0.25);
 }
 
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.stat-tile {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  padding: 18px 20px;
-  transition: transform var(--t) var(--ease-spring), border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
-  position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: var(--shadow-sm);
-  transform-style: preserve-3d;
-}
-.stat-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at top right, var(--accent-glow), transparent 60%);
-  opacity: 0;
-  transition: opacity var(--t-slow) var(--ease);
-  pointer-events: none;
-}
-.stat-tile::after {
-  content: ''; position: absolute;
-  top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--highlight-strong), transparent);
-  pointer-events: none;
-}
-.stat-tile:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-2);
-  box-shadow: var(--shadow);
-}
-.stat-tile:hover::before { opacity: 0.6; }
-.stat-tile-icon {
-  font-size: 1.15rem; margin-bottom: 10px; opacity: 0.9;
-  display: inline-block;
-  transition: transform var(--t) var(--ease-spring);
-}
-.stat-tile:hover .stat-tile-icon { transform: scale(1.15) rotate(-3deg); }
-.stat-tile-val {
-  font-family: var(--font-sans);
-  font-weight: var(--fw-regular);
-  font-size: 1.7rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-}
-.stat-tile-lbl {
-  font-size: var(--fs-caption);
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: var(--tr-eyebrow-tight);
-  font-weight: var(--fw-medium);
-  margin-top: 4px;
-}
-
-.quick-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px; margin-bottom: 28px;
-}
-.quick-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  padding: 18px;
-  cursor: pointer;
-  transition: transform var(--t) var(--ease-spring), border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
-  display: flex; align-items: center; gap: 12px;
-  position: relative;
-  overflow: hidden;
-}
-.quick-card::after {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-  transition: left 0.6s var(--ease);
-  pointer-events: none;
-}
-.quick-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(10, 132, 255, 0.12);
-}
-.quick-card:hover::after { left: 100%; }
-.quick-card:active { transform: translateY(-1px) scale(0.99); }
-.quick-card-icon {
-  width: 40px; height: 40px;
-  border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.2rem;
-  transition: transform var(--t) var(--ease-spring);
-}
-.quick-card:hover .quick-card-icon { transform: scale(1.1) rotate(-4deg); }
-.quick-card-text { flex: 1; }
-.quick-card-title {
-  font-size: 0.92rem;
-  font-weight: var(--fw-medium);
-  letter-spacing: -0.011em;
-  color: var(--text);
-}
-.quick-card-sub {
-  font-size: var(--fs-caption);
-  color: var(--text-3);
-  letter-spacing: -0.011em;
-  margin-top: 2px;
-}
-.quick-card-arrow { color: var(--text-3); font-size: 1rem; }
 
 /* ===========================================================
    LEVELS GRID
@@ -1267,9 +1086,9 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .unit-hero {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--r-xl);
-  padding: 28px 32px;
-  margin-bottom: 22px;
+  border-radius: var(--r-lg);
+  padding: 18px 24px;
+  margin-bottom: 14px;
   position: relative;
   overflow: hidden;
 }
@@ -1278,15 +1097,20 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   background: var(--gradient-hero); pointer-events: none;
 }
 .unit-hero-content { position: relative; z-index: 1; }
-.unit-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-.unit-hero-info { flex: 1; min-width: 250px; }
+.unit-hero-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.unit-hero-pages {
+  flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-2); font-size: 0.74rem; font-weight: 600;
+}
+.unit-hero-sub:empty { display: none; }
+.unit-hero-pages:hover { color: var(--text); border-color: var(--border-2); }
 .unit-hero-label {
   font-size: var(--fs-eyebrow);
   color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: var(--tr-eyebrow);
   font-weight: var(--fw-semibold);
-  margin-bottom: 8px;
 }
 .unit-hero-title {
   font-family: var(--font-sans);
@@ -1294,7 +1118,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   font-size: 1.5rem;
   font-weight: var(--fw-bold);
   line-height: 1.2;
-  margin-bottom: 8px;
+  margin: 6px 0 4px;
   letter-spacing: -0.025em;
   color: var(--text);
 }
@@ -1302,8 +1126,8 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   font-size: var(--fs-body);
   color: var(--text-2);
   letter-spacing: -0.011em;
-  line-height: 1.6;
-  max-width: 520px;
+  line-height: 1.5;
+  max-width: 760px;
 }
 
 .upload-zone {
@@ -1376,21 +1200,28 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   background: var(--surface-2);
   border-radius: 12px;
   padding: 4px;
-  margin-bottom: 24px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin-bottom: 20px;
+  flex-wrap: wrap;   /* si no caben, otra fila: nada escondido a la derecha */
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.06), inset 0 0 0 0.5px var(--border);
   backdrop-filter: blur(10px);
 }
-.unit-tabs::-webkit-scrollbar { display: none; }
+.ut-n:not(:empty) {
+  background: var(--amber); color: #000; border-radius: 999px;
+  padding: 1px 6px; font-size: 0.6rem; font-weight: 700;
+}
+/* Pages: subir, las fotos, y Reset al final, lejos de lo de todos los días. */
+.pag-subir { display: flex; gap: 10px; flex-wrap: wrap; }
+.pag-reset { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
 .unit-tab {
-  padding: 9px 16px; border-radius: 9px;
+  padding: 9px 9px; border-radius: 9px;
   font-size: 0.82rem; font-weight: 500;
   color: var(--text-3); white-space: nowrap;
   transition: color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
   letter-spacing: -0.01em;
   display: flex; align-items: center; gap: 6px;
 }
+.unit-tab.ut-mas { display: none; }   /* solo en el celular */
+.ut-n:empty { display: none; }
 .unit-tab:hover { color: var(--text-2); }
 .unit-tab:active { transform: scale(0.95); }
 .unit-tab.active {
@@ -3303,10 +3134,12 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   .hero-title { font-size: 1.55rem; }
   .hero-sub { font-size: 0.85rem; }
   .hero-cta .btn { padding: 9px 18px; font-size: 0.84rem; }
-  .unit-hero { padding: 18px; border-radius: var(--r-lg); }
-  .unit-hero-title { font-size: 1.4rem; }
-  .unit-hero-top { gap: 10px; }
-  .unit-hero-top .btn { width: 100%; justify-content: center; }
+  .unit-hero { padding: 14px 16px; }
+  .unit-hero-title { font-size: 1.2rem; }
+  /* Dos renglones; al tocarla se abre entera. */
+  .unit-hero-sub { font-size: 0.82rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .unit-hero-sub.abierto { -webkit-line-clamp: unset; }
+  .pag-subir .btn { width: 100%; }
   .upload-zone { padding: 22px 16px; }
   .upload-zone-icon { font-size: 1.6rem; }
   .upload-zone p { font-size: 0.84rem; }
@@ -3321,31 +3154,25 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   .vocab-card { padding: 16px; }
   .vocab-image { aspect-ratio: 16/8; font-size: 1.8rem; }
   .vocab-word { font-size: 1.2rem; }
-  .stats-row { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .stat-tile { padding: 13px 14px; }
-  .stat-tile-val { font-size: 1.4rem; }
-  .stat-tile-lbl { font-size: 0.66rem; }
-  .quick-row { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .quick-card { padding: 13px 14px; }
-  .quick-card-icon { width: 34px; height: 34px; font-size: 1rem; }
-  .quick-card-title { font-size: 0.82rem; }
-  .quick-card-sub { font-size: 0.66rem; }
-  .quick-card-arrow { display: none; }
   .levels-grid { grid-template-columns: 1fr; gap: 10px; }
   .level-card { padding: 18px; }
   .units-grid { grid-template-columns: 1fr; gap: 10px; }
   .unit-card { padding: 18px; }
+  /* Como la barra de una app: ícono arriba y nombre abajo, sin nada escondido
+     a la derecha. Lo que usa menos, detrás de "⋯ More". */
   .unit-tabs {
-    margin: 0 -14px 18px;
-    padding: 4px 14px;
-    border-radius: 0;
-    border-left: none; border-right: none;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
+    margin-bottom: 16px; padding: 5px; overflow: visible;
     background: var(--bg-elevated);
   }
-  .unit-tab { padding: 8px 14px; font-size: 0.78rem; }
-  .dash-grid { gap: 12px; }
-  .continue-card { padding: 20px; }
-  .continue-card .cc-title { font-size: 1.3rem; }
+  .unit-tab {
+    position: relative; flex-direction: column; justify-content: center; gap: 4px;
+    min-height: 52px; padding: 7px 0; font-size: 0.63rem; letter-spacing: -0.02em;
+  }
+  .unit-tab.ut-mas { display: flex; }
+  .ut-i { font-size: 1.1rem; line-height: 1; }
+  .ut-n:not(:empty) { position: absolute; top: 3px; right: 4px; padding: 0 5px; }
+  .unit-tabs:not(.abierto) .ut-sec { display: none; }
   .streak-board { padding: 18px; }
   .streak-board-flame { font-size: 1.9rem; }
   .grammar-card { padding: 18px 20px; }
@@ -3379,14 +3206,13 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 
 @media (max-width: 480px) {
   .hero-title { font-size: 1.4rem; }
-  .stats-row, .quick-row { grid-template-columns: 1fr 1fr; }
   .fc-image-area { width: 80px; height: 80px; font-size: 2.2rem; }
   .fc-word { font-size: 1.5rem; }
   .vocab-word { font-size: 1.1rem; }
   .section-title { font-size: 1.15rem; }
   .lang-selector { display: none; }
   /* Compact topbar on narrow phones — keeps every control on screen */
-  #fb-sync-label { display: none; }
+  #fb-sync-label, .tb-txt { display: none; }
   #fb-sync-btn { padding: 5px 8px !important; }
   .topbar-right .btn { padding: 6px 9px; font-size: 0.7rem; }
   .sound-toggle { width: 32px; height: 32px; }
@@ -3647,7 +3473,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 }
 
 /* Position container relative for ripple */
-.btn, .nav-item, .quick-card, .level-card, .unit-card { position: relative; overflow: hidden; }
+.btn, .nav-item, .level-card, .unit-card { position: relative; overflow: hidden; }
 
 /* ===========================================================
    ANIMATED PROGRESS BAR (shimmer)
@@ -3939,7 +3765,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
           <span id="fb-sync-label">Sync</span>
           <span id="fb-sync-dot" style="width:7px;height:7px;border-radius:50%;background:#888;display:inline-block;"></span>
         </button>
-        <button class="btn btn-ghost btn-sm" onclick="openFocusMode()">🎯 Focus</button>
+        <button class="btn btn-ghost btn-sm" onclick="openFocusMode()" title="Focus Mode" aria-label="Focus Mode">🎯<span class="tb-txt">Focus</span></button>
         <button class="btn btn-primary btn-sm" onclick="navigate('levels')">+ Study</button>
       </div>
     </header>
@@ -3947,25 +3773,26 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
     <!-- ===== DASHBOARD ===== -->
     <div class="page active" id="page-dashboard">
       <!-- Ordenado con él: arriba lo que toca hoy, luego el curso, luego el
-           progreso. Se quitaron los niveles (están en Levels), la tarjeta que
-           repetía "continuar Unit 10" y el quiz y Focus de los accesos. -->
+           progreso. El 27 de diciembre quedó más corto (medía tres pantallas
+           en el celular y casi cuatro en el computador): los accesos ya están
+           en el plan y en el menú, las cuatro cifras están en Progress,
+           "continuar" pasó a un renglón, y el aviso de backup vive aquí en vez
+           de tapar el pie de todas las pantallas. -->
 
       <div class="section-title dash-section">Today</div>
       <!-- Lo que le toca hoy, en orden — renderPlanHoy() -->
       <div id="plan-hoy"></div>
       <!-- Repaso espaciado de los textos aprendidos — renderTextReview() -->
       <div id="text-review"></div>
-      <div class="continue-card" id="continue-card" style="margin-bottom:14px;">
-        <div class="cc-label" id="cc-label">Continue where you left off</div>
-        <div class="cc-title" id="cc-title">Start your first lesson</div>
-        <div class="cc-sub" id="cc-sub">Choose a level and upload book pages to begin.</div>
-        <div class="cc-progress"><div class="cc-progress-bar" id="cc-progress" style="width:0%"></div></div>
-        <div class="cc-meta">
-          <span id="cc-meta-progress">0% complete</span>
-          <span id="cc-meta-time">0 min studied</span>
+      <!-- Descargar una copia, si ya lleva una semana sin hacerlo — renderBackupReminder() -->
+      <div id="backup-reminder"></div>
+      <div class="continue-card" id="continue-card">
+        <div class="cc-texto">
+          <div class="cc-label" id="cc-label">Continue where you left off</div>
+          <div class="cc-title" id="cc-title">Start your first lesson</div>
+          <div class="cc-sub" id="cc-sub">Choose a level and upload book pages to begin.</div>
         </div>
-        <!-- Smart action buttons — injected by JS -->
-        <div id="cc-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;"></div>
+        <div class="cc-actions" id="cc-actions"></div>
       </div>
 
       <div class="section-title dash-section">My course</div>
@@ -3975,65 +3802,17 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
       <div id="course-tracker"></div>
 
       <div class="section-title dash-section">Progress</div>
-      <!-- Study stopwatch + daily total -->
-      <div id="study-timer"></div>
-      <div class="streak-board" style="margin-bottom:14px;">
-        <div class="streak-board-header">
-          <div class="streak-board-title">Streak</div>
-          <div class="streak-board-flame" id="dash-streak">0 🔥</div>
-        </div>
-        <div class="streak-board-sub" id="streak-sub">This week</div>
-        <div id="calendar"></div>
-      </div>
-      <div class="stats-row">
-        <div class="stat-tile">
-          <div class="stat-tile-icon">📚</div>
-          <div class="stat-tile-val" id="st-words">0</div>
-          <div class="stat-tile-lbl">Words learned</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-tile-icon">⏱️</div>
-          <div class="stat-tile-val" id="st-time">0m</div>
-          <div class="stat-tile-lbl">Study time</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-tile-icon">✅</div>
-          <div class="stat-tile-val" id="st-units">0</div>
-          <div class="stat-tile-lbl">Units done</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-tile-icon">🏆</div>
-          <div class="stat-tile-val" id="st-score">—</div>
-          <div class="stat-tile-lbl">Avg score</div>
-        </div>
-      </div>
-
-      <div class="section-title dash-section">Shortcuts</div>
-      <div class="quick-row dash-shortcuts">
-        <button class="quick-card" onclick="openDailyReview()">
-          <div class="quick-card-icon" style="background:var(--accent-glow);color:var(--accent);">🧠</div>
-          <div class="quick-card-text">
-            <div class="quick-card-title">Daily Review</div>
-            <div class="quick-card-sub" id="qc-daily-sub">Loading…</div>
+      <div class="dash-grid">
+        <!-- Study stopwatch + daily total -->
+        <div id="study-timer"></div>
+        <div class="streak-board">
+          <div class="streak-board-header">
+            <div class="streak-board-title">Streak</div>
+            <div class="streak-board-flame" id="dash-streak">0 🔥</div>
           </div>
-          <div class="quick-card-arrow">→</div>
-        </button>
-        <button class="quick-card" onclick="navigate('flashcards-all')">
-          <div class="quick-card-icon" style="background:var(--surface-2);color:var(--text-2);">🃏</div>
-          <div class="quick-card-text">
-            <div class="quick-card-title">All Flashcards</div>
-            <div class="quick-card-sub" id="qc-flash-sub">Browse by unit</div>
-          </div>
-          <div class="quick-card-arrow">→</div>
-        </button>
-        <button class="quick-card" onclick="navigate('tutor')">
-          <div class="quick-card-icon" style="background:var(--green-bg);color:var(--green);">🎙️</div>
-          <div class="quick-card-text">
-            <div class="quick-card-title">AI Tutor</div>
-            <div class="quick-card-sub" id="qc-tutor-sub">Chat & practice</div>
-          </div>
-          <div class="quick-card-arrow">→</div>
-        </button>
+          <div class="streak-board-sub" id="streak-sub">This week</div>
+          <div id="calendar"></div>
+        </div>
       </div>
     </div>
 
@@ -4064,43 +3843,39 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
         <a id="bc-unit-lvl" onclick="goBackToLevel()"></a><span>›</span>
         <span id="bc-unit"></span>
       </div>
+      <!-- Arriba, lo de estudiar (27 de diciembre). Antes iban primero los
+           botones de la unidad (el de más arriba era Reset) y las fotos de las
+           páginas: con las 11 de la Unit 1 del B1, para llegar a la gramática
+           tocaba bajar pantalla y media. Las fotos, subir páginas y Reset
+           viven ahora en la pestaña 📷 Pages. -->
       <div class="unit-hero">
         <div class="unit-hero-content">
-          <div class="unit-hero-top">
-            <div class="unit-hero-info">
-              <div class="unit-hero-label" id="uh-label"></div>
-              <div class="unit-hero-title" id="uh-title"></div>
-              <div class="unit-hero-sub" id="uh-sub"></div>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button class="btn btn-ghost btn-sm" onclick="openResetModal()" title="Reset unit data">🗑 Reset unit</button>
-              <button class="btn btn-ghost btn-sm" onclick="deleteUnitImages()" title="Delete images to free space">🗜️ Free space</button>
-              <button class="btn btn-primary" onclick="document.getElementById('unit-upload').click()">📷 Upload pages</button>
-              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('unit-upload-claude').click()" title="Save the photos without analyzing them (no API). Then export the backup and send it to Claude, who builds the pages.">🖼️ Photos only (for Claude)</button>
-              <input type="file" id="unit-upload-claude" accept="image/*" multiple style="display:none;" onchange="handlePhotosForClaude(event)"/>
-            </div>
+          <div class="unit-hero-fila">
+            <div class="unit-hero-label" id="uh-label"></div>
+            <button class="unit-hero-pages" id="uh-pages" onclick="showUnitTab('pages')" title="Photos of the book pages">📷 Pages</button>
           </div>
-          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('unit-upload').click()">
-            <input type="file" id="unit-upload" accept="image/*" multiple onchange="handleUnitUpload(event)"/>
-            <div class="upload-zone-icon">📸</div>
-            <p>Drop or tap to upload book pages</p>
-            <small>JPG, PNG — multiple images supported</small>
-          </div>
-          <div class="img-grid" id="img-grid" style="display:none;"></div>
+          <div class="unit-hero-title" id="uh-title"></div>
+          <div class="unit-hero-sub" id="uh-sub" onclick="this.classList.toggle('abierto')"></div>
         </div>
       </div>
 
+      <!-- Primero practicar, y hablar entre lo primero: Exercises y Speaking
+           quedaban escondidas a la derecha en el celular, y casi no las usaba.
+           Las de `ut-sec` van detrás de "⋯ More" en el celular; en el
+           computador se ven todas. -->
       <div class="unit-tabs">
-        <button class="unit-tab active" id="tab-btn-start" onclick="showUnitTab('start')">▶ Today</button>
-        <button class="unit-tab" onclick="showUnitTab('vocab')">📖 Vocabulary</button>
-        <button class="unit-tab" onclick="showUnitTab('flashcards')">🃏 Flashcards</button>
-        <button class="unit-tab" onclick="showUnitTab('grammar')">📐 Grammar</button>
-        <button class="unit-tab" onclick="showUnitTab('exercises')">✏️ Exercises</button>
-        <button class="unit-tab" id="tab-btn-tutor" onclick="showUnitTab('tutor')">🎙️ Tutor</button>
-        <button class="unit-tab" onclick="showUnitTab('exam')">🏆 Exam</button>
-        <button class="unit-tab" onclick="showUnitTab('speaking')">🎤 Speaking Test</button>
-        <button class="unit-tab" onclick="showUnitTab('roleplay')">🎭 Role Play</button>
-        <button class="unit-tab" onclick="showUnitTab('notes')">📝 Notes</button>
+        <button class="unit-tab active" data-tab="start" onclick="showUnitTab('start')"><span class="ut-i">▶</span><span>Today</span></button>
+        <button class="unit-tab" data-tab="flashcards" onclick="showUnitTab('flashcards')"><span class="ut-i">🃏</span><span>Flashcards</span></button>
+        <button class="unit-tab" data-tab="grammar" onclick="showUnitTab('grammar')"><span class="ut-i">📐</span><span>Grammar</span></button>
+        <button class="unit-tab" data-tab="exercises" onclick="showUnitTab('exercises')"><span class="ut-i">✏️</span><span>Exercises</span></button>
+        <button class="unit-tab" data-tab="speaking" onclick="showUnitTab('speaking')" title="Speaking Test"><span class="ut-i">🎤</span><span>Speaking</span></button>
+        <button class="unit-tab ut-mas" aria-expanded="false" onclick="masPestanas()"><span class="ut-i">⋯</span><span>More</span></button>
+        <button class="unit-tab ut-sec" data-tab="vocab" onclick="showUnitTab('vocab')"><span class="ut-i">📖</span><span>Vocabulary</span></button>
+        <button class="unit-tab ut-sec" data-tab="roleplay" onclick="showUnitTab('roleplay')"><span class="ut-i">🎭</span><span>Role play</span></button>
+        <button class="unit-tab ut-sec" data-tab="exam" onclick="showUnitTab('exam')"><span class="ut-i">🏆</span><span>Exam</span></button>
+        <button class="unit-tab ut-sec" data-tab="tutor" onclick="showUnitTab('tutor')"><span class="ut-i">🎙️</span><span>Tutor</span><span class="ut-n" id="tab-tutor-n"></span></button>
+        <button class="unit-tab ut-sec" data-tab="pages" onclick="showUnitTab('pages')"><span class="ut-i">📷</span><span>Pages</span></button>
+        <button class="unit-tab ut-sec" data-tab="notes" onclick="showUnitTab('notes')"><span class="ut-i">📝</span><span>Notes</span></button>
       </div>
 
       <div class="tab-panel active" id="tab-start"><div id="start-content"></div></div>
@@ -4112,6 +3887,25 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
       <div class="tab-panel" id="tab-exam"><div id="exam-content"></div></div>
       <div class="tab-panel" id="tab-speaking"><div id="speaking-content"></div></div>
       <div class="tab-panel" id="tab-roleplay"><div id="roleplay-content"></div></div>
+      <!-- Las páginas del libro: subirlas, verlas, moverlas, y al final Reset.
+           "Free space" se quitó: decía "space freed", pero las fotos siguen en
+           IndexedDB y volvían al abrir la app. Reset unit tiene la casilla de
+           las imágenes, que sí las borra. -->
+      <div class="tab-panel" id="tab-pages">
+        <div class="pag-subir">
+          <button class="btn btn-primary" onclick="document.getElementById('unit-upload').click()">📷 Upload pages</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('unit-upload-claude').click()" title="Save the photos without analyzing them (no API). Then export the backup and send it to Claude, who builds the pages.">🖼️ Photos only (for Claude)</button>
+          <input type="file" id="unit-upload-claude" accept="image/*" multiple style="display:none;" onchange="handlePhotosForClaude(event)"/>
+        </div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('unit-upload').click()">
+          <input type="file" id="unit-upload" accept="image/*" multiple onchange="handleUnitUpload(event)"/>
+          <div class="upload-zone-icon">📸</div>
+          <p>Tap to upload book pages</p>
+          <small>JPG, PNG — multiple images supported</small>
+        </div>
+        <div class="img-grid" id="img-grid" style="display:none;"></div>
+        <div class="pag-reset"><button class="btn btn-ghost btn-sm" onclick="openResetModal()" title="Reset unit data">🗑 Reset unit</button></div>
+      </div>
       <div class="tab-panel" id="tab-notes">
         <div class="notes-card">
           <div class="notes-toolbar">
@@ -4982,7 +4776,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-26a';
+const APP_BUILD = '2026-12-27a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -12858,7 +12652,10 @@ function hideStorageBanner() {
 
 /* Weekly nudge to export a real file. Every in-browser copy can be wiped by
  * the same event; a file in Downloads cannot. Deliberately quiet — it's a
- * reminder, not a failure: it sits at the bottom, dismisses, blocks nothing. */
+ * reminder, not a failure.
+ * Era una barra fija que tapaba el pie de TODAS las pantallas (en el Tutor, la
+ * caja donde escribe). Desde el 27 de diciembre es un renglón del Dashboard,
+ * debajo del plan: lo ve cada día y no tapa nada. */
 const BACKUP_REMINDER_DAYS = 7;
 // De dos fechas 'YYYY-MM-DD' (o ninguna), la más reciente.
 function fechaMasReciente(a, b) {
@@ -12871,32 +12668,29 @@ function daysSinceExport() {
   const now  = new Date(todayLocal() + 'T00:00:00');
   return Math.floor((now - then) / 86400000);
 }
-function maybeShowBackupReminder() {
-  if (document.getElementById('backup-reminder')) return;
-  if (state.backupReminderSnoozed === todayLocal()) return;   // "Luego" = not again today
-  if (!Object.keys(state.units || {}).length) return;         // nothing worth backing up yet
+function renderBackupReminder() {
+  const el = document.getElementById('backup-reminder');
+  if (!el) return;
   const d = daysSinceExport();
-  if (d !== null && d < BACKUP_REMINDER_DAYS) return;
-  const el = document.createElement('div');
-  el.id = 'backup-reminder';
-  el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9990;background:var(--surface-elev,#2c2c34);'
-    + 'border-top:1px solid var(--border);color:var(--text-1,#fff);padding:12px 16px;font-size:0.82rem;'
-    + 'line-height:1.4;box-shadow:0 -2px 12px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;';
+  const toca = Object.keys(state.units || {}).length > 0      // nothing worth backing up yet
+    && state.backupReminderSnoozed !== todayLocal()           // "Later" = not again today
+    && (d === null || d >= BACKUP_REMINDER_DAYS);
+  if (!toca) { el.innerHTML = ''; return; }
+  // Un mes o más (o nunca): en ámbar, que no se le vuelva parte del paisaje.
+  const color = d === null || d >= 30 ? 'var(--amber)' : 'var(--border)';
   el.innerHTML = `
-    <div><strong>💾 Backup</strong><br>
-    ${d === null
-      ? 'You never downloaded a copy. It is the only thing no error can delete.'
-      : `You haven't downloaded a copy in ${d} day${d === 1 ? '' : 's'}.`}</div>
-    <div style="display:flex;gap:8px;">
-      <button onclick="exportData()" style="flex:2;padding:9px;border-radius:8px;border:0;font-weight:600;background:var(--green,#22c55e);color:#fff;">Download now</button>
-      <button onclick="snoozeBackupReminder()" style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-2);font-weight:600;">Later</button>
+    <div style="display:flex;align-items:center;gap:8px;border:1px solid ${color};background:var(--card);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:14px;font-size:0.8rem;">
+      <div style="flex:1;min-width:0;line-height:1.35;">💾 ${d === null
+        ? 'You never downloaded a copy. It is the only thing no error can delete.'
+        : `Last backup: <strong>${d} days ago</strong>`}</div>
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">Download</button>
+      <button class="btn btn-sm" style="padding:6px 8px;color:var(--text-3);" onclick="snoozeBackupReminder()">Later</button>
     </div>`;
-  document.body.appendChild(el);
 }
 function snoozeBackupReminder() {
   state.backupReminderSnoozed = todayLocal();
   save();
-  document.getElementById('backup-reminder')?.remove();
+  renderBackupReminder();
 }
 
 /* Guard 1's banner. Shown once, at boot, when loadState() found something in
@@ -14243,13 +14037,13 @@ function renderCourseTracker() {
       </div>
       ${(() => {
         /* Once the whole course is laid out, the last scheduled class is the
-         * answer to the question worth asking: when does A2 actually end. */
-        const dated = remaining.filter(c => sched[c.id]).map(c => sched[c.id]).sort();
-        if (dated.length < 2) return '';
-        const end = new Date(dated[dated.length - 1] + 'T00:00:00');
-        const left = remaining.filter(c => !sched[c.id]).length;
+         * answer to the question worth asking: when does it actually end.
+         * Solo con TODAS las clases con fecha: él las programa de a pocas, y
+         * con 3 de 86 decía "You would finish on Monday, January 4". */
+        if (remaining.some(c => !sched[c.id])) return '';
+        const end = new Date(remaining.map(c => sched[c.id]).sort().pop() + 'T00:00:00');
         return `<div style="font-size:0.74rem;color:var(--green);margin-bottom:8px;">
-          🏁 You would finish on ${end.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${left ? ` · ${left} still without a date` : ''}
+          🏁 You finish on ${end.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
         </div>`;
       })()}
       ${todayClass ? `
@@ -15353,7 +15147,7 @@ function renderPlanHoy() {
   const etiqueta = t => `<div style="font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3);margin:8px 0 2px;">${t}</div>`;
   const fila = (i, chica) => `
         <div style="display:flex;align-items:center;gap:10px;padding:${chica ? 5 : 7}px 0;border-bottom:1px solid var(--border);">
-          <button class="btn btn-ghost btn-sm" style="width:30px;min-width:30px;height:30px;padding:0;border-radius:50%;flex-shrink:0;color:${i.hecho ? 'var(--green)' : 'var(--text-3)'};"
+          <button class="btn btn-ghost btn-sm" style="width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;flex-shrink:0;color:${i.hecho ? 'var(--green)' : 'var(--text-3)'};"
             ${i.marca ? `onclick="marcarPlan('${i.marca}')" title="Mark as done"` : 'disabled title="It checks itself"'}>${i.hecho ? '✓' : '○'}</button>
           <button style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer;" onclick="abrirDelPlan('${i.id}')">
             <div style="font-size:${chica ? '0.82rem' : '0.88rem'};font-weight:600;${i.hecho ? 'color:var(--text-3);text-decoration:line-through;' : ''}">${i.icono} ${escapeHtml(i.titulo)}</div>
@@ -15470,124 +15264,39 @@ function renderDashboard() {
   renderStudyTimer();
   renderExamCountdown();
   renderTextReview();
+  renderBackupReminder();
   renderCourseTracker();
-  const now = Date.now();
-  const todayStr = todayLocal();
-
-  // ── Gather context ───────────────────────────────────────────
-  const allUnits     = Object.values(state.units);
-  const totalWords   = state.stats.wordsLearned;
-  const streak       = state.streak;
-  const studiedToday = state.studyDates.includes(todayStr);
-  const lastU        = state.lastUnit ? state.units[state.lastUnit] : null;
-  const lastVocab    = lastU ? getUnitVocab(lastU) : [];
-  const lastGrammar  = lastU ? getUnitGrammar(lastU) : [];
-  const lastExercises= lastU ? getUnitExercises(lastU) : [];
-  const lastLvl      = lastU ? LEVELS.find(l => l.id === lastU.lid) : null;
-  const lastPct      = lastU ? calcUnitProgress(lastU) : 0;
-  const lastScores   = lastU ? (lastU.examScores || []) : [];
-  const hasContent   = lastVocab.length > 0;
-  const isFirstTime  = !lastU && totalWords === 0;
-
-  // Weak areas from the current unit
-  const topWeakArea  = Object.entries(state.weakAreas || {})
-    .filter(([,v]) => v > 1)
-    .sort((a, b) => b[1] - a[1])[0];
-
-  // ── Stats ─────────────────────────────────────────────────────
-  animateCounter(document.getElementById('st-words'), totalWords);
-  document.getElementById('st-time').textContent = formatMinutes(totalStudyMinutes());
-  animateCounter(document.getElementById('st-units'), allUnits.filter(u => u.completed).length);
-  document.getElementById('st-score').textContent = state.stats.avgScore ? state.stats.avgScore + '%' : '—';
 
   // ── Streak ────────────────────────────────────────────────────
-  document.getElementById('dash-streak').textContent = streak + (streak >= 7 ? ' 🔥' : streak >= 3 ? ' 🔥' : ' 🔥');
+  const streak = state.streak;
+  document.getElementById('dash-streak').textContent = streak + ' 🔥';
   document.getElementById('sb-streak').textContent = streak;
 
-  // Streak board subtext
-  const streakSub = streak === 0 ? 'Study today to start your streak'
-    : streak === 1 ? 'First day — keep going tomorrow'
-    : streak < 7  ? `${7 - streak} more days to a week streak`
-    : `${streak} day streak — exceptional`;
-  document.getElementById('streak-sub').textContent = streakSub;
-
-  // ── Continue card ─────────────────────────────────────────────
-  if (lastU && hasContent) {
-    const lvl = lastLvl;
-    document.getElementById('cc-label').textContent = studiedToday ? 'Currently studying' : 'Continue where you left off';
-    document.getElementById('cc-title').textContent = `${lvl ? lvl.name : ''} · Unit ${lastU.uid}`;
-    document.getElementById('cc-sub').textContent   = lastU.title || `${lastVocab.length} words · ${lastGrammar.length} grammar topics`;
-    document.getElementById('cc-progress').style.width = lastPct + '%';
-    document.getElementById('cc-meta-progress').textContent = `${lastPct}% complete`;
-    document.getElementById('cc-meta-time').textContent = formatMinutes(Math.round((now - lastU.startedAt) / 60000)) + ' studied';
-
-    // Smart action buttons — context-aware
-    const actions = [];
-    actions.push(`<button class="btn btn-primary" onclick="continueLastUnit()">Resume →</button>`);
-    if (lastVocab.length > 0) {
-      actions.push(`<button class="btn btn-ghost btn-sm" onclick="openFcStudy('${lastU.lid}','${lastU.uid}')">🃏 Flashcards</button>`);
-    }
-    if (lastExercises.length > 0) {
-      const lastScore = lastScores.length > 0 ? lastScores[lastScores.length - 1] : null;
-      const examLabel = lastScore !== null ? `📊 Retake (${lastScore}%)` : '📊 Take exam';
-      actions.push(`<button class="btn btn-ghost btn-sm" onclick="continueLastUnit();setTimeout(()=>showUnitTab('exam'),300)">${examLabel}</button>`);
-    }
-    document.getElementById('cc-actions').innerHTML = actions.join('');
-
-  } else if (!isFirstTime) {
-    document.getElementById('cc-label').textContent = 'Your progress';
-    document.getElementById('cc-title').textContent = `${totalWords} words learned`;
-    document.getElementById('cc-sub').textContent   = `Across ${allUnits.length} unit${allUnits.length !== 1 ? 's' : ''}. Keep uploading pages to grow your vocabulary.`;
-    document.getElementById('cc-progress').style.width = '0%';
-    document.getElementById('cc-meta-progress').textContent = '';
-    document.getElementById('cc-meta-time').textContent = formatMinutes(totalStudyMinutes()) + ' total';
-    document.getElementById('cc-actions').innerHTML = `<button class="btn btn-primary" onclick="navigate('levels')">Browse levels →</button>`;
+  // ── Continuar: un renglón con la última unidad que abrió ──────
+  const lastU      = state.lastUnit ? state.units[state.lastUnit] : null;
+  const totalWords = state.stats.wordsLearned;
+  const poner = (label, title, sub, actions) => {
+    document.getElementById('cc-label').textContent = label;
+    document.getElementById('cc-title').textContent = title;
+    document.getElementById('cc-sub').textContent = sub;
+    document.getElementById('cc-actions').innerHTML = actions;
+  };
+  if (lastU) {
+    const lvl = LEVELS.find(l => l.id === lastU.lid);
+    const palabras = getUnitVocab(lastU).length;
+    poner(state.studyDates.includes(todayLocal()) ? 'Currently studying' : 'Continue where you left off',
+      `${lvl ? lvl.name : ''} · Unit ${lastU.uid}`,
+      lastU.title || (palabras ? `${palabras} words` : 'No pages yet'),
+      `<button class="btn btn-primary btn-sm" onclick="continueLastUnit()">Resume →</button>`);
+  } else if (totalWords > 0) {
+    const n = Object.keys(state.units).length;
+    poner('Continue', 'Choose a unit', `${n} unit${n !== 1 ? 's' : ''} · ${totalWords} words to study`,
+      `<button class="btn btn-primary btn-sm" onclick="navigate('levels')">Browse levels →</button>`);
   } else {
     // Primera vez: el saludo grande ya no está, así que el botón para empezar va aquí.
-    document.getElementById('cc-actions').innerHTML = `<button class="btn btn-primary" onclick="navigate('levels')">Get started →</button>
-      <button class="btn btn-ghost" onclick="cargarA2Compartido()">📚 Load the A2 book (Units 1-10)</button>`;
-  }
-
-  // ── Smart quick cards ─────────────────────────────────────────
-  // Daily review count from SRS engine
-  const srsdue    = SRS.getDueCards(state.units);
-  const dueCount  = srsdue.overdue.length + srsdue.learning.length + srsdue.due.length;
-  const newCount  = srsdue.new.length;
-  const leechCount = srsdue.leeches.length;
-  const dailySub  = document.getElementById('qc-daily-sub');
-  if (dailySub) {
-    if (leechCount > 0 && dueCount > 0) {
-      dailySub.innerHTML = `<span style="color:var(--accent)">${dueCount} due</span> · <span style="color:var(--amber)">⚠ ${leechCount} difficult</span>`;
-      dailySub.style.color = '';
-    } else if (dueCount > 0) {
-      // Con la pila alta no hay nuevas (SRS.ATRASO): lo útil es la meta del día.
-      dailySub.textContent = dueCount >= SRS.ATRASO
-        ? `${dueCount} waiting · today ${repasadasHoy(state.units)}/${SRS.META_DIARIA}`
-        : `${dueCount} due · ${Math.min(5, newCount)} new`;
-      dailySub.style.color = 'var(--accent)';
-    } else if (newCount > 0) {
-      dailySub.textContent = `${Math.min(5, newCount)} new words ready`;
-      dailySub.style.color = '';
-    } else if (leechCount > 0) {
-      dailySub.textContent = `⚠ ${leechCount} word${leechCount !== 1 ? 's' : ''} need attention`;
-      dailySub.style.color = 'var(--amber)';
-    } else if (Object.keys(state.units).length > 0) {
-      dailySub.textContent = 'All caught up ✓';
-      dailySub.style.color = 'var(--green)';
-    } else {
-      dailySub.textContent = 'Upload pages to start';
-      dailySub.style.color = '';
-    }
-  }
-  // Flashcards sub
-  const totalFlash = Object.values(state.units).reduce((s, u) => s + getUnitVocab(u).length, 0);
-  if (totalFlash > 0) {
-    const flashSub = document.getElementById('qc-flash-sub');
-    if (flashSub) flashSub.textContent = `${totalFlash} cards · by unit`;
-  }
-  // Tutor sub — if weak areas exist, call them out
-  if (topWeakArea) {
-    document.getElementById('qc-tutor-sub').textContent = `Practice "${topWeakArea[0]}"`;
+    poner('Welcome', 'Start your first lesson', 'Choose a level and upload book pages to begin.',
+      `<button class="btn btn-primary" onclick="navigate('levels')">Get started →</button>
+      <button class="btn btn-ghost" onclick="cargarA2Compartido()">📚 Load the A2 book (Units 1-10)</button>`);
   }
 
   // ── Calendar ──────────────────────────────────────────────────
@@ -15784,7 +15493,8 @@ function openUnit(lid, uid, tab = 'start') {
   document.getElementById('bc-unit').textContent = 'Unit ' + uid;
   document.getElementById('uh-label').textContent = lvl.id.toUpperCase() + ' · Unit ' + uid;
   document.getElementById('uh-title').textContent = u.title || ('Unit ' + uid);
-  document.getElementById('uh-sub').textContent = u.description || 'Upload pages from your American Schoolway book — the AI will create your full learning experience.';
+  document.getElementById('uh-sub').textContent = u.description || '';
+  document.getElementById('uh-sub').classList.remove('abierto');
   navigate('unit');
   document.getElementById('page-title').textContent = `${lvl.id.toUpperCase()} · Unit ${uid}`;
   showUnitTab(tab);
@@ -15811,16 +15521,26 @@ function calcUnitProgress(u) {
 /* ============================================================
    UNIT TABS
    ============================================================ */
+/* "⋯ More" (solo en el celular): muestra u oculta las pestañas que usa menos.
+ * Sin argumento, lo contrario de como esté. */
+function masPestanas(abrir) {
+  const barra = document.querySelector('.unit-tabs');
+  if (!barra) return;
+  const abierto = abrir === undefined ? !barra.classList.contains('abierto') : !!abrir;
+  barra.classList.toggle('abierto', abierto);
+  barra.querySelector('.ut-mas')?.setAttribute('aria-expanded', String(abierto));
+}
+
 function showUnitTab(tab) {
   if (current.tab !== tab) Sound.tap();
   current.tab = tab;
-  document.querySelectorAll('.unit-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  const tabs = ['start', 'vocab', 'flashcards', 'grammar', 'exercises', 'tutor', 'exam', 'speaking', 'roleplay', 'notes'];
-  const idx = tabs.indexOf(tab);
-  if (idx >= 0) document.querySelectorAll('.unit-tab')[idx]?.classList.add('active');
-  document.getElementById('tab-' + tab)?.classList.add('active');
+  // Cada botón dice cuál abre (data-tab): por posición, reordenarlos marcaba otra.
+  document.querySelectorAll('.unit-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  // Con una de "More" abierta, esa fila se queda a la vista: así sabe dónde está.
+  masPestanas(!!document.querySelector(`.unit-tab.ut-sec[data-tab="${tab}"]`));
   if (tab === 'start')    renderTodayTab();
+  if (tab === 'pages')    renderPagesTab();
   if (tab === 'tutor')    initUnitChat();
   if (tab === 'notes')    loadNotes();
   if (tab === 'exam')     prepareExam();
@@ -15862,21 +15582,20 @@ function renderTodayTab() {
 
   // ── Empty state — no content yet ───────────────────────────────
   if (vocab.length === 0) {
+    /* Con fotos subidas "para Claude", la unidad no está vacía: las fotos ya no
+     * se ven arriba, y "This unit is empty" parecería que se perdieron. */
+    const fotos = (u.batches || []).filter(b => b && b.paraClaude).length;
+    const [icono, titulo, texto, boton] = fotos
+      ? ['📷', `${fotos} photo${fotos !== 1 ? 's' : ''} waiting for Claude`,
+         'Export the backup in Settings and send it to Claude. When you restore the file it sends back, the words and exercises show up here.', '📷 See the photos']
+      : ['📖', 'This unit is empty',
+         'Add the pages of your American Schoolway book, and Claude makes the vocabulary, grammar and exercises.', '📷 Add pages'];
     c.innerHTML = `
       <div style="text-align:center;padding:48px 24px;">
-        <div style="font-size:3rem;margin-bottom:16px;">📖</div>
-        <div style="font-size:1.1rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;">
-          This unit is empty
-        </div>
-        <div style="font-size:0.85rem;color:var(--text-3);line-height:1.6;margin-bottom:28px;max-width:280px;margin-left:auto;margin-right:auto;">
-          Upload pages from your American Schoolway book and Claude will generate vocabulary, grammar, and exercises automatically.
-        </div>
-        <button class="btn btn-primary" onclick="showUnitTab('vocab')">
-          + Upload book pages
-        </button>
-        <div style="margin-top:16px;font-size:0.75rem;color:var(--text-3);">
-          You can upload 1–4 photos per session
-        </div>
+        <div style="font-size:3rem;margin-bottom:16px;">${icono}</div>
+        <div style="font-size:1.1rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;">${titulo}</div>
+        <div style="font-size:0.85rem;color:var(--text-3);line-height:1.6;margin:0 auto 28px;max-width:300px;">${texto}</div>
+        <button class="btn btn-primary" onclick="showUnitTab('pages')">${boton}</button>
       </div>
     `;
     return;
@@ -16114,16 +15833,9 @@ function clearFailedExercises() {
 function loadUnitContent() {
   if (!current.lid || !current.uid) return;
   const u = getUnit(current.lid, current.uid);
-  const imgs = getUnitImages(u);
-  const uploadZone = document.getElementById('upload-zone');
-  if (imgs.length > 0) {
-    if (uploadZone) uploadZone.style.display = 'none';
-    renderImagePreviews(imgs);
-  } else {
-    if (uploadZone) uploadZone.style.display = '';
-    // Sin fotos, la cuadrícula muestra las páginas a las que les falta la foto.
-    renderImagePreviews(imgs);
-  }
+  pintarContadorDePaginas(u);
+  // Las fotos pesan (3 MB en la Unit 1 del B1): se dibujan solo si está en Pages.
+  if (current.tab === 'pages') renderPagesTab();
   const vocab     = getUnitVocab(u);
   const grammar   = getUnitGrammar(u);
   const exercises = getUnitExercises(u);
@@ -16135,22 +15847,41 @@ function loadUnitContent() {
   // Refresh the Today tab with up-to-date data
   if (current.tab === 'start') renderTodayTab();
 
-  // ── Contextual tutor tab label ────────────────────────────────
-  const tutorBtn = document.getElementById('tab-btn-tutor');
-  if (tutorBtn) {
+  // ── Contextual tutor tab badge ────────────────────────────────
+  const aviso = document.getElementById('tab-tutor-n');
+  if (aviso) {
     const prog     = u.fcProgress || {};
     const leeches  = Object.entries(prog).filter(([, p]) => (p.lapses || 0) >= 3).length;
     const failed   = Object.entries(prog).filter(([, p]) => p.score === 0 && p.attempts > 0).length;
     const lastScore = u.examScores?.length ? u.examScores[u.examScores.length - 1] : null;
-    if (leeches > 0)
-      tutorBtn.textContent = `🎙️ Tutor · ⚠ ${leeches} difficult`;
-    else if (failed > 0)
-      tutorBtn.textContent = `🎙️ Tutor · ${failed} to review`;
-    else if (lastScore !== null && lastScore < 75)
-      tutorBtn.textContent = `🎙️ Tutor · ${lastScore}% exam`;
-    else
-      tutorBtn.textContent = '🎙️ Tutor';
+    // Solo el número: "🎙️ Tutor · ⚠ 9 difficult" no cabía con todas a la vista.
+    const [texto, detalle] = leeches > 0 ? [leeches, `${leeches} difficult words`]
+      : failed > 0 ? [failed, `${failed} words to review`]
+      : lastScore !== null && lastScore < 75 ? [`${lastScore}%`, `Last exam: ${lastScore}%`]
+      : ['', ''];
+    aviso.textContent = texto;
+    aviso.title = detalle;
   }
+}
+
+/* La pestaña 📷 Pages: las fotos de la unidad, o la invitación a subirlas. */
+function renderPagesTab() {
+  const u = current.lid && current.uid ? getUnit(current.lid, current.uid) : null;
+  if (!u) return;
+  const imgs = getUnitImages(u);
+  const uploadZone = document.getElementById('upload-zone');
+  if (uploadZone) uploadZone.style.display = imgs.length ? 'none' : '';
+  // Sin fotos, la cuadrícula muestra las páginas a las que les falta la foto.
+  renderImagePreviews(imgs);
+}
+
+/* Arriba, al lado de "B1 · Unit 1": cuántas páginas tiene, y tocarlo las abre.
+ * Los lotes hechos a mano (phrasal verbs, pv_*) no son páginas del libro. */
+function pintarContadorDePaginas(u) {
+  const el = document.getElementById('uh-pages');
+  if (!el) return;
+  const n = ((u && u.batches) || []).filter(b => b && !String(b.id || '').startsWith('pv_')).length;
+  el.textContent = n ? `📷 ${n} page${n !== 1 ? 's' : ''}` : '📷 Add pages';
 }
 
 /* ============================================================
@@ -16252,6 +15983,7 @@ function handleUnitUpload(event) {
 
     renderImagePreviews(getUnitImages(u));
     showAnalysisLoading();
+    showUnitTab('vocab');   // el avance (y un error, si hay) sale ahí, no en Pages
     analyzeWithAI(compressed, u, batch);
   }).catch(err => {
     console.error('Upload failed:', err);
@@ -16307,6 +16039,7 @@ function renderImagePreviews(images) {
   const grid = document.getElementById('img-grid');
   if (!grid) return;
   const u = current.lid && current.uid ? getUnit(current.lid, current.uid) : null;
+  pintarContadorDePaginas(u);
   const sinFoto = pagesWithoutPhoto(u);
   if ((!images || images.length === 0) && !sinFoto.length) {
     grid.style.display = 'none';
@@ -23247,7 +22980,7 @@ async function startSpeakingTest() {
     c.innerHTML = `<div style="padding:32px;text-align:center;">
       <div style="font-size:2.5rem;margin-bottom:12px;">📸</div>
       <div style="font-weight:700;margin-bottom:8px;">No pages uploaded</div>
-      <div style="font-size:0.85rem;color:var(--text-3);">Upload the book photos with the <strong>Upload pages</strong> button to create the speaking test.</div>
+      <div style="font-size:0.85rem;color:var(--text-3);">Upload the book photos in <strong>📷 Pages</strong> to create the speaking test.</div>
     </div>`;
     return;
   }
@@ -26211,11 +25944,13 @@ function renderProgressPage() {
     ? `${totalMastered} of ${totalWords} words mastered`
     : `${totalWords} words to learn`;
 
+  const listas = allUnits.filter(u => u.completed).length;
   const subline = totalWords === 0
     ? 'Upload book pages in any unit to begin tracking your progress.'
-    : avgScore
-    ? `${streak > 0 ? streak + '-day streak · ' : ''}avg exam score ${avgScore}% · ${timeStr} studied`
-    : `${streak > 0 ? streak + '-day streak · ' : ''}${timeStr} studied`;
+    : [streak > 0 ? `${streak}-day streak` : '',
+       listas ? `${listas} unit${listas !== 1 ? 's' : ''} done` : '',
+       avgScore ? `avg exam score ${avgScore}%` : '',
+       `${timeStr} studied`].filter(Boolean).join(' · ');
 
   // SVG ring
   const circ = 2 * Math.PI * 52; // r=52
@@ -26982,29 +26717,11 @@ function showFeedback({ type = 'correct', message, x, y }) {
 function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 /* ============================================================
-   ANIMATED COUNTER — smooth value transitions
-   ============================================================ */
-function animateCounter(element, target, duration = 1200) {
-  if (!element) return;
-  const start = parseFloat(element.textContent) || 0;
-  const startTime = performance.now();
-  const ease = (t) => 1 - Math.pow(1 - t, 3); // ease-out-cubic
-  function step(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const value = start + (target - start) * ease(progress);
-    element.textContent = Math.round(value);
-    if (progress < 1) requestAnimationFrame(step);
-    else element.textContent = target;
-  }
-  requestAnimationFrame(step);
-}
-
-/* ============================================================
    RIPPLE EFFECT — Apple-style touch ripple
    ============================================================ */
 function attachRippleToAll() {
   document.body.addEventListener('click', (e) => {
-    const target = e.target.closest('.btn, .nav-item, .quick-card, .level-card, .unit-card');
+    const target = e.target.closest('.btn, .nav-item, .level-card, .unit-card');
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const ripple = document.createElement('span');
@@ -27117,37 +26834,6 @@ function closeConfirm(confirmed) {
 /* ============================================================
    RESET UNIT MODAL
    ============================================================ */
-function deleteUnitImages() {
-  const u = getUnit(current.lid, current.uid);
-  if (!u || !u.batches || u.batches.length === 0) {
-    toast('No images to delete.');
-    return;
-  }
-
-  // Count images
-  let totalImages = 0;
-  u.batches.forEach(b => { totalImages += (b.images || []).length; });
-
-  if (totalImages === 0) {
-    toast('No images found — already freed.');
-    return;
-  }
-
-  if (!confirm(`Delete ${totalImages} stored image${totalImages !== 1 ? 's' : ''} from this unit?\n\nVocabulary, grammar, and exercises are kept. Only the photos are removed to free storage space.`)) return;
-
-  // Remove images from all batches
-  u.batches.forEach(b => { b.images = []; });
-  saveNow();
-
-  // Refresh the image grid
-  const grid = document.getElementById('img-grid');
-  if (grid) grid.innerHTML = '';
-  const uploadZone = document.getElementById('upload-zone');
-  if (uploadZone) uploadZone.style.display = '';
-
-  toast(`✅ ${totalImages} image${totalImages !== 1 ? 's' : ''} deleted — space freed!`);
-}
-
 function openResetModal() {
   if (!current.lid || !current.uid) {
     toast('💡 Open a unit first');
@@ -27431,7 +27117,7 @@ function exportData() {
     // nudge instead of leaving a stale one queued.
     state.lastExport = todayLocal();
     save();
-    document.getElementById('backup-reminder')?.remove();
+    renderBackupReminder();
 
     const status = document.getElementById('import-export-status');
     if (status) {
@@ -28329,16 +28015,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateNavBadges();
   // Un estudiante nuevo, en un aparato vacío: entrar con Google, nombre y nivel.
   if (!window.__loadCorrupt && necesitaBienvenida(state)) abrirBienvenida();
-
-  /* Last, and only if nothing more urgent is on screen: a corrupt-load or
-   * blocked-save banner needs the spot more than a routine backup nudge, and
-   * two red bars stacked at the bottom would bury both. */
-  setTimeout(() => {
-    if (document.getElementById('load-corrupt-banner')) return;
-    if (document.getElementById('empty-overwrite-banner')) return;
-    if (document.getElementById('storage-banner')) return;
-    maybeShowBackupReminder();
-  }, 2500);
 
   try {
     const saved = localStorage.getItem('devlearn_nav');

@@ -941,6 +941,91 @@ const MUTACIONES = [
     reemplazo: `!!fc.pasando`,
   },
   {
+    nombre: 'Unidad: que Speaking vuelva a quedar escondida',
+    buscar: `<button class="unit-tab" data-tab="speaking"`,
+    reemplazo: `<button class="unit-tab ut-sec" data-tab="speaking"`,
+  },
+  {
+    nombre: 'Unidad: que Reset vuelva arriba de las pestañas',
+    buscar: `          <div class="unit-hero-title" id="uh-title"></div>`,
+    reemplazo: `          <button onclick="openResetModal()">Reset</button><div class="unit-hero-title" id="uh-title"></div>`,
+  },
+  {
+    nombre: 'Unidad: que una pestaña marque otra',
+    buscar: `t.classList.toggle('active', t.dataset.tab === tab)`,
+    reemplazo: `t.classList.toggle('active', t.dataset.tab !== tab)`,
+  },
+  {
+    nombre: 'Unidad: que More no se quede abierto con una de las suyas',
+    buscar: `  masPestanas(!!document.querySelector(\`.unit-tab.ut-sec[data-tab="\${tab}"]\`));\n`,
+    reemplazo: `  masPestanas(false);\n`,
+  },
+  {
+    nombre: 'Unidad: que More no cierre',
+    buscar: `const abierto = abrir === undefined ? !barra.classList.contains('abierto') : !!abrir;`,
+    reemplazo: `const abierto = abrir === undefined ? true : !!abrir;`,
+  },
+  {
+    nombre: 'Unidad: que Pages no dibuje las fotos',
+    buscar: `  if (tab === 'pages')    renderPagesTab();\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Unidad: que las fotos se dibujen al abrir cualquier pestaña',
+    buscar: `  if (current.tab === 'pages') renderPagesTab();\n`,
+    reemplazo: `  renderPagesTab();\n`,
+  },
+  {
+    nombre: 'Unidad: que diga vacía con fotos esperando a Claude',
+    buscar: `b && b.paraClaude).length;\n    const [icono`,
+    reemplazo: `false).length;\n    const [icono`,
+  },
+  {
+    nombre: 'Unidad: que al subir se quede en Pages sin ver el avance',
+    buscar: `    showUnitTab('vocab');   // el avance`,
+    reemplazo: `    // el avance`,
+  },
+  {
+    nombre: 'Unidad: que cuente los phrasal verbs como páginas',
+    buscar: `const n = ((u && u.batches) || []).filter(b => b && !String(b.id || '').startsWith('pv_')).length;`,
+    reemplazo: `const n = ((u && u.batches) || []).length;`,
+  },
+  {
+    nombre: 'Backup: que el aviso no salga nunca',
+    buscar: `    && (d === null || d >= BACKUP_REMINDER_DAYS);`,
+    reemplazo: `    && false;`,
+  },
+  {
+    nombre: 'Backup: que no salga a quien nunca descargó',
+    buscar: `    && (d === null || d >= BACKUP_REMINDER_DAYS);`,
+    reemplazo: `    && (d !== null && d >= BACKUP_REMINDER_DAYS);`,
+  },
+  {
+    nombre: 'Backup: que Later lo esconda para siempre',
+    buscar: `    && state.backupReminderSnoozed !== todayLocal()  `,
+    reemplazo: `    && !state.backupReminderSnoozed  `,
+  },
+  {
+    nombre: 'Backup: que el Dashboard no lo dibuje',
+    buscar: `  renderBackupReminder();\n  renderCourseTracker();\n`,
+    reemplazo: `  renderCourseTracker();\n`,
+  },
+  {
+    nombre: 'Dashboard: la fecha de fin del curso con clases sin programar',
+    buscar: `        if (remaining.some(c => !sched[c.id])) return '';\n`,
+    reemplazo: `        if (remaining.every(c => !sched[c.id])) return '';\n`,
+  },
+  {
+    nombre: 'Dashboard: que el calendario vuelva a ser gigante',
+    buscar: `  height: 20px; border-radius: 6px;`,
+    reemplazo: `  aspect-ratio: 1; border-radius: 6px;`,
+  },
+  {
+    nombre: 'Dashboard: que un aparato nuevo no pueda cargar el A2',
+    buscar: `      <button class="btn btn-ghost" onclick="cargarA2Compartido()">📚 Load the A2 book (Units 1-10)</button>\`);`,
+    reemplazo: `\`);`,
+  },
+  {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',
     buscar: `if (t.body === v2EN && t.trans === v2ES) { t.body = v4EN; t.trans = v4ES; }`,
     reemplazo: `if (true) { t.body = v4EN; t.trans = v4ES; }`,
@@ -1503,8 +1588,8 @@ let _unidadesTextoEnRepaso = [9, 10];`,
   },
   {
     nombre: 'esconder las páginas sin foto en una unidad sin fotos',
-    buscar: `    // Sin fotos, la cuadrícula muestra las páginas a las que les falta la foto.\n    renderImagePreviews(imgs);\n`,
-    reemplazo: `    const grid = document.getElementById('img-grid');\n    if (grid) grid.style.display = 'none';\n`,
+    buscar: `  // Sin fotos, la cuadrícula muestra las páginas a las que les falta la foto.\n  renderImagePreviews(imgs);\n`,
+    reemplazo: `  if (imgs.length) renderImagePreviews(imgs);\n`,
   },
   {
     nombre: 'contar el lote de phrasal verbs como página sin foto',
