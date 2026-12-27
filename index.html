@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-27a -->
+<!-- DEVLEARN_BUILD: 2026-12-27b -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4776,7 +4776,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-27a';
+const APP_BUILD = '2026-12-27b';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -20105,17 +20105,112 @@ function setFcMode(mode) {
   renderFcStage();
 }
 
+/* ── DECIRLA EN INGLÉS (27 de diciembre) ──────────────────────────
+ * El repaso muestra la palabra en inglés y él la reconoce; en el speaking le
+ * toca sacarla de la cabeza. Ahora, una de cada cuatro tarjetas de la ronda
+ * (5 de 20) sale al revés: ve el español, la dice en voz alta y voltea para
+ * comprobar. Solo palabras que ya reconoce bien; las nuevas y las difíciles
+ * siguen como siempre, y las preguntas del speaking también. */
+function sirveAlReves(v, c) {
+  if (!v || !c || c.state === 'new' || c.state === 'learning') return false;
+  if ((c.interval || 0) < 7 || (c.receptiveScore || 0) < 2 || (c.lapses || 0) >= 3) return false;
+  const en = String(v.word || '').trim(), es = String(v.translation || '').trim();
+  return v.type !== 'question' && !!es && en.split(/\s+/).length <= 6 && en.toLowerCase() !== es.toLowerCase();
+}
+
+/* Cuáles de la cola van al revés: primero las que nunca ha dicho o le fallan. */
+function escogerAlReves(queue, vocab, tarjetaDe) {
+  return (queue || []).map(i => ({ i, c: tarjetaDe(i) }))
+    .filter(x => sirveAlReves(vocab[x.i], x.c))
+    .sort((a, b) => (a.c.productiveScore || 0) - (b.c.productiveScore || 0)
+      || (a.c.productiveAttempts || 0) - (b.c.productiveAttempts || 0)
+      || b.c.interval - a.c.interval)
+    .slice(0, Math.floor((queue || []).length / 4))
+    .map(x => x.i);
+}
+
+function esAlReves() { return fc.mode === 'classic' && (fc.alReves || []).includes(fc.idx); }
+
+/* La unidad de una tarjeta de la baraja: en el repaso diario, cada una la suya. */
+function unidadDeTarjeta(i) {
+  const s = (fc.isDailyReview && fc.sessionUnits && fc.sessionUnits[i])
+    || { lid: fc.unitLid || current.lid, uid: fc.unitUid || current.uid };
+  return s.lid && s.uid ? getUnit(s.lid, s.uid) : null;
+}
+
+/* Otras palabras con la misma traducción ("hablar": speak y talk). Si dijo la
+ * otra, también está bien, y la tarjeta se lo dice al voltearla. */
+function tambienSeDice(v) {
+  const k = t => String(t || '').toLowerCase().trim().replace(/[.!?]+$/, '');
+  const otras = new Map();
+  Object.values(state.units || {}).forEach(u => getUnitVocab(u).forEach(o => {
+    if (k(o.translation) === k(v.translation) && vocabKey(o.word) !== vocabKey(v.word)) otras.set(vocabKey(o.word), o.word);
+  }));
+  return [...otras.values()].slice(0, 3);
+}
+
+/* Calificar una al revés. Que no le salga en inglés no quiere decir que la
+ * olvidó: con el Again de siempre, una palabra de 80 días volvía a cero. Aquí
+ * Again y Hard la repiten en la ronda (hasta 3 veces) y la traen de nuevo en 3
+ * días, sin quitarle lo que ya sabe. Se programa una sola vez por ronda. */
+function calificarAlReves(u, v, rating, veces) {
+  const card = veces === 1 ? SRS.rate(u.fcProgress, v.word, Math.max(1, rating)) : SRS.initCard(u.fcProgress, v);
+  SRS.rateModality(card, 'productive', rating);
+  if (rating < 2) {
+    const pronto = SRS._addDays(todayLocal(), 3);
+    if (card.dueDate > pronto) card.dueDate = pronto;
+    correctStreak = 0;
+    if (rating === 0) Sound.wrong();
+    if (fc.queue && veces < 3) fc.queue.splice(rating === 0 ? Math.min(3, fc.queue.length) : fc.queue.length, 0, fc.queue[0]);
+  } else {
+    state.stats.fcMastered++;
+    correctStreak++;
+    fc.sessionCorrect = (fc.sessionCorrect || 0) + 1;
+    Sound.correct();
+    showFeedback({ type: 'correct' });
+  }
+  save();
+  pasarFc(rating >= 2 ? 750 : 400);
+}
+
 function renderFcStage() {
   const wrap = document.getElementById('fc-stage-wrap');
   if (!wrap || !fc.vocab.length) return;
   const v = fc.vocab[fc.idx];
   let modeContent = '';
 
-  if (fc.mode === 'classic') {
+  if (esAlReves()) {
+    const otras = tambienSeDice(v);
+    modeContent = `
+      <div class="fc-stage">
+        <div class="fc-card" id="fc-card" onclick="flipCard()">
+          <div class="fc-face front">
+            <div class="fc-image-area">${v.emoji || '📝'}</div>
+            <div class="fc-label" style="color:var(--amber);">🎤 Say it in English</div>
+            <div class="${fcWordClass(v.translation)}">${escapeHtml(v.translation)}</div>
+            ${wordKindBadge(v)}
+            ${v.exampleTranslation && v.exampleTranslation !== v.translation ? `<div class="fc-example" style="margin-top:8px;">"${escapeHtml(v.exampleTranslation)}"</div>` : ''}
+            <div class="fc-tap-hint">Say it out loud, then tap to check</div>
+          </div>
+          <div class="fc-face back">
+            <div class="fc-image-area">${v.emoji || '📝'}</div>
+            <div class="fc-label">English</div>
+            <div class="${fcWordClass(v.word)}">${escapeHtml(v.word)}</div>
+            <div class="fc-phonetic">${escapeHtml(v.phonetic || '')}</div>
+            <button class="audio-btn" style="margin-top:6px;" onclick="event.stopPropagation();speak('${escapeStr(v.word)}')">🔊</button>
+            ${otras.length ? `<div style="font-size:0.75rem;color:var(--green);margin-top:6px;">Also correct: ${escapeHtml(otras.join(', '))}</div>` : ''}
+            ${v.example && v.example !== v.word ? `<div class="fc-example">"${escapeHtml(v.example)}"</div>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="fc-controls" id="fc-controls">
+        <button class="fc-btn fc-btn-flip" onclick="flipCard()">↩</button>
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→</button>
+      </div>
+    `;
+  } else if (fc.mode === 'classic') {
     // Get SRS state for step indicator and modality badge
-    const lid2  = fc.unitLid || current.lid;
-    const uid2  = fc.unitUid || current.uid;
-    const u2    = lid2 && uid2 ? getUnit(lid2, uid2) : null;
+    const u2    = unidadDeTarjeta(fc.idx);
     const card2 = u2 ? SRS.readCard(u2.fcProgress, v.word, v.difficulty) : null;
     const isLearningCard = card2 && (card2.state === 'new' || card2.state === 'learning');
     const step  = card2?.learningStep || 0;
@@ -20133,7 +20228,7 @@ function renderFcStage() {
     const showModalityNudge = card2
       && (card2.receptiveScore || 0) >= 2
       && (card2.productiveScore || 0) === 0
-      && fc.mode === 'classic';
+      && !fc.isDailyReview;
 
     const modalityNudge = showModalityNudge ? `
       <div style="display:inline-flex;align-items:center;gap:5px;background:var(--amber-bg);border:1px solid rgba(255,159,10,0.3);border-radius:999px;padding:3px 10px;margin-bottom:8px;cursor:pointer;"
@@ -20331,7 +20426,7 @@ function renderFcStage() {
     listening: { label: 'Practice · Listening',   type: '🔊' },
   };
   const modeInfo  = modeLabels[fc.mode] || modeLabels.classic;
-  const modeLabel = modeInfo.label;
+  const modeLabel = esAlReves() ? 'Memory mode · Say it' : modeInfo.label;
 
   wrap.innerHTML = `
     <div class="fc-area">
@@ -20349,7 +20444,7 @@ function renderFcStage() {
   // Quiz EN→ES (even cards): clue is English → play
   // All other modes: always play
   const isQuizEsToEn = fc.mode === 'quiz' && (fc.sessionSeen || 0) % 2 !== 0;
-  if (Sound.enabled !== false && !isQuizEsToEn) {
+  if (Sound.enabled !== false && !isQuizEsToEn && !esAlReves()) {
     setTimeout(() => speak(v.word, 0.85), 350);
   }
 
@@ -20373,6 +20468,8 @@ function flipCard() {
   fc.volteada = Date.now();
   fc.flipped = !fc.flipped;
   Sound.flip();
+  // Al revés, el audio es la respuesta: suena al voltearla, no al salir.
+  if (fc.flipped && esAlReves() && Sound.enabled !== false) speak(fc.vocab[fc.idx].word, 0.85);
 
   // Just toggle the class — no innerHTML replacement
   const card = document.getElementById('fc-card');
@@ -21102,6 +21199,9 @@ function openDailyReview() {
   fc.sessionCorrect     = 0;
   fc.sessionSeen        = 0;
   fc.isDailyReview      = true;
+  // Lo que dejó la sesión anterior: tras "Learn new words", el repaso traía 5.
+  fc.newOnly = false;
+  fc.hasDue  = false;
   fc.sessionAppearances = {};
 
   document.getElementById('fc-study-title').textContent = 'Memory Session';
@@ -21178,6 +21278,7 @@ function rateFc(rating) {
   //           NEVER modify SRS scheduling state.
   // ──────────────────────────────────────────────────────────────
   const isMemoryMode = fc.mode === 'classic';
+  if (esAlReves()) { calificarAlReves(u, v, rating, appearances); return; }
 
   if (!isMemoryMode) {
     // ── PRACTICE MODE — no SRS scheduling changes ───────────────
@@ -25640,6 +25741,7 @@ function startFcSession(continueExisting = false) {
       fc.queue        = saved.queue.slice(saved.position);
       fc.idx          = fc.queue[0];
       fc.sessionSeen  = saved.position;
+      fc.alReves      = saved.alReves || [];
       const pct = saved.queue.length ? (saved.position / saved.queue.length) * 100 : 0;
       const fill = document.getElementById('fc-deck-fill');
       if (fill) fill.style.width = pct + '%';
@@ -25648,6 +25750,13 @@ function startFcSession(continueExisting = false) {
       fc.queue = buildFcQueue(fc.unitLid, fc.unitUid, fc.hasDue === true, fc.newOnly === true);
       fc.idx   = fc.queue[0];
       fc.studySession = StudySession.start(fc.unitLid, fc.unitUid, fc.mode, fc.queue, vocabLen, fc.batchId);
+      fc.alReves = fc.mode !== 'classic' ? [] : escogerAlReves(fc.queue, fc.vocab, i => {
+        const u = unidadDeTarjeta(i);
+        return u ? SRS.readCard(u.fcProgress || {}, fc.vocab[i].word, fc.vocab[i].difficulty) : null;
+      });
+      // Para que "Continue" traiga las mismas al revés.
+      fc.studySession.alReves = fc.alReves;
+      StudySession.save(fc.studySession);
       fc.sessionSeen  = 0;
     }
     fc.sessionCorrect    = 0;
@@ -26352,7 +26461,7 @@ function openFocusMode() {
   document.getElementById('focus-overlay').classList.add('open');
   Sound.focusStart();
   // Embed flashcards in focus
-  fc.vocab = vocab; fc.idx = 0; fc.flipped = false; fc.mode = 'classic'; fc.batchId = null;
+  fc.vocab = vocab; fc.idx = 0; fc.flipped = false; fc.mode = 'classic'; fc.batchId = null; fc.alReves = [];
   const inner = document.getElementById('focus-content-inner');
   const lvl = LEVELS.find(l => l.id === u.lid);
   inner.innerHTML = `

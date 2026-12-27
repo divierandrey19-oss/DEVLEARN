@@ -1026,6 +1026,51 @@ const MUTACIONES = [
     reemplazo: `\`);`,
   },
   {
+    nombre: 'Decirla: que Again la vuelva olvidada',
+    buscar: `Math.max(1, rating)) : SRS.initCard`,
+    reemplazo: `rating) : SRS.initCard`,
+  },
+  {
+    nombre: 'Decirla: que repetirla la programe dos veces',
+    buscar: `const card = veces === 1 ? SRS.rate(`,
+    reemplazo: `const card = veces ? SRS.rate(`,
+  },
+  {
+    nombre: 'Decirla: que la que falló no vuelva pronto',
+    buscar: `    if (card.dueDate > pronto) card.dueDate = pronto;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Decirla: que salgan palabras nuevas',
+    buscar: `if (!v || !c || c.state === 'new' || c.state === 'learning') return false;`,
+    reemplazo: `if (!v || !c) return false;\n  if (c.state === 'new') return true;`,
+  },
+  {
+    nombre: 'Decirla: que toda la ronda salga al revés',
+    buscar: `.slice(0, Math.floor((queue || []).length / 4))`,
+    reemplazo: `.slice(0, (queue || []).length)`,
+  },
+  {
+    nombre: 'Decirla: que el audio diga la respuesta al salir',
+    buscar: `!isQuizEsToEn && !esAlReves()) {`,
+    reemplazo: `!isQuizEsToEn) {`,
+  },
+  {
+    nombre: 'Decirla: que salga al revés en Write',
+    buscar: `return fc.mode === 'classic' && (fc.alReves`,
+    reemplazo: `return (fc.alReves`,
+  },
+  {
+    nombre: 'Decirla: que nunca descanse si no le sale',
+    buscar: `if (fc.queue && veces < 3) fc.queue.splice(rating`,
+    reemplazo: `if (fc.queue) fc.queue.splice(rating`,
+  },
+  {
+    nombre: 'Repaso diario: que se quede en 5 tras Learn new words',
+    buscar: `  fc.newOnly = false;\n`,
+    reemplazo: ``,
+  },
+  {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',
     buscar: `if (t.body === v2EN && t.trans === v2ES) { t.body = v4EN; t.trans = v4ES; }`,
     reemplazo: `if (true) { t.body = v4EN; t.trans = v4ES; }`,
