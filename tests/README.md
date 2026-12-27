@@ -192,6 +192,13 @@ dibujan ahí. Cada botón dice qué abre con `data-tab`, no por su posición. Un
 unidad con fotos subidas para Claude lo dice, en vez de "This unit is empty".
 "Free space" se quitó: las fotos volvían de IndexedDB al abrir la app.
 
+`decirla-en-ingles.test.js` — Tarjetas al revés en el repaso (27 de diciembre):
+5 de cada 20 muestran el español, él dice la palabra y voltea. Solo las que ya
+reconoce bien, primero las que nunca ha dicho. Again no la vuelve olvidada
+(`calificarAlReves`): se repite en la ronda y vuelve en 3 días. Si otra palabra
+tiene la misma traducción, dice "Also correct". Y el repaso diario ya no se queda
+en 5 tarjetas después de "Learn new words".
+
 `aviso-backup.test.js` — El recordatorio de descargar una copia es un renglón del
 Dashboard, no una barra que tapaba el pie de todas las pantallas. Que siga
 saliendo (a los 7 días, en ámbar a los 30 o si nunca descargó), que Later dure
