@@ -83,8 +83,8 @@ test('si no se puede guardar, todo vuelve como estaba', async () => {
 });
 
 test('la unidad muestra las páginas sin foto, y la hoja ofrece agregarla o cambiarla', () => {
-  const carga = h.extraerFuncion('loadUnitContent');
-  assert.match(carga, /\} else \{\s*if \(uploadZone\) uploadZone\.style\.display = '';\s*\/\/[^\n]*\n\s*renderImagePreviews\(imgs\);/);
+  // Con fotos o sin ellas, la cuadrícula se dibuja: sin fotos muestra las que faltan.
+  assert.match(h.extraerFuncion('renderPagesTab'), /\n  renderImagePreviews\(imgs\);\n\}$/);
   const cuadricula = h.extraerFuncion('renderImagePreviews');
   assert.match(cuadricula, /pagesWithoutPhoto\(u\)/);
   assert.match(cuadricula, /class="img-thumb img-thumb-empty" data-batch="\$\{escapeHtml\(b\.id\)\}" onclick="openPageSheet\(/);

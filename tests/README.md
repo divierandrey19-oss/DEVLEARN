@@ -175,9 +175,27 @@ cuadre. El de las pp. 116-117: sus sueños, y las fortalezas y debilidades que �
 (trabajador, disciplinado, constante; fluidez y ahorrar).
 
 `dashboard-layout.test.js` — El Dashboard en el orden que él eligió (hoy, el
-curso, el progreso, los accesos), sin lo que se quitó por repetido, sin que
+curso, el progreso), sin lo que se quitó por repetido, sin que
 `renderDashboard` busque un elemento que ya no existe (rompería la pantalla), y
-con la lista del curso arrancando en las próximas 3 clases.
+con la lista del curso arrancando en las próximas 3 clases. Desde el 27 de
+diciembre es más corto: sin accesos (están en el plan y en el menú) ni cifras
+(están en Progress), "continuar" en un renglón, el calendario de la racha bajito,
+y la fecha de fin del curso solo con todas las clases programadas (con 3 de 86
+decía "You would finish on January 4").
+
+`unidad-orden.test.js` — La página de la unidad, primero lo de estudiar (27 de
+diciembre). Arriba iban Reset, subir fotos y las fotos de las páginas: con 11,
+la gramática empezaba 1345 px más abajo (ahora, a 338). Today, Flashcards,
+Grammar, Exercises y Speaking están siempre a la vista en el celular; las demás,
+detrás de "⋯ More". Las fotos, subir y Reset viven en la pestaña Pages, y solo se
+dibujan ahí. Cada botón dice qué abre con `data-tab`, no por su posición. Una
+unidad con fotos subidas para Claude lo dice, en vez de "This unit is empty".
+"Free space" se quitó: las fotos volvían de IndexedDB al abrir la app.
+
+`aviso-backup.test.js` — El recordatorio de descargar una copia es un renglón del
+Dashboard, no una barra que tapaba el pie de todas las pantallas. Que siga
+saliendo (a los 7 días, en ámbar a los 30 o si nunca descargó), que Later dure
+solo ese día, y que se vaya al descargar.
 
 `sentence-menu.test.js` — Escuchar una sola frase del texto: el botón 🔄 de
 cada frase abre un menú con 🔊 Listen (solo esa frase, y el cursor queda ahí
