@@ -101,6 +101,36 @@ test('salir en mitad del audio lo calla, y las respuestas quedan', () => {
   assert.ok(!g.sonando, 'al volver, el botón no puede quedar en Playing…');
 });
 
+test('si sale y vuelve a entrar, lo que venía sonando no sigue por su cuenta', () => {
+  const m = montar();
+  m.poner(nuevo('listening'));
+  m.meEscuchar(); m.correr(4);
+  const oidas = m.dicho.length;
+  assert.ok(oidas > 0);
+  m.mePausar();
+  m.poner(m.meEnCurso()); m.correr();
+  assert.equal(m.dicho.length, oidas);
+});
+
+test('si la app se cierra en mitad del audio, al volver puede usar la que le queda', () => {
+  const m = montar();
+  m.poner(nuevo('listening'));
+  m.meEscuchar();
+  m.poner(null);   // se cerró sin pasar por mePausar
+  const g = m.meEnCurso();
+  assert.ok(!g.sonando);
+  assert.equal(g.escuchas, 1);
+});
+
+test('contestar todo con la misma letra da solo las que eran', () => {
+  const m = montar();
+  for (const k of [0, 1, 2]) {
+    const resp = { reading: buenas('reading').map(() => k), listening: buenas('listening').map(() => k) };
+    const bien = [...buenas('reading'), ...buenas('listening')].filter(c => c === k).length;
+    assert.deepEqual(m.meCalificar(e0, resp), { aciertos: bien, total: 18 });
+  }
+});
+
 test('con preguntas en blanco avisa cuáles; si sigue, cuentan como malas', () => {
   const m = montar();
   const r = buenas('reading'); delete r[3];
