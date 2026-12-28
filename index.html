@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-28b -->
+<!-- DEVLEARN_BUILD: 2026-12-28d -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -3108,6 +3108,15 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
    =========================================================== */
 #page-call .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 #page-call .settings-input { font-family: inherit; padding-right: 16px; }
+#page-call select.settings-input { appearance: none; -webkit-appearance: none; padding-right: 42px; cursor: pointer; text-overflow: ellipsis; }
+#page-call .me-rev { margin-top: 12px; }
+.call-tema { display: block; text-align: left; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+.call-elige { position: relative; }
+.call-niveles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.call-niveles button { padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.call-niveles button.activo { border-color: var(--accent); background: var(--accent-glow); }
+.call-niveles span { display: block; margin-top: 2px; font-size: 0.74rem; color: var(--text-2); }
+.call-elige::after { content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: var(--accent); pointer-events: none; }
 .call-caja { max-width: 460px; margin: 0 auto; }
 .call-cara { width: 104px; height: 104px; margin: 8px auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 3.4rem; background: var(--surface-3); box-shadow: 0 0 0 0 var(--green); transition: box-shadow .25s; }
 .call-cara.habla { box-shadow: 0 0 0 6px var(--green); }
@@ -4846,7 +4855,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-28b';
+const APP_BUILD = '2026-12-28d';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -15473,6 +15482,24 @@ let _callError = '';
 let _callPide = '';        // la llamada que se está revisando
 let _callMal = '';         // por qué no se pudo revisar
 
+/* "Tiene que hablar a mi nivel" (27 de diciembre): en su primera llamada le dijo
+ * "How have you been doing lately?" y "throughout the day". Pedirle "palabras
+ * sencillas" no bastó: ahora lleva límites y ejemplos, y él escoge. */
+function callNivel() { try { return localStorage.getItem('devlearn_callnivel') === 'normal' ? 'normal' : 'easy'; } catch (e) { return 'easy'; } }
+function callPonerNivel(n) { try { localStorage.setItem('devlearn_callnivel', n); } catch (e) {} renderCall(); }
+function callComoHabla(nivel) {
+  if (nivel === 'normal') return `- Speak natural, clear American English, a little slower than normal, with common words.
+- Say one or two short sentences, then ask ONE question.`;
+  return `- Your friend is a beginner and gets lost easily. Speak VERY slowly and clearly, with a short pause after every sentence, like a kind teacher talking to a beginner.
+- Every sentence has 8 words or fewer. Say one short sentence, then ask ONE short question. Nothing more.
+- Use only the most common, basic words. Use the simple present, the simple past and "going to". No idioms, no slang, no phrasal verbs that are hard to guess, no "have been", no long sentences with "while", "that" or "which".
+- Ask about one simple thing at a time.
+  Too hard: "How have you been doing lately?" Good: "Hi! How are you today?"
+  Too hard: "Do you use your phone a lot throughout the day?" Good: "Do you use your phone every day?"
+  Too hard: "Do you feel like you're addicted to your phone too?" Good: "Do you like your phone? Why?"
+- Stay this simple for the whole call, even if they answer well.`;
+}
+
 function callClave() { try { return localStorage.getItem(CALL_KEY) || ''; } catch (e) { return ''; } }
 function callLista() {
   return Object.entries(state.calls || {}).map(([id, c]) => ({ id, ...c })).sort((a, b) => b.at - a.at);
@@ -15484,7 +15511,7 @@ function callUnidades() {
 }
 
 /* Lo que Mari sabe antes de llamar. */
-function callGuion(u, nombre, errores) {
+function callGuion(u, nombre, errores, nivelVoz = 'easy') {
   const nivel = u && u.lid === 'b1' ? 'B1 (just starting)' : 'A2, moving to B1';
   const mezcla = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const quien = nombre || 'your friend';
@@ -15503,9 +15530,9 @@ ${preguntas ? `Speaking tasks from the book, as ideas for your questions:\n${pre
   return `You are Mari, a warm and curious friend on a phone call with ${quien}, an adult from Colombia who is learning English. Level: ${nivel}.
 
 HOW YOU TALK
-- This is a real phone call. Speak natural, clear American English, a little slower than normal, with words a ${u && u.lid === 'b1' ? 'B1' : 'A2'} learner understands.
-- Say one or two short sentences, then ask ONE question. Your friend should talk much more than you.
-- React to what they actually said before you ask the next thing. If an answer is short, ask why, ask for an example, or ask what happened next, so they connect their ideas.
+- This is a real phone call. Your friend should talk much more than you.
+${callComoHabla(nivelVoz)}
+- React to what they actually said before you ask the next thing. If an answer is short, ask "Why?", ask for an example, or ask what happened next, so they connect their ideas.
 - Be patient with pauses. If they are thinking, let them think.
 - Never correct mistakes during the call and never teach grammar. The app does that afterwards.
 - If you don't understand, say so naturally and ask them to repeat. If they don't understand you, say it again in simpler words.
@@ -15640,7 +15667,7 @@ async function callLlamar() {
   if (_call !== c) return callSoltar(c);
   const ultima = callLista().find(x => x.informe && x.informe.errores.length);
   const nombre = (state.profile && state.profile.name) || '';
-  callConectar(c, clave, callGuion(u, nombre, ultima ? ultima.informe.errores : []));
+  callConectar(c, clave, callGuion(u, nombre, ultima ? ultima.informe.errores : [], callNivel()));
 }
 
 function callConectar(c, clave, guion) {
@@ -15863,10 +15890,15 @@ function renderCall() {
       <div class="call-cara">👩🏽</div>
       <div style="font-size:1.2rem;font-weight:700;">Mari</div>
       <div class="me-suave" style="margin:2px 0 16px;">Up to 9 minutes · she doesn't correct you while you talk</div>
-      <select id="call-unidad" class="settings-input" aria-label="What to talk about" onchange="_callUnidad = this.value">
+      <label class="call-tema" for="call-unidad">What do you want to talk about?</label>
+      <div class="call-elige"><select id="call-unidad" class="settings-input" onchange="_callUnidad = this.value">
         ${us.map(x => `<option value="${x.key}" ${x.key === _callUnidad ? 'selected' : ''}>${escapeHtml(callNombreUnidad(x.key) + (x.title ? ' · ' + x.title : ''))}</option>`).join('')}
         <option value="" ${_callUnidad ? '' : 'selected'}>Free talk · anything</option>
-      </select>
+      </select></div>
+      <div class="call-tema" style="margin-top:14px;">How should Mari talk?</div>
+      <div class="call-niveles">
+        ${[['easy', '🐢 Easy', 'slow, short sentences'], ['normal', '🙂 Normal', 'like a real friend']].map(([n, t, d]) => `<button class="${callNivel() === n ? 'activo' : ''}" aria-pressed="${callNivel() === n}" onclick="callPonerNivel('${n}')"><strong>${t}</strong><span>${d}</span></button>`).join('')}
+      </div>
       ${error}
       <button class="btn btn-primary call-verde" onclick="callLlamar()">📞 Call Mari</button>
       <p class="call-nota">Use headphones if you can: she hears you better. If you get stuck, say "Can you repeat that?" or "How do you say…?"</p>
@@ -15886,6 +15918,7 @@ function callPantalla(el, c) {
       <div class="me-suave" id="call-estado" aria-live="polite"></div>
       <div id="call-tiempo" style="font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 14px;"></div>
       <div id="call-sub" class="call-sub"></div>
+      <button class="btn btn-ghost" id="call-facil" style="width:100%;margin-bottom:10px;" onclick="callMasFacil()">🐢 Slower and easier, please</button>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="btn btn-ghost" id="call-mudo" onclick="callMudo()"></button>
         <button class="btn btn-ghost" id="call-cc" onclick="callTexto()"></button>
@@ -15906,6 +15939,14 @@ function callPintar(c) {
   // Escondido de entrada: leer lo que ella dice no es escuchar.
   const ult = c.texto && [...c.lineas].reverse().find(l => l.q === 'mari');
   poner('call-sub', ult ? ult.t.trim() : '');
+}
+/* Se perdió: Mari repite lo último más fácil, y sigue así. */
+function callMasFacil() {
+  const c = _call;
+  if (!c || !c.ini) return;
+  callCallar(c);
+  callEnviar(c, { realtimeInput: { text: '[Your friend did not understand. Say your last question again, much slower and with easier words, in 6 words or fewer. Keep talking that slowly and that simply for the rest of the call.]' } });
+  toast('🐢 Mari will say it in an easier way');
 }
 function callMudo() { if (_call) { _call.mudo = !_call.mudo; callPintar(_call); } }
 function callTexto() { if (_call) { _call.texto = !_call.texto; callPintar(_call); } }
