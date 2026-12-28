@@ -1102,8 +1102,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Explícame: que la explicación entre como HTML',
-    buscar: `<div>\${escapeHtml(r.porque)}</div>`,
-    reemplazo: `<div>\${r.porque}</div>`,
+    buscar: `  return escapeHtml(t).replace(/~~`,
+    reemplazo: `  return t.replace(/~~`,
   },
   {
     nombre: 'Explícame: que falte en opción múltiple',
@@ -1114,6 +1114,31 @@ const MUTACIONES = [
     nombre: 'Explícame: que se quede cargando si la IA falla',
     buscar: `  } catch (err) { e.mal = 'It could not be explained right now. Check your connection and try again.'; }\n  e.pide = false;`,
     reemplazo: `  } catch (err) { return; }\n  e.pide = false;`,
+  },
+  {
+    nombre: 'Explícame: que los mensajes salgan todos de una',
+    buscar: `e.vistos = todo || quieto ? total : e.vistos + 1;`,
+    reemplazo: `e.vistos = total;`,
+  },
+  {
+    nombre: 'Explícame: que la práctica salga antes de leer',
+    buscar: `const practica = !p || !listo ? '' :`,
+    reemplazo: `const practica = !p ? '' :`,
+  },
+  {
+    nombre: 'Explícame: que se tache la frase entera',
+    buscar: `junto = mejor.c.A.size > 0;`,
+    reemplazo: `junto = false;`,
+  },
+  {
+    nombre: 'Explícame: que su respuesta entre como HTML en la comparación',
+    buscar: `(igual.has(i) ? escapeHtml(x) : \`<\${tag}>\${escapeHtml(x)}</\${tag}>\`)`,
+    reemplazo: `(igual.has(i) ? escapeHtml(x) : \`<\${tag}>\${x}</\${tag}>\`)`,
+  },
+  {
+    nombre: 'Explícame: que compare con la primera respuesta y no con la más parecida',
+    buscar: `.sort((x, y) => y.c.A.size - x.c.A.size);`,
+    reemplazo: `;`,
   },
   {
     nombre: 'Llamar a Mari: que una clave mala se guarde',

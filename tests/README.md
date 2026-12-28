@@ -536,4 +536,5 @@ corte, y que solo se muestren errores que él sí dijo.
 diciembre): que no gaste la clave sin que él lo toque, que la explicación hable de
 lo que él escribió, que la práctica no dé por buena una frase que solo contiene la
 respuesta, pista al primer fallo y respuesta al segundo, y que si la IA falla se
-pueda volver a pedir.
+pueda volver a pedir. También la comparación: su error tachado junto a la
+respuesta (en una frase, solo lo que cambia) y los mensajes de Mari uno por uno.
