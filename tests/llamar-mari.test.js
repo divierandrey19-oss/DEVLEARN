@@ -17,7 +17,7 @@ const CONST = h.fuente().match(/^const CALL_\w+ = .*$/gm).join('\n');
 
 function montar({ clave = 'AQ.secreta', informe, ok = true, calls } = {}) {
   const almacen = h.almacenFalso(clave ? { devlearn_geminikey: clave } : {});
-  const reloj = { t: 1e12 }, enviados = [], pedidos = [], avisos = [], sueltos = [];
+  const reloj = { t: 1e12 }, enviados = [], pedidos = [], avisos = [], sueltos = [], anotados = [];
   const state = { calls, units: {} };
   class Fecha extends Date { static now() { return reloj.t; } }
   const campo = { value: '', style: {}, classList: { toggle() {} } };
@@ -29,6 +29,7 @@ function montar({ clave = 'AQ.secreta', informe, ok = true, calls } = {}) {
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
     window: { scrollTo() {} },
     fetch: async (u, o) => { pedidos.push([u, o]); return { ok, status: ok ? 200 : 401, text: async () => '{"error":{"message": "API key not valid."}}' }; },
+    anotarFallosMari: L => anotados.push(...L), falloId: (a, b) => a + '|' + b,
     AIService: { _parseClaudeJSON: JSON.parse, async _callClaude(o) { pedidos.push(['claude', o]); if (informe instanceof Error) throw informe; return JSON.stringify(informe || { errores: [] }); } },
   };
   const f = h.ejecutar(`${CONST}
@@ -41,7 +42,7 @@ function montar({ clave = 'AQ.secreta', informe, ok = true, calls } = {}) {
       ws: { readyState: 1, send: t => enviados.push(JSON.parse(t)), close() { sueltos.push('ws'); } }, ...extra };
     f.poner(c); return c;
   };
-  return { ...f, state, almacen, reloj, enviados, pedidos, avisos, sueltos, viva, campo, pasar: s => { reloj.t += s * 1000; } };
+  return { ...f, anotados, state, almacen, reloj, enviados, pedidos, avisos, sueltos, viva, campo, pasar: s => { reloj.t += s * 1000; } };
 }
 const oye = (m, c, text) => m.callMensaje(c, { serverContent: { inputTranscription: { text } } });
 const dice = (m, c, text) => m.callMensaje(c, { serverContent: { outputTranscription: { text } } });
@@ -223,4 +224,34 @@ test('la pantalla completa se quita al colgar y la boca deja de moverse', () => 
   assert.match(f, /cancelAnimationFrame\(c\.cuadro\)/);
   assert.match(f, /callQuitarPantalla\(\);/);
   assert.match(h.extraerFuncion('callBoca'), /if \(_call !== c \|\| !g\) return;/);
+});
+
+test('lo que estaba bien pero suena raro va aparte, y no se le pregunta después', async () => {
+  const mal = { dijo: 'I have 25 years', mejor: 'I am 25 years old', por: 'x' }, raro = { dijo: "I'm in my bed", mejor: "I'm in bed", por: 'y' };
+  const lineas = [{ q: 'yo', t: "I have 25 years and I'm in my bed right now with my dog" }];
+  const m = montar({ informe: { errores: [mal], natural: [mal, raro, { dijo: 'no lo dije', mejor: 'z' }] }, calls: { c1: { at: 1, lineas, informe: null } } });
+  await m.callInforme('c1');
+  const i = m.state.calls.c1.informe;
+  assert.deepEqual(i.errores.map(e => e.dijo), ['I have 25 years']);
+  assert.deepEqual(i.natural.map(e => e.dijo), ["I'm in my bed"]);
+  assert.deepEqual(m.anotados.map(e => e.dijo), ['I have 25 years']);
+});
+
+test('a la IA se le pide marcar solo errores de verdad, y un conector que él no usó', async () => {
+  const m = montar({ calls: { c1: { at: 1, lineas: [{ q: 'yo', t: LARGO }], informe: null } } });
+  await m.callInforme('c1');
+  const p = m.pedidos[0][1].messages[0].content;
+  assert.match(p, /would an English teacher mark it wrong in an exam\?/);
+  assert.match(p, /which connectors the STUDENT already used[\s\S]*DIFFERENT one/);
+});
+
+test('quitar uno que no era error lo saca del informe y de los que vuelven', () => {
+  const e = (dijo, mejor) => ({ dijo, mejor, por: '' });
+  const m = montar({ calls: { c1: { at: 1, lineas: [], informe: { errores: [e('a', 'b'), e('c', 'd')] } } } });
+  m.state.fallos = { 'a|b': {}, 'c|d': {} };
+  m.callQuitarError('c1', 1);
+  assert.deepEqual(m.state.calls.c1.informe.errores.map(x => x.dijo), ['a']);
+  assert.deepEqual(Object.keys(m.state.fallos), ['a|b']);
+  m.callQuitarError('c1', 7);
+  assert.ok(m.state.guardado);
 });

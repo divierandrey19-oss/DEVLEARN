@@ -13,14 +13,14 @@ const h = require('./harness.js');
 
 const FUN = ['enDias', 'falloId', 'anotarFallo', 'anotarFalloDe', 'anotarFallosMari', 'anotarFallosExamen', 'traerFallosViejos', 'fallosPendientes', 'fallosDeHoy',
   'fallosArreglados', 'fallosDelPlan', 'calificarFallo', 'falloBien', 'falloEmpezar', 'falloResponder', 'falloGuardar', 'falloTambienVale', 'falloSeguir', 'falloOrigen',
-  'falloCuando', 'renderFallos', 'falloFin', 'falloNumeros', 'falloVoz', 'falloCallar', 'falloHablar', 'falloEscribir', 'mariSVG', 'callReloj', 'explicaTarjeta', 'explicaBien', 'comparaRespuesta', 'smartCheck', 'escapeHtml', 'dateLocal'];
+  'falloCuando', 'renderFallos', 'falloFin', 'falloNumeros', 'falloVoz', 'falloCallar', 'falloHablar', 'falloEscribir', 'falloQuitar', 'mariSVG', 'callReloj', 'explicaTarjeta', 'explicaBien', 'comparaRespuesta', 'smartCheck', 'escapeHtml', 'dateLocal'];
 const CONST = h.fuente().match(/^const FALLOS?_\w+ = .*$/gm).join('\n');
 
 function montar(state = {}, voz = null) {
   const reloj = { hoy: '2026-12-28' }, c = { innerHTML: '' };
   Object.assign(state, { stats: {}, units: state.units || {} });
   const f = h.ejecutar(`${CONST} let _fallos = null, _oye = null; ${FUN.map(h.extraerFuncion).join('\n')} return { ${FUN.join(', ')}, ronda: () => _fallos, oye: () => _oye };`, {
-    state, current: { lid: 'b1', uid: 1 }, todayLocal: () => reloj.hoy, save() { state.guardado = true; }, recordStudyDate() {}, Sound: { correct() {}, wrong() {} },
+    state, current: { lid: 'b1', uid: 1 }, todayLocal: () => reloj.hoy, save() { state.guardado = true; }, toast() {}, recordStudyDate() {}, Sound: { correct() {}, wrong() {} },
     ponerExplica() {}, window: { scrollTo() {}, SpeechRecognition: voz }, document: { getElementById: id => (id === 'fallos-content' ? c : null) },
   });
   const uno = (q, buena, mas = {}) => { f.anotarFallo({ de: 'ejercicio', tipo: 'gap', q, buena, suya: 'x', ...mas }); return f.falloId(q, buena); };
@@ -252,4 +252,16 @@ test('tres seguidas se celebran', () => {
   for (let i = 0; i < 2; i++) { m.falloResponder('ok'); m.falloSeguir(); }
   m.falloResponder('ok');
   assert.match(m.c.innerHTML, /3 in a row!/);
+});
+
+test('uno de Mari que no era error se quita y sigue con el próximo', () => {
+  const m = conVoz(), otro = m.uno('She ___ here', 'works');
+  m.reloj.hoy = '2026-12-30';
+  m.falloEmpezar();
+  m.falloResponder('zzz');
+  assert.match(m.c.innerHTML, /Not a mistake, or I didn't say it/);
+  m.falloQuitar();
+  assert.deepEqual(Object.keys(m.state.fallos), [otro]);
+  assert.match(m.c.innerHTML, /She ___ here[\s\S]*Tap and speak/);
+  assert.doesNotMatch(m.c.innerHTML, /Not a mistake/, 'los del libro no se quitan');
 });

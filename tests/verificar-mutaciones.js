@@ -1181,6 +1181,21 @@ const MUTACIONES = [
     reemplazo: ``,
   },
   {
+    nombre: 'Llamar a Mari: que lo que solo suena raro cuente como error',
+    buscar: `  const errores = validos(r && r.errores).slice(0, 3);`,
+    reemplazo: `  const errores = validos([...((r && r.errores) || []), ...((r && r.natural) || [])]).slice(0, 3);`,
+  },
+  {
+    nombre: 'Llamar a Mari: que lo quitado vuelva en Fix my mistakes',
+    buscar: `  if (state.fallos) delete state.fallos[falloId(e.dijo, e.mejor)];\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que quitar uno no lo borre',
+    buscar: `  delete state.fallos[s.cola[s.i]];\n`,
+    reemplazo: ``,
+  },
+  {
     nombre: 'Explícame: que aparezca el botón sin clave',
     buscar: `  if (!card || AIService.mode !== 'claude' || !AIService.getKey()) return;\n  quitarExplica(fb);`,
     reemplazo: `  if (!card) return;\n  quitarExplica(fb);`,
