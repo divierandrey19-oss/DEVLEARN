@@ -531,3 +531,9 @@ clave de Gemini no salga del aparato (ni al estado ni al respaldo), que una clav
 mala no se guarde, el orden de lo que se dijo aunque la transcripción llegue
 tarde, que colgar guarde y suelte el micrófono, que termine antes de que Google
 corte, y que solo se muestren errores que él sí dijo.
+
+`explicame-error.test.js` — "Explain it to me", el botón debajo de un error (28 de
+diciembre): que no gaste la clave sin que él lo toque, que la explicación hable de
+lo que él escribió, que la práctica no dé por buena una frase que solo contiene la
+respuesta, pista al primer fallo y respuesta al segundo, y que si la IA falla se
+pueda volver a pedir.
