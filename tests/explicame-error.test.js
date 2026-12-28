@@ -13,7 +13,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const h = require('./harness.js');
 
-const FUN = ['ponerExplica', 'quitarExplica', 'explicaTarjeta', 'explicaPrompt', 'comparaRespuesta', 'mostrarError', 'explicaMarca', 'explicaGlobos', 'explicaSiguiente', 'explicaCerrar', 'explicaPractica', 'explicaLimpia', 'explicaBien', 'explicarError', 'explicaNueva', 'explicarOtra', 'explicaRevisar', 'pintarExplica', 'smartCheck', 'escapeHtml'];
+const FUN = ['ponerExplica', 'quitarExplica', 'explicaTarjeta', 'explicaPrompt', 'comparaRespuesta', 'mostrarError', 'explicaMarca', 'explicaGlobos', 'explicaSiguiente', 'explicaCerrar', 'mariSVG', 'explicaPractica', 'explicaLimpia', 'explicaBien', 'explicarError', 'explicaNueva', 'explicarOtra', 'explicaRevisar', 'pintarExplica', 'smartCheck', 'escapeHtml'];
 const practicaTxt = h.fuente().match(/const EXPLICA_PRACTICA = `[\s\S]*?`;/)[0];
 const BUENA = { tambien_sirve: false, mensajes: ['Escribiste ~~work~~.', 'Con she: verbo + **s**.'], regla: 'she + verbo con -s', ejemplo: { en: 'He play**s**.', es: 'Él juega.' }, practica: { frase: 'My brother ___ (work) here.', respuesta: 'works', pista: 'Es él.' } };
 

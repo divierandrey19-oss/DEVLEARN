@@ -542,4 +542,6 @@ respuesta (en una frase, solo lo que cambia) y los mensajes de Mari uno por uno.
 `mis-errores.test.js` — "Fix my mistakes" (28 de diciembre): que los errores de
 los ejercicios, la gramática, Mari y el mini examen se recojan una sola vez; 5 al
 día; 3 días, 7 días y arreglado, y de vuelta al principio si falla; que "I'm" por
-"I am" no quede mal; y que en el plan solo salga cuando hay algo pendiente.
+"I am" no quede mal; y que en el plan solo salga cuando hay algo pendiente. Al
+contestar hablando, que lo mal oído no cuente como error hasta que él lo confirme,
+y que el micrófono se apague al escribir, seguir o salir.

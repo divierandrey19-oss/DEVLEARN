@@ -1147,8 +1147,38 @@ const MUTACIONES = [
   },
   {
     nombre: 'Mis errores: que lo que escribió entre como HTML',
-    buscar: `value="\${escapeHtml(r.escrito)}" disabled`,
-    reemplazo: `value="\${r.escrito}" disabled`,
+    buscar: `”\` : escapeHtml(f.q);`,
+    reemplazo: `”\` : f.q;`,
+  },
+  {
+    nombre: 'Mis errores: que lo mal oído cuente como error sin preguntar',
+    buscar: `    if (dicho && falloBien(dicho, f)) return falloResponder(dicho);`,
+    reemplazo: `    if (dicho) return falloResponder(dicho);`,
+  },
+  {
+    nombre: 'Mis errores: que solo valga la primera forma en que lo oyó',
+    buscar: `(ult.isFinal && todas.find(t => falloBien(t, f))) || `,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que el micrófono siga prendido al escribir',
+    buscar: `function falloEscribir(si) { falloCallar(); if`,
+    reemplazo: `function falloEscribir(si) { if`,
+  },
+  {
+    nombre: 'Mis errores: que el micrófono siga prendido al salir',
+    buscar: `  falloCallar();\n  if (page === 'fallos')`,
+    reemplazo: `  if (page === 'fallos')`,
+  },
+  {
+    nombre: 'Mis errores: que "25" y "twenty-five" sean distintos',
+    buscar: `const abre = t => falloNumeros(String(t || '').toLowerCase()`,
+    reemplazo: `const abre = t => (x => x)(String(t || '').toLowerCase()`,
+  },
+  {
+    nombre: 'Llamar a Mari: que la pantalla completa se quede al colgar',
+    buscar: `  if (c.cuadro) cancelAnimationFrame(c.cuadro);\n  callQuitarPantalla();\n`,
+    reemplazo: ``,
   },
   {
     nombre: 'Explícame: que aparezca el botón sin clave',

@@ -13,15 +13,15 @@ const h = require('./harness.js');
 
 const FUN = ['enDias', 'falloId', 'anotarFallo', 'anotarFalloDe', 'anotarFallosMari', 'anotarFallosExamen', 'traerFallosViejos', 'fallosPendientes', 'fallosDeHoy',
   'fallosArreglados', 'fallosDelPlan', 'calificarFallo', 'falloBien', 'falloEmpezar', 'falloResponder', 'falloGuardar', 'falloTambienVale', 'falloSeguir', 'falloOrigen',
-  'falloCuando', 'renderFallos', 'falloFin', 'explicaTarjeta', 'explicaBien', 'comparaRespuesta', 'smartCheck', 'escapeHtml', 'dateLocal'];
+  'falloCuando', 'renderFallos', 'falloFin', 'falloNumeros', 'falloVoz', 'falloCallar', 'falloHablar', 'falloEscribir', 'mariSVG', 'callReloj', 'explicaTarjeta', 'explicaBien', 'comparaRespuesta', 'smartCheck', 'escapeHtml', 'dateLocal'];
 const CONST = h.fuente().match(/^const FALLOS?_\w+ = .*$/gm).join('\n');
 
-function montar(state = {}) {
+function montar(state = {}, voz = null) {
   const reloj = { hoy: '2026-12-28' }, c = { innerHTML: '' };
   Object.assign(state, { stats: {}, units: state.units || {} });
-  const f = h.ejecutar(`${CONST} let _fallos = null; ${FUN.map(h.extraerFuncion).join('\n')} return { ${FUN.join(', ')}, ronda: () => _fallos };`, {
+  const f = h.ejecutar(`${CONST} let _fallos = null, _oye = null; ${FUN.map(h.extraerFuncion).join('\n')} return { ${FUN.join(', ')}, ronda: () => _fallos, oye: () => _oye };`, {
     state, current: { lid: 'b1', uid: 1 }, todayLocal: () => reloj.hoy, save() { state.guardado = true; }, recordStudyDate() {}, Sound: { correct() {}, wrong() {} },
-    ponerExplica() {}, window: { scrollTo() {} }, document: { getElementById: id => (id === 'fallos-content' ? c : null) },
+    ponerExplica() {}, window: { scrollTo() {}, SpeechRecognition: voz }, document: { getElementById: id => (id === 'fallos-content' ? c : null) },
   });
   const uno = (q, buena, mas = {}) => { f.anotarFallo({ de: 'ejercicio', tipo: 'gap', q, buena, suya: 'x', ...mas }); return f.falloId(q, buena); };
   return { ...f, state, reloj, c, uno };
@@ -75,7 +75,7 @@ test('5 al día; al volver a entrar, solo los que faltan', () => {
   assert.equal(m.ronda().cola.length, 3);
   for (let i = 0; i < 3; i++) { m.falloResponder('mal'); m.falloSeguir(); }
   assert.deepEqual({ ...m.fallosDelPlan(m.state.fallos, '2026-12-29') }, { hecho: true, detalle: '5 / 5 today' });
-  assert.match(m.c.innerHTML, /0 of 3 right[\s\S]*tomorrow/);
+  assert.match(m.c.innerHTML, /0 \/ 3[\s\S]*Tomorrow again/);
 });
 
 test('el orden: los que ya arregla, los que repite, los de Mari y los más recientes', () => {
@@ -108,6 +108,9 @@ test('una contracción no queda mal, y lo contrario no pasa', () => {
   assert.ok(ok('She works here', 'works', 'gap', 'She ___ (work) here.'));
   assert.ok(!ok("She doesn't works here", 'works', 'gap', 'She ___ (work) here.'));
   assert.ok(!ok("I'm not 25 years old", 'I am 25 years old'));
+  assert.ok(ok("I'm 25 years old", 'I am twenty-five years old'));
+  assert.ok(ok('We have 2 dogs and 30 cats', 'We have two dogs and thirty cats'));
+  assert.ok(!ok('I am 52 years old', 'I am twenty-five years old'));
   assert.ok(!ok("my brother is car", "my brother's car"));
 });
 
@@ -120,7 +123,7 @@ test('si su frase también vale, él lo dice y cuenta como buena, no como dos', 
   m.falloTambienVale();
   assert.deepEqual([m.state.fallos[id].paso, m.state.fallos[id].toca], [1, '2027-01-01']);
   m.falloSeguir();
-  assert.match(m.c.innerHTML, /1 of 1 right/);
+  assert.match(m.c.innerHTML, /Perfect![\s\S]*1 \/ 1[\s\S]*Got it/);
 });
 
 test('las de Mari: lo que dijo y cómo se dice', () => {
@@ -183,4 +186,70 @@ test('se recogen en cada sitio donde se falla', () => {
   assert.equal(h.extraerFuncion('checkGrammarDrill').match(/anotarFalloDe\(fb, userText, answer\)/g).length, 3);
   assert.match(h.extraerFuncion('callInforme'), /anotarFallosMari\(ahora\.informe\.errores, ahora\.unidad\)/);
   assert.match(h.extraerFuncion('meTerminar'), /anotarFallosExamen\(e, miniEx\.resp\)/);
+});
+
+/* Un reconocimiento de voz de mentira: `dice` entrega lo que "oyó". */
+function conVoz() {
+  const V = [];
+  class R { constructor() { V.push(this); } start() { this.activo = true; } stop() { this.onend && this.onend(); } abort() { this.abortado = true; } }
+  const m = montar({}, R), id = m.uno('I have 25 years', 'I am 25 years old', { de: 'mari', tipo: 'fix' });
+  m.reloj.hoy = '2026-12-29';
+  m.falloEmpezar();
+  const dice = (...formas) => { const v = V[V.length - 1]; if (formas.length) v.onresult({ results: [Object.assign(formas.map(transcript => ({ transcript })), { isFinal: true })] }); v.onend && v.onend(); };
+  return { ...m, id, V, dice, f: () => m.state.fallos[id] };
+}
+
+test('contesta hablando: si lo dijo bien, pasa solo, aunque el celular lo oiga de varias formas', () => {
+  const m = conVoz();
+  assert.match(m.c.innerHTML, /Tap and speak[\s\S]*I can't speak now/);
+  m.falloHablar();
+  assert.equal(m.V[0].lang, 'en-US');
+  m.dice('I and 25 years old', "I'm 25 years old");
+  assert.equal(m.f().paso, 1);
+  assert.match(m.c.innerHTML, /That's it!/);
+});
+
+test('si oyó otra cosa, no cuenta como error hasta que él diga que sí', () => {
+  const m = conVoz();
+  m.falloHablar(); m.dice('I am 25 ears old');
+  assert.equal(m.f().visto, undefined, 'pudo ser el micrófono');
+  assert.match(m.c.innerHTML, /“I am 25 ears old”[\s\S]*Try again[\s\S]*Yes, I said that/);
+  m.falloHablar(); m.dice('I am 25 years old');
+  assert.equal(m.f().paso, 1);
+});
+
+test('si no se oyó nada, no hay micrófono o no hay internet, lo dice y puede escribir', () => {
+  const m = conVoz();
+  m.falloHablar(); m.dice();
+  assert.match(m.c.innerHTML, /didn&#39;t hear anything/);
+  m.falloHablar(); m.V[1].onerror({ error: 'not-allowed' }); m.V[1].onend();
+  assert.match(m.c.innerHTML, /microphone is blocked[\s\S]*id="fallo-in"/);
+  m.falloEscribir(false); m.falloHablar(); m.V[2].onerror({ error: 'network' }); m.V[2].onend();
+  assert.match(m.c.innerHTML, /needs internet[\s\S]*id="fallo-in"/);
+  assert.equal(m.f().visto, undefined);
+});
+
+test('escribir, seguir o salir apaga el micrófono', () => {
+  const m = conVoz();
+  m.falloHablar(); m.falloEscribir(true);
+  assert.ok(m.V[0].abortado);
+  assert.equal(m.oye(), null);
+  assert.match(m.c.innerHTML, /id="fallo-in"/);
+  assert.match(h.extraerFuncion('navigate'), /falloCallar\(\);\n  if \(page === 'fallos'\)/);
+});
+
+test('sin reconocimiento de voz en el navegador, se escribe', () => {
+  const m = montar();
+  m.uno('a ___', 'b'); m.reloj.hoy = '2026-12-29'; m.falloEmpezar();
+  assert.match(m.c.innerHTML, /id="fallo-in"/);
+  assert.doesNotMatch(m.c.innerHTML, /speak|Say it instead/);
+});
+
+test('tres seguidas se celebran', () => {
+  const m = montar();
+  for (let i = 0; i < 4; i++) m.uno(`f${i} ___`, 'ok');
+  m.reloj.hoy = '2026-12-29'; m.falloEmpezar();
+  for (let i = 0; i < 2; i++) { m.falloResponder('ok'); m.falloSeguir(); }
+  m.falloResponder('ok');
+  assert.match(m.c.innerHTML, /3 in a row!/);
 });
