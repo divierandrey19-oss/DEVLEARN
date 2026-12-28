@@ -1071,6 +1071,51 @@ const MUTACIONES = [
     reemplazo: ``,
   },
   {
+    nombre: 'Mini examen: una respuesta correcta mal puesta por fuera de las opciones',
+    buscar: `q: 'What time are they going to have dinner?', correcta: 2,`,
+    reemplazo: `q: 'What time are they going to have dinner?', correcta: 3,`,
+  },
+  {
+    nombre: 'Mini examen: una prueba que no está en el texto',
+    buscar: `prueba: "Marcos isn't one of them.",`,
+    reemplazo: `prueba: "Marcos is not one of them.",`,
+  },
+  {
+    nombre: 'Mini examen: poder escuchar tres veces',
+    buscar: `miniEx.sonando || miniEx.escuchas >= ME_ESCUCHAS) return;`,
+    reemplazo: `miniEx.sonando || miniEx.escuchas > ME_ESCUCHAS) return;`,
+  },
+  {
+    nombre: 'Mini examen: que un audio que falla gaste una vez',
+    buscar: `if (devolver) { miniEx.escuchas--;`,
+    reemplazo: `if (devolver) {`,
+  },
+  {
+    nombre: 'Mini examen: que el audio siga al salir',
+    buscar: `function meAudioParar() {\n  _meAudio++;`,
+    reemplazo: `function meAudioParar() {`,
+  },
+  {
+    nombre: 'Mini examen: que el botón quede en Playing al volver',
+    buscar: `JSON.stringify({ ...miniEx, sonando: false })`,
+    reemplazo: `JSON.stringify(miniEx)`,
+  },
+  {
+    nombre: 'Mini examen: calificar mal',
+    buscar: `if (resp[s][i] === p.correcta) aciertos++;`,
+    reemplazo: `if (resp[s][i] <= p.correcta) aciertos++;`,
+  },
+  {
+    nombre: 'Mini examen: que no se guarde el resultado',
+    buscar: `      recordStudyDate(); save();\n      miniEx = null; meGuardar();`,
+    reemplazo: `      miniEx = null; meGuardar();`,
+  },
+  {
+    nombre: 'Mini examen: que siga en el plan después de hecho',
+    buscar: `  const falta = MINI_EXAMENES.find(e => !meIntentos(e.id).length);`,
+    reemplazo: `  const falta = MINI_EXAMENES[0];`,
+  },
+  {
     nombre: 'TikTok V4: que la migración pise el texto que él editó',
     buscar: `if (t.body === v2EN && t.trans === v2ES) { t.body = v4EN; t.trans = v4ES; }`,
     reemplazo: `if (true) { t.body = v4EN; t.trans = v4ES; }`,

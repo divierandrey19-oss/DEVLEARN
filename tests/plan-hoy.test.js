@@ -130,7 +130,7 @@ test('con toda la unidad respondida queda anotada para pasar a la siguiente mañ
     return { renderPlanHoy };`, {
     ...base, state: st, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => 0, textReviewsDue: () => [],
-    textInReview: () => false, vidaHoy: () => 0, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
+    textInReview: () => false, vidaHoy: () => 0, miniExamenDelPlan: () => null, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
   });
   renderPlanHoy();
   assert.deepEqual(st.planDiario, { unidad: 'a2_1', desde: HOY, terminada: null }, 'empieza hoy con la Unit 1');
@@ -225,4 +225,12 @@ test('mientras el speaking test check está pendiente, el plan va por las Units 
   // Marcado el check-0, el plan vuelve al flujo normal (Unit 1 del A2).
   const conU1 = { ...u, a2_1: unidad('a2_1') };
   assert.equal(unidadDelPlan({ units: conU1, classesDone: [1006] }, HOY).key, 'a2_1');
+});
+
+test('el mini examen sale solo cuando toca, en lo opcional, y abre su página', () => {
+  const con = miniExamen => planDeHoy({}, HOY, cuentas({ miniExamen })).find(i => i.id === 'miniexam');
+  assert.equal(con(null), undefined);
+  assert.equal(con({ hecho: false, detalle: 'x' }).grupo, 'extra');
+  assert.equal(con({ hecho: true, detalle: '14 / 18 today' }).hecho, true);
+  assert.match(h.extraerFuncion('abrirDelPlan'), /if \(id === 'miniexam'\) \{ navigate\('miniexam'\);/);
 });
