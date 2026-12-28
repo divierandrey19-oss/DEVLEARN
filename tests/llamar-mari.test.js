@@ -194,3 +194,26 @@ test('se nota que la unidad se puede escoger: con título y flecha', () => {
   assert.match(r, /call-elige"><select id="call-unidad"/);
   assert.match(h.fuente(), /\.call-elige::after \{ content: '▾'/);
 });
+
+test('habla fácil de entrada, con límites y ejemplos; Normal solo si él lo escoge', () => {
+  const m = montar();
+  assert.equal(m.callNivel(), 'easy');
+  const facil = m.callGuion(null, '', [], m.callNivel());
+  assert.match(facil, /VERY slowly/);
+  assert.match(facil, /8 words or fewer/);
+  assert.match(facil, /Too hard: "How have you been doing lately\?"/);
+  m.callPonerNivel('normal');
+  assert.equal(m.callNivel(), 'normal');
+  assert.doesNotMatch(m.callGuion(null, '', [], m.callNivel()), /8 words or fewer/);
+  assert.match(h.extraerFuncion('callLlamar'), /callGuion\([^\n]*callNivel\(\)\)/, 'la llamada usa el nivel que escogió');
+});
+
+test('si se pierde, un botón le pide repetir más fácil y corta lo que venía diciendo', () => {
+  const m = montar(), c = m.viva();
+  let paradas = 0;
+  c.fuentes.add({ stop() { paradas++; } });
+  m.callMasFacil();
+  assert.equal(paradas, 1);
+  assert.match(m.enviados[0].realtimeInput.text, /slower and with easier words/);
+  assert.match(h.extraerFuncion('callPantalla'), /onclick="callMasFacil\(\)"/);
+});

@@ -1131,6 +1131,21 @@ const MUTACIONES = [
     reemplazo: `  if (_callVista`,
   },
   {
+    nombre: 'Llamar a Mari: que Mari hable difícil de entrada',
+    buscar: `=== 'normal' ? 'normal' : 'easy'; }`,
+    reemplazo: `=== 'easy' ? 'easy' : 'normal'; }`,
+  },
+  {
+    nombre: 'Llamar a Mari: que la llamada no use el nivel que escogió',
+    buscar: `ultima.informe.errores : [], callNivel()));`,
+    reemplazo: `ultima.informe.errores : []));`,
+  },
+  {
+    nombre: 'Llamar a Mari: que el botón de más fácil no diga nada',
+    buscar: `  callEnviar(c, { realtimeInput: { text: '[Your friend did not understand.`,
+    reemplazo: `  (() => {})(c, { realtimeInput: { text: '[Your friend did not understand.`,
+  },
+  {
     nombre: 'Mini examen: una respuesta correcta mal puesta por fuera de las opciones',
     buscar: `q: 'What time are they going to have dinner?', correcta: 2,`,
     reemplazo: `q: 'What time are they going to have dinner?', correcta: 3,`,
