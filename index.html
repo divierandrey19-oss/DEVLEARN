@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-28b -->
+<!-- DEVLEARN_BUILD: 2026-12-28c -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -3108,6 +3108,11 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
    =========================================================== */
 #page-call .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 #page-call .settings-input { font-family: inherit; padding-right: 16px; }
+#page-call select.settings-input { appearance: none; -webkit-appearance: none; padding-right: 42px; cursor: pointer; text-overflow: ellipsis; }
+#page-call .me-rev { margin-top: 12px; }
+.call-tema { display: block; text-align: left; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+.call-elige { position: relative; }
+.call-elige::after { content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: var(--accent); pointer-events: none; }
 .call-caja { max-width: 460px; margin: 0 auto; }
 .call-cara { width: 104px; height: 104px; margin: 8px auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 3.4rem; background: var(--surface-3); box-shadow: 0 0 0 0 var(--green); transition: box-shadow .25s; }
 .call-cara.habla { box-shadow: 0 0 0 6px var(--green); }
@@ -4846,7 +4851,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-28b';
+const APP_BUILD = '2026-12-28c';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -15863,10 +15868,11 @@ function renderCall() {
       <div class="call-cara">👩🏽</div>
       <div style="font-size:1.2rem;font-weight:700;">Mari</div>
       <div class="me-suave" style="margin:2px 0 16px;">Up to 9 minutes · she doesn't correct you while you talk</div>
-      <select id="call-unidad" class="settings-input" aria-label="What to talk about" onchange="_callUnidad = this.value">
+      <label class="call-tema" for="call-unidad">What do you want to talk about?</label>
+      <div class="call-elige"><select id="call-unidad" class="settings-input" onchange="_callUnidad = this.value">
         ${us.map(x => `<option value="${x.key}" ${x.key === _callUnidad ? 'selected' : ''}>${escapeHtml(callNombreUnidad(x.key) + (x.title ? ' · ' + x.title : ''))}</option>`).join('')}
         <option value="" ${_callUnidad ? '' : 'selected'}>Free talk · anything</option>
-      </select>
+      </select></div>
       ${error}
       <button class="btn btn-primary call-verde" onclick="callLlamar()">📞 Call Mari</button>
       <p class="call-nota">Use headphones if you can: she hears you better. If you get stuck, say "Can you repeat that?" or "How do you say…?"</p>

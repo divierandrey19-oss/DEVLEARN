@@ -187,3 +187,10 @@ test('salir de la pantalla o cerrar la app cuelga', () => {
   assert.match(h.extraerFuncion('navigate'), /if \(page !== 'call'\) callColgar\(\);/);
   assert.match(h.fuente(), /window\.addEventListener\('pagehide', \(\) => callColgar\(\)\);/);
 });
+
+test('se nota que la unidad se puede escoger: con título y flecha', () => {
+  const r = h.extraerFuncion('renderCall');
+  assert.match(r, /<label[^>]*for="call-unidad">What do you want to talk about\?/);
+  assert.match(r, /call-elige"><select id="call-unidad"/);
+  assert.match(h.fuente(), /\.call-elige::after \{ content: '▾'/);
+});
