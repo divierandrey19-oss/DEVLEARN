@@ -25,7 +25,7 @@ function montar({ clave = 'AQ.secreta', informe, ok = true, calls } = {}) {
     state, localStorage: almacen, Date: Fecha, todayLocal: () => '2026-12-28', recordStudyDate() {}, save() { state.guardado = (state.guardado || 0) + 1; },
     toast: x => avisos.push(x), renderCall() {}, confirmAction() {}, escapeHtml: x => String(x), navigator: {}, atob, btoa, TextDecoder,
     getUnitVocab: u => u.vocab || [], getUnitGrammar: u => u.grammar || [], getUnitSpeakingPrompts: u => u.prompts || [], unidadDelPlan: () => null,
-    document: { getElementById: id => (id === 'call-content' ? null : campo) },
+    document: { getElementById: id => (id === 'call-content' || id === 'call-full' ? null : campo) },
     setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
     window: { scrollTo() {} },
     fetch: async (u, o) => { pedidos.push([u, o]); return { ok, status: ok ? 200 : 401, text: async () => '{"error":{"message": "API key not valid."}}' }; },
@@ -215,5 +215,12 @@ test('si se pierde, un botón le pide repetir más fácil y corta lo que venía 
   m.callMasFacil();
   assert.equal(paradas, 1);
   assert.match(m.enviados[0].realtimeInput.text, /slower and with easier words/);
-  assert.match(h.extraerFuncion('callPantalla'), /onclick="callMasFacil\(\)"/);
+  assert.match(h.extraerFuncion('callPantalla'), /'callMasFacil\(\)'/);
+});
+
+test('la pantalla completa se quita al colgar y la boca deja de moverse', () => {
+  const f = h.extraerFuncion('callSoltar');
+  assert.match(f, /cancelAnimationFrame\(c\.cuadro\)/);
+  assert.match(f, /callQuitarPantalla\(\);/);
+  assert.match(h.extraerFuncion('callBoca'), /if \(_call !== c \|\| !g\) return;/);
 });

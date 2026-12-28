@@ -130,7 +130,7 @@ test('con toda la unidad respondida queda anotada para pasar a la siguiente mañ
     return { renderPlanHoy };`, {
     ...base, state: st, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => 0, textReviewsDue: () => [],
-    textInReview: () => false, vidaHoy: () => 0, miniExamenDelPlan: () => null, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
+    textInReview: () => false, vidaHoy: () => 0, miniExamenDelPlan: () => null, traerFallosViejos: () => false, fallosDelPlan: () => null, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
   });
   renderPlanHoy();
   assert.deepEqual(st.planDiario, { unidad: 'a2_1', desde: HOY, terminada: null }, 'empieza hoy con la Unit 1');

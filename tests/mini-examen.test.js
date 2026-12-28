@@ -54,7 +54,7 @@ function montar({ falla = false, guardado } = {}) {
   const cola = [], dicho = [], avisos = [], state = {};
   const correr = (max = 5000) => { while (cola.length && max--) cola.shift()(); };
   const env = {
-    state, localStorage: almacen, todayLocal: () => '2026-12-28', save() { state.guardado = true; }, recordStudyDate() {},
+    state, localStorage: almacen, todayLocal: () => '2026-12-28', save() { state.guardado = true; }, recordStudyDate() {}, anotarFallosExamen() {},
     renderMiniExamen() {}, confirmAction: x => avisos.push(x), toast: x => avisos.push(x), pickVoice: () => ({ name: 'A', lang: 'en-US' }),
     speakableText: x => x, document: { getElementById: () => null }, clearTimeout() {}, clearInterval() {},
     setTimeout: (f, ms) => { if (ms < 4000) cola.push(f); return 1; },

@@ -212,8 +212,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Plan sí o sí: que los ejercicios vuelvan a ser obligatorios',
-    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts']);`,
-    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts', 'exercises']);`,
+    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'fallos', 'texts']);`,
+    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'fallos', 'texts', 'exercises']);`,
   },
   {
     nombre: 'Plan sí o sí: que la barra cuente también lo opcional',
@@ -259,8 +259,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Textos: que vuelvan a ser opcionales en el plan',
-    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts']);`,
-    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar']);`,
+    buscar: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'fallos', 'texts']);`,
+    reemplazo: `  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'fallos']);`,
   },
   {
     nombre: 'Textos: que la dosis vuelva a ser todos los atrasados (21)',
@@ -1068,6 +1068,116 @@ const MUTACIONES = [
   {
     nombre: 'Repaso diario: que se quede en 5 tras Learn new words',
     buscar: `  fc.newOnly = false;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que los de Mari queden detrás de los viejos',
+    buscar: `    || ((b.de === 'mari') - (a.de === 'mari')) ||`,
+    reemplazo: `    ||`,
+  },
+  {
+    nombre: 'Mis errores: que un acierto lo dé por arreglado de una',
+    buscar: `const FALLOS_PASOS = [3, 7];`,
+    reemplazo: `const FALLOS_PASOS = [];`,
+  },
+  {
+    nombre: 'Mis errores: que un fallo no lo devuelva al principio',
+    buscar: `if (!bien) return { ...f, paso: 0, toca:`,
+    reemplazo: `if (!bien) return { ...f, toca:`,
+  },
+  {
+    nombre: 'Mis errores: que vuelva el mismo día',
+    buscar: `paso: 0, toca: enDias(hoy, 1), veces:`,
+    reemplazo: `paso: 0, toca: hoy, veces:`,
+  },
+  {
+    nombre: 'Mis errores: que salgan más de 5 al día',
+    buscar: `cola: cola.slice(0, n), i: 0`,
+    reemplazo: `cola, i: 0`,
+  },
+  {
+    nombre: 'Mis errores: que una contracción quede mal',
+    buscar: ` || explicaBien(abre(escrito), abre(f.buena), abre(q))`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que el mismo error quede dos veces',
+    buscar: `  return 'f' + a.toString(36) + b.toString(36);`,
+    reemplazo: `  return 'f' + a.toString(36) + b.toString(36) + Math.random();`,
+  },
+  {
+    nombre: 'Mis errores: que no se recojan los de los ejercicios',
+    buscar: `  anotarFalloDe(fb, suya, buena, nota);\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que no se recojan los de Mari',
+    buscar: ` anotarFallosMari(ahora.informe.errores, ahora.unidad);`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que no se recojan los del mini examen',
+    buscar: `      anotarFallosExamen(e, miniEx.resp);\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que el examen anote también las que acertó',
+    buscar: `    if (r === p.correcta) return;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que una de opciones no se pueda acertar',
+    buscar: `    if (igual) buena = igual; else opciones = null;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que los viejos entren otra vez cada día',
+    buscar: `  state.fallosTraidos = true;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que salga en el plan sin nada pendiente',
+    buscar: `  if (!hechos && !faltan) return null;\n  const meta`,
+    reemplazo: `  const meta`,
+  },
+  {
+    nombre: 'Mis errores: que un error nuevo borre lo que ya practicó hoy',
+    buscar: `  if (antes && antes.visto) f.visto = antes.visto;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que lo que escribió entre como HTML',
+    buscar: `”\` : escapeHtml(f.q);`,
+    reemplazo: `”\` : f.q;`,
+  },
+  {
+    nombre: 'Mis errores: que lo mal oído cuente como error sin preguntar',
+    buscar: `    if (dicho && falloBien(dicho, f)) return falloResponder(dicho);`,
+    reemplazo: `    if (dicho) return falloResponder(dicho);`,
+  },
+  {
+    nombre: 'Mis errores: que solo valga la primera forma en que lo oyó',
+    buscar: `(ult.isFinal && todas.find(t => falloBien(t, f))) || `,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Mis errores: que el micrófono siga prendido al escribir',
+    buscar: `function falloEscribir(si) { falloCallar(); if`,
+    reemplazo: `function falloEscribir(si) { if`,
+  },
+  {
+    nombre: 'Mis errores: que el micrófono siga prendido al salir',
+    buscar: `  falloCallar();\n  if (page === 'fallos')`,
+    reemplazo: `  if (page === 'fallos')`,
+  },
+  {
+    nombre: 'Mis errores: que "25" y "twenty-five" sean distintos',
+    buscar: `const abre = t => falloNumeros(String(t || '').toLowerCase()`,
+    reemplazo: `const abre = t => (x => x)(String(t || '').toLowerCase()`,
+  },
+  {
+    nombre: 'Llamar a Mari: que la pantalla completa se quede al colgar',
+    buscar: `  if (c.cuadro) cancelAnimationFrame(c.cuadro);\n  callQuitarPantalla();\n`,
     reemplazo: ``,
   },
   {

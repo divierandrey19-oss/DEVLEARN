@@ -194,6 +194,20 @@ Firestore (su `uid`), no el código.
 
 ---
 
+## Los errores que vuelven ("Fix my mistakes")
+
+`state.fallos` (28 de diciembre, por id: la pregunta y su respuesta) junta lo que
+falla en los ejercicios, la gramática, las llamadas con Mari y el mini examen, y se
+lo pregunta 5 al día, sí o sí: mañana, a los 3 días, a los 7 y queda arreglado. Un
+ejercicio nuevo que muestre el error con `mostrarError` ya queda recogido; uno que
+no, tiene que llamar a `anotarFallo`. La app califica sola, sin gastar la clave.
+
+Para lo que cambie cómo se ve la app, él pidió ver **primero un dibujo** y aprobarlo.
+La clave de Gemini (`devlearn_geminikey`) vive solo en cada aparato: nunca en el
+estado, el respaldo ni la nube.
+
+---
+
 ## Antes de publicar
 
 - Revisar la sintaxis de **los dos** bloques `<script>`, no solo el grande.

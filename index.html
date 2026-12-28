@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-28f -->
+<!-- DEVLEARN_BUILD: 2026-12-28h -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -3134,6 +3134,52 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
   .me-lados button.activo { background: var(--accent); color: #fff; }
 }
 /* ===========================================================
+   FIX MY MISTAKES
+   =========================================================== */
+#page-fallos.active { position: fixed; inset: 0; z-index: 600; max-width: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
+#fallos-content { display: flex; flex-direction: column; box-sizing: border-box; min-height: 100vh; min-height: 100dvh; max-width: 620px; margin: 0 auto; }
+#page-fallos .exercise { margin: 0; padding: 6px 18px 24px; border: 0; background: none; box-shadow: none; }
+#page-fallos .exercise-q { margin: 16px 0 4px; font-size: 1.35rem; font-weight: 700; line-height: 1.35; }
+#page-fallos .exercise-opts { margin-top: 16px; }
+#page-fallos .exercise-opt[disabled] { pointer-events: none; }
+#page-fallos .cmp { font-size: 1.3rem; }
+#page-fallos .cmp.larga { font-size: 1.1rem; }
+.fallo-cab { display: flex; align-items: center; gap: 14px; padding: max(18px, env(safe-area-inset-top)) 18px 14px; color: var(--text-3); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.fallo-cab button { width: 40px; height: 40px; margin: -8px -8px -8px -10px; background: none; border: 0; color: var(--text-2); font-size: 1.1rem; cursor: pointer; }
+.fallo-barra { flex: 1; height: 9px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.fallo-barra i { display: block; height: 100%; border-radius: 99px; background: var(--amber); transition: width .3s; }
+.fallo-de { display: inline-block; padding: 5px 11px; border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 0.74rem; font-weight: 700; }
+.fallo-cita { margin-top: 14px; padding-left: 12px; border-left: 3px solid var(--border-2); color: var(--text-2); font-size: 0.94rem; line-height: 1.5; }
+.fallo-pie { position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: 16px 18px max(20px, env(safe-area-inset-bottom)); background: var(--bg); }
+.fallo-pie.bien, .fallo-pie.mal { border-top: 1px solid var(--border); background: linear-gradient(var(--green-bg), var(--green-bg)), var(--bg); animation: falloSube .22s var(--ease); }
+.fallo-pie.mal { background: linear-gradient(var(--red-bg), var(--red-bg)), var(--bg); }
+.fallo-pie > b { font-size: 1.2rem; color: var(--green); }
+.fallo-pie.mal > b { color: var(--red); }
+.fallo-pie > b + div { margin-top: 2px; color: var(--text-2); font-size: 0.9rem; }
+@keyframes falloSube { from { transform: translateY(30%); opacity: 0; } }
+.fallo-sigue { width: 100%; margin-top: 14px; padding: 16px; border: 0; border-radius: 16px; background: #1f8a43; color: #fff; font: inherit; font-weight: 800; letter-spacing: 0.03em; cursor: pointer; }
+.fallo-pie.mal .fallo-sigue { background: #c8322b; }
+.fallo-sigue.azul { margin-top: 4px; background: var(--accent); }
+.fallo-otra { display: block; width: 100%; padding: 13px 0; background: none; border: 0; color: var(--text-2); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.fallo-pie.mal .fallo-otra { padding: 10px 0 0; text-align: left; }
+.fallo-oido { min-height: 1.6em; margin-bottom: 8px; text-align: center; font-size: 1.15rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.fallo-mic { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; height: 70px; margin-top: 10px; border: 0; border-radius: 20px; background: var(--accent); color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.fallo-mic i { width: 6px; height: 34px; border-radius: 9px; background: #fff; animation: falloOnda .9s ease-in-out infinite; }
+.fallo-mic i:nth-child(3n+1) { animation-delay: -.6s; }
+.fallo-mic i:nth-child(3n+2) { animation-delay: -.25s; }
+.fallo-mic i:nth-child(4n) { animation-duration: .65s; }
+@keyframes falloOnda { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.fallo-fin { padding: 34px 18px 24px; }
+.fallo-mari .mari { width: 150px; margin: 0 auto; }
+.fallo-titulo { margin-top: 12px; text-align: center; font-size: 1.5rem; font-weight: 800; }
+.fallo-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 6px; }
+.fallo-datos div { padding: 10px 6px; border: 2px solid; border-radius: 14px; text-align: center; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fallo-datos small { display: block; margin-bottom: 3px; font-size: 0.68rem; letter-spacing: 0.05em; }
+.fallo-grupo { margin: 18px 0 8px; color: var(--text-2); font-size: 0.86rem; font-weight: 700; }
+.fallo-frases { display: flex; flex-wrap: wrap; gap: 7px; }
+.fallo-frases span { padding: 8px 12px; border-radius: 11px; background: var(--green-bg); color: var(--green); font-size: 0.92rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.fallo-frases.mal span { background: var(--red-bg); color: var(--red); }
+/* ===========================================================
    CALL MARI
    =========================================================== */
 #page-call .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
@@ -3148,10 +3194,30 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .call-niveles span { display: block; margin-top: 2px; font-size: 0.74rem; color: var(--text-2); }
 .call-elige::after { content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: var(--accent); pointer-events: none; }
 .call-caja { max-width: 460px; margin: 0 auto; }
+.mari { display: block; width: 100%; height: auto; }
+.mari-boca { transform-box: view-box; transform-origin: 152px 201px; transform: scaleY(var(--boca, .16)); }
+.mari-ojos { transform-box: view-box; transform-origin: 152px 160px; animation: mariOjos 4.6s infinite; }
+@keyframes mariOjos { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+.explica-cara .mari, .call-cara .mari { width: 100%; height: 100%; border-radius: 50%; }
+.call-cara { --boca: .8; overflow: hidden; }
+#call-full { position: fixed; inset: 0; z-index: 700; display: flex; flex-direction: column; background: linear-gradient(#1d4f5c, #0e2730); color: #fff; overflow: hidden; }
+.call-arriba { padding: max(30px, calc(env(safe-area-inset-top) + 14px)) 18px 8px; text-align: center; color: #c9e6ec; font-size: 0.95rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.call-nombre { color: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1.3; }
+#call-estado { color: #fff; font-weight: 600; }
+.call-mari { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.call-mari .mari { width: auto; max-width: 100%; height: 100%; max-height: 460px; }
+.call-mari.llamando { animation: mariLlama 1.4s ease-in-out infinite; }
+@keyframes mariLlama { 50% { opacity: .55; } }
+#call-full .call-sub { position: absolute; left: 14px; right: 14px; bottom: calc(128px + env(safe-area-inset-bottom)); min-height: 0; max-width: 560px; margin: 0 auto; padding: 12px 15px; border-radius: 14px; background: rgba(6, 16, 20, .86); font-size: 1.02rem; text-align: center; }
+#call-full .call-sub:empty { display: none; }
+.call-botones { display: grid; grid-template-columns: repeat(4, minmax(0, 90px)); justify-content: center; gap: 8px; padding: 16px 12px max(18px, env(safe-area-inset-bottom)); background: #08141a; }
+.call-botones button { padding: 0; background: none; border: 0; color: #d6eaef; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.call-botones i { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%; background: #24454e; font-style: normal; font-size: 1.4rem; }
+.call-botones .puesto i { background: #fff; }
+.call-botones i.rojo { background: #c8322b; }
+@media (prefers-reduced-motion: reduce) { .mari-ojos, .call-mari.llamando, .fallo-mic i, .fallo-pie { animation: none !important; } }
 .call-cara { width: 104px; height: 104px; margin: 8px auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 3.4rem; background: var(--surface-3); box-shadow: 0 0 0 0 var(--green); transition: box-shadow .25s; }
-.call-cara.habla { box-shadow: 0 0 0 6px var(--green); }
 .call-verde { width: 100%; margin-top: 14px; padding: 14px; font-size: 1rem; background: #1f8a43; color: #fff; }
-.call-rojo { background: #c8322b; color: #fff; }
 .call-sub { min-height: 3em; margin-bottom: 14px; line-height: 1.5; font-size: 0.95rem; }
 .call-nota { color: var(--text-3); font-size: 0.78rem; line-height: 1.5; margin: 12px 0; }
 .call-pasos { margin: 0 0 14px; padding-left: 20px; line-height: 1.6; font-size: 0.9rem; }
@@ -4057,6 +4123,11 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
       <div id="miniexam-content"></div>
     </div>
 
+    <!-- Sus errores, que vuelven hasta que ya no los hace — renderFallos() -->
+    <div class="page" id="page-fallos">
+      <div id="fallos-content"></div>
+    </div>
+
     <!-- Llamada en vivo con Mari — renderCall() -->
     <div class="page" id="page-call">
       <div class="section-title">📞 Call Mari</div>
@@ -4885,7 +4956,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-28f';
+const APP_BUILD = '2026-12-28h';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -13076,7 +13147,7 @@ function navigate(page) {
   const titles = {
     'dashboard': 'Dashboard', 'levels': 'Levels', 'level': 'Level',
     'unit': 'Unit', 'progress': 'Progress', 'flashcards-all': 'Flashcards',
-    'vocab-all': 'Vocabulary', 'tutor': 'AI Tutor', 'podcasts': 'Podcasts', 'verbs': 'Verbs', 'texts': 'My texts', 'life': 'My life', 'miniexam': 'Mini exam', 'call': 'Call Mari',
+    'vocab-all': 'Vocabulary', 'tutor': 'AI Tutor', 'podcasts': 'Podcasts', 'verbs': 'Verbs', 'texts': 'My texts', 'life': 'My life', 'miniexam': 'Mini exam', 'call': 'Call Mari', 'fallos': 'Fix my mistakes',
   };
   document.getElementById('page-title').textContent = titles[page] || page;
   const navMap = { 'dashboard': 0, 'levels': 1, 'life': 2, 'progress': 3, 'flashcards-all': 4, 'vocab-all': 5, 'tutor': 6, 'podcasts': 7, 'verbs': 8, 'texts': 9, 'miniexam': 10, 'call': 11 };
@@ -13095,6 +13166,8 @@ function navigate(page) {
   if (page === 'texts') renderTexts();
   mePausar();
   if (page === 'miniexam') renderMiniExamen();
+  falloCallar();
+  if (page === 'fallos') { _fallos = null; renderFallos(); }
   if (page !== 'call') callColgar();
   else { if (!_call) _callVista = null; renderCall(); }
   if (window.innerWidth <= 880) {
@@ -14745,6 +14818,7 @@ function currentActivity() {
   if (id === 'page-flashcards-all') return document.getElementById('fc-card') ? '🃏 Flashcards' : null;
   if (id === 'page-verbs')          return document.getElementById('vb-card') ? '🔤 Verbos' : null;
   if (id === 'page-vocab-all')      return dentro('#vocab-grid .vocab-card') ? '📖 Vocabulario' : null;
+  if (id === 'page-fallos')         return _fallos && _fallos.i < _fallos.cola.length ? '🎯 Mistakes' : null;
   if (id === 'page-call')           return _call && _call.ini ? '📞 Call Mari' : null;
   if (id === 'page-miniexam')       return miniEx && miniEx.seg ? '🎓 Mini exam' : null;
   if (id === 'page-tutor')          return dentro('#standalone-chat-msgs .msg-user') ? '🎙️ Mari' : null;
@@ -15334,6 +15408,7 @@ function meTerminar() {
       const e = meDatos(miniEx.id), r = meCalificar(e, miniEx.resp);
       state.miniExams = state.miniExams || {};
       state.miniExams[e.id] = [...meIntentos(e.id), { date: todayLocal(), at: Date.now(), resp: miniEx.resp, seg: miniEx.seg, ...r }].slice(-5);
+      anotarFallosExamen(e, miniEx.resp);
       recordStudyDate(); save();
       miniEx = null; meGuardar();
       miniEx = { id: e.id, fase: 'result' };
@@ -15770,7 +15845,13 @@ function callSonar(c, b64) {
   buf.getChannelData(0).set(x);
   const f = c.ctx.createBufferSource();
   f.buffer = buf;
-  f.connect(c.ctx.destination);
+  if (!c.analiza && c.ctx.createAnalyser) {
+    c.analiza = c.ctx.createAnalyser();
+    c.analiza.fftSize = 512;
+    c.onda = new Uint8Array(512);
+    c.analiza.connect(c.ctx.destination);
+  }
+  f.connect(c.analiza || c.ctx.destination);
   const ya = c.ctx.currentTime + 0.05;
   if (c.sigue < ya) c.sigue = ya;
   f.start(c.sigue);
@@ -15796,6 +15877,8 @@ function callTic(c) {
 }
 
 function callSoltar(c) {
+  if (c.cuadro) cancelAnimationFrame(c.cuadro);
+  callQuitarPantalla();
   clearTimeout(c.espera); clearInterval(c.reloj);
   callCallar(c);
   try { if (c.ws) { c.ws.onclose = null; c.ws.onmessage = null; c.ws.close(); } } catch (e) {}
@@ -15871,7 +15954,7 @@ Return JSON:
     const r = AIService._parseClaudeJSON(raw);
     if (!r) throw new Error('JSON');
     const ahora = (state.calls || {})[id];
-    if (ahora) { ahora.informe = callLimpiarInforme(r, c.lineas); save(); }
+    if (ahora) { ahora.informe = callLimpiarInforme(r, c.lineas); anotarFallosMari(ahora.informe.errores, ahora.unidad); save(); }
   } catch (e) {
     _callMal = e.message === 'NO_KEY' ? 'To see your mistakes, add your Claude key in Settings.' : 'Your mistakes could not be checked this time. The call is saved.';
   }
@@ -15917,7 +16000,7 @@ function renderCall() {
   const antes = callLista();
   el.innerHTML = `
     <div class="card call-caja" style="text-align:center;">
-      <div class="call-cara">👩🏽</div>
+      <div class="call-cara">${mariSVG('66 62 170 170')}</div>
       <div style="font-size:1.2rem;font-weight:700;">Mari</div>
       <div class="me-suave" style="margin:2px 0 16px;">Up to 9 minutes · she doesn't correct you while you talk</div>
       <label class="call-tema" for="call-unidad">What do you want to talk about?</label>
@@ -15940,32 +16023,67 @@ function renderCall() {
     <button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="callQuitarClave()">🔑 Change key</button>`;
 }
 
+/* La cara de Mari: un dibujo propio. La boca se abre con --boca (0 a 1). */
+function mariSVG(recorte) {
+  return `<svg class="mari" viewBox="${recorte || '0 0 300 330'}" aria-hidden="true"><path d="M58 330C50 210 38 60 150 48s114 150 98 282z" fill="#3a2320"/><path d="M66 330c4-52 44-66 84-66s80 14 84 66z" fill="#e8663d"/><path d="M128 226h46v44c-8 14-38 14-46 0z" fill="#b9764f"/><ellipse cx="151" cy="160" rx="66" ry="80" fill="#d08f64"/><path d="M84 164C76 88 118 66 156 68c44 2 68 34 62 96-12-24-20-46-26-62-26 22-68 26-90 20-8 12-14 26-18 42z" fill="#3a2320"/><g class="mari-ojos" fill="#2a1a18"><ellipse cx="124" cy="160" rx="7" ry="9"/><ellipse cx="180" cy="160" rx="7" ry="9"/></g><path d="M110 141q13-9 27-2M167 139q14-7 27 2" stroke="#2a1a18" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M151 168q-7 16 4 18" stroke="#a9693f" stroke-width="4" fill="none" stroke-linecap="round"/><g class="mari-boca"><path d="M128 200q24 7 48 0c-2 26-46 26-48 0z" fill="#7c2323"/><path d="M131 202q21 6 42 0l-2 7q-19 5-38 0z" fill="#fff"/></g><circle cx="103" cy="188" r="10" fill="#e08a6a" opacity=".5"/><circle cx="200" cy="188" r="10" fill="#e08a6a" opacity=".5"/></svg>`;
+}
+/* La boca sigue la voz que de verdad está sonando. */
+function callBoca(c) {
+  const g = document.getElementById('call-full');
+  if (_call !== c || !g) return;
+  let v = 0;
+  if (c.analiza && callMariHabla(c)) {
+    c.analiza.getByteTimeDomainData(c.onda);
+    let t = 0;
+    for (let i = 0; i < c.onda.length; i++) { const x = (c.onda[i] - 128) / 128; t += x * x; }
+    v = Math.min(1, Math.sqrt(t / c.onda.length) * 5);
+  }
+  c.boca = (c.boca || 0) * 0.55 + v * 0.45;
+  g.style.setProperty('--boca', (0.16 + 0.84 * c.boca).toFixed(2));
+  c.cuadro = requestAnimationFrame(() => callBoca(c));
+}
+function callQuitarPantalla() { const g = document.getElementById('call-full'); if (g) g.remove(); }
+
+/* La llamada va en pantalla completa, como una de verdad (idea de Duolingo). */
 function callPantalla(el, c) {
-  el.innerHTML = `
-    <div class="card call-caja" style="text-align:center;">
-      <div class="call-cara" id="call-cara">👩🏽</div>
-      <div style="font-size:1.2rem;font-weight:700;">Mari</div>
-      <div class="me-suave" id="call-estado" aria-live="polite"></div>
-      <div id="call-tiempo" style="font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 14px;"></div>
-      <div id="call-sub" class="call-sub"></div>
-      <button class="btn btn-ghost" id="call-facil" style="width:100%;margin-bottom:10px;" onclick="callMasFacil()">🐢 Slower and easier, please</button>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button class="btn btn-ghost" id="call-mudo" onclick="callMudo()"></button>
-        <button class="btn btn-ghost" id="call-cc" onclick="callTexto()"></button>
-        <button class="btn call-rojo" onclick="callColgar()">Hang up</button>
-      </div>
+  el.innerHTML = '';
+  let g = document.getElementById('call-full');
+  if (!g) { g = document.createElement('div'); g.id = 'call-full'; document.body.appendChild(g); }
+  const boton = (id, icono, hace, clase) => `<button type="button" onclick="${hace}"><i class="${clase || ''}" aria-hidden="true">${icono}</i><span id="${id}"></span></button>`;
+  g.innerHTML = `
+    <div class="call-arriba">
+      <div class="call-nombre">Mari</div>
+      <div><span id="call-tiempo"></span> · ${escapeHtml(callTemaDe(c))}</div>
+      <div id="call-estado" aria-live="polite"></div>
+    </div>
+    <div class="call-mari${c.ini ? '' : ' llamando'}">${mariSVG()}</div>
+    <div id="call-sub" class="call-sub"></div>
+    <div class="call-botones">
+      ${boton('call-facil', '🐢', 'callMasFacil()')}
+      ${boton('call-mudo', '🎙️', 'callMudo()')}
+      ${boton('call-cc', '💬', 'callTexto()')}
+      ${boton('call-colgar', '📞', 'callColgar()', 'rojo')}
     </div>`;
+  document.getElementById('call-facil').textContent = 'Easier';
+  document.getElementById('call-colgar').textContent = 'Hang up';
   callPintar(c);
+  cancelAnimationFrame(c.cuadro);
+  callBoca(c);
+}
+function callTemaDe(c) {
+  const u = c.unidad ? state.units[c.unidad] : null;
+  return u ? u.title || callNombreUnidad(c.unidad) : 'Free talk';
 }
 function callPintar(c) {
   const poner = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
   const habla = callMariHabla(c);
   poner('call-estado', !c.ini ? 'Calling…' : habla ? 'Mari is talking' : c.mudo ? 'You are on mute' : 'Your turn — she is listening');
   poner('call-tiempo', callReloj(callSegundos(c)));
-  poner('call-mudo', c.mudo ? '🎙️ Unmute' : '🔇 Mute');
-  poner('call-cc', c.texto ? 'Hide text' : 'Show text');
-  const cara = document.getElementById('call-cara');
-  if (cara) cara.classList.toggle('habla', habla);
+  poner('call-mudo', c.mudo ? 'Unmute' : 'Mute');
+  poner('call-cc', c.texto ? 'Hide text' : 'Text');
+  const marca = (id, si) => { const e = document.getElementById(id); if (e && e.parentElement) e.parentElement.classList.toggle('puesto', !!si); };
+  marca('call-mudo', c.mudo);
+  marca('call-cc', c.texto);
   // Escondido de entrada: leer lo que ella dice no es escuchar.
   const ult = c.texto && [...c.lineas].reverse().find(l => l.q === 'mari');
   poner('call-sub', ult ? ult.t.trim() : '');
@@ -16001,6 +16119,311 @@ function callResultado(el, id) {
       <p class="call-nota">This comes from an automatic transcription, so it can get a word wrong. If you didn't say that, ignore it.</p>`}
     ${c.lineas.length ? `<details class="me-rev"><summary>📄 Read the call</summary><div class="me-texto">${c.lineas.map(l => `<p style="margin:0 0 8px;"><strong>${l.q === 'yo' ? 'You' : 'Mari'}:</strong> ${escapeHtml(l.t)}</p>`).join('')}</div></details>` : ''}
     <button class="btn btn-ghost" style="width:100%;margin-top:14px;" onclick="callVer(null)">← Back</button>`;
+}
+
+/* ── FIX MY MISTAKES: los errores vuelven (28 de diciembre) ───────
+ * Un error se veía y se perdía: los ejercicios guardaban algunos escondidos en
+ * cada unidad, y los de gramática, opción múltiple, Mari y el mini examen no
+ * volvían nunca. Aprobó el dibujo: 5 al día, sí o sí. Si acierta, vuelve en 3
+ * días y luego en 7; a la tercera queda arreglado. Si falla, vuelve mañana.
+ * La app califica sola, sin gastar la clave.
+ *
+ * Viven en state.fallos por id (la pregunta y su respuesta), para que el mismo
+ * error de dos sitios sea uno y para que dos aparatos se sumen (unirTresVias).
+ * El arreglado se queda solo con su fecha: es lo que cuenta "you don't make
+ * anymore", y si lo vuelve a cometer empieza de cero. */
+const FALLOS_DIA = 5;
+const FALLOS_PASOS = [3, 7];   // días hasta la próxima, tras cada acierto
+const FALLOS_MAX = 150;
+let _fallos = null;            // la ronda: { cola, i, r, antes, resp, ini, escribe, oido }
+let _oye = null;               // el reconocimiento de voz que está escuchando
+
+function enDias(hoy, n) { const d = new Date(hoy + 'T12:00:00'); d.setDate(d.getDate() + n); return dateLocal(d); }
+function falloId(q, buena) {
+  const t = [q, buena].map(x => String(x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()).join('|');
+  let a = 5381, b = 52711;
+  for (let i = 0; i < t.length; i++) { a = (a * 33 ^ t.charCodeAt(i)) >>> 0; b = (b * 31 ^ t.charCodeAt(i)) >>> 0; }
+  return 'f' + a.toString(36) + b.toString(36);
+}
+
+/* de: ejercicio | gramatica | mari | examen · tipo: gap | tr | fix | build | mc */
+function anotarFallo(x) {
+  const q = String(x.q || '').trim();
+  let buena = String(x.buena || '').trim(), opciones = x.opciones && x.opciones.length > 1 ? x.opciones : null;
+  if (!q || !buena) return;
+  if (opciones) {
+    // La respuesta tiene que ser una de las opciones, tal cual; si no, no habría cómo acertar.
+    const igual = opciones.find(o => o === buena) || opciones.find(o => smartCheck(o, buena));
+    if (igual) buena = igual; else opciones = null;
+  }
+  state.fallos = state.fallos || {};
+  const id = falloId(q, buena), hoy = todayLocal(), antes = state.fallos[id];
+  const corto = (t, n) => String(t || '').trim().slice(0, n);
+  const f = { de: x.de, tipo: x.tipo === 'mc' && !opciones ? 'gap' : x.tipo, q: q.slice(0, 400), buena: buena.slice(0, 300), suya: corto(x.suya, 300), nota: corto(x.nota, 300),
+    unidad: x.unidad || '', at: Date.now(), dia: hoy, paso: 0, toca: enDias(hoy, 1), veces: ((antes && antes.veces) || 0) + (antes && antes.dia === hoy ? 0 : 1) };
+  if (opciones) f.opciones = opciones;
+  if (x.cita) f.cita = corto(x.cita, 400);
+  if (antes && antes.visto) f.visto = antes.visto;
+  state.fallos[id] = f;
+  // Los más viejos salen si se junta demasiado; los arreglados no pesan.
+  const vivos = Object.entries(state.fallos).filter(([, v]) => !v.hecho);
+  if (vivos.length > FALLOS_MAX) vivos.sort((a, b) => a[1].at - b[1].at).slice(0, vivos.length - FALLOS_MAX).forEach(([k]) => delete state.fallos[k]);
+}
+
+/* Desde un ejercicio o una práctica en pantalla: lo que haga falta para preguntarlo otra vez. */
+function anotarFalloDe(fb, suya, buena, nota) {
+  const card = explicaTarjeta(fb);
+  if (!card || card.dataset.repaso) return;
+  const texto = s => { const e = card.querySelector(s); return e ? e.textContent.trim() : ''; };
+  const drill = card.classList.contains('grammar-drill-item');
+  const clase = texto(drill ? '.grammar-drill-label' : '.exercise-type');
+  const tipo = /transl/i.test(clase) ? 'tr' : /mistake/i.test(clase) ? 'fix' : /build/i.test(clase) ? 'build' : /multiple/i.test(clase) ? 'mc' : 'gap';
+  let q = texto(drill ? '.grammar-drill-prompt' : '.exercise-q');
+  if (tipo === 'build') q = [...String(buena).split(/\s+/)].sort((a, b) => a.localeCompare(b)).join(' · ');
+  anotarFallo({ de: drill ? 'gramatica' : 'ejercicio', tipo, q, suya, buena, nota,
+    opciones: tipo === 'mc' ? [...card.querySelectorAll('.exercise-opt')].map(o => o.textContent.trim()) : null,
+    unidad: current.lid && current.uid ? `${current.lid}_${current.uid}` : '' });
+}
+function anotarFallosMari(errores, unidad) {
+  (errores || []).forEach(e => anotarFallo({ de: 'mari', tipo: 'fix', q: e.dijo, suya: e.dijo, buena: e.mejor, nota: e.por, unidad }));
+}
+/* La pregunta sola no se puede contestar sin el texto: va con la frase que daba la respuesta. */
+function anotarFallosExamen(e, resp) {
+  ['reading', 'listening'].forEach(s => e[s].preguntas.forEach((p, i) => {
+    const r = (resp[s] || [])[i];
+    if (r === p.correcta) return;
+    anotarFallo({ de: 'examen', tipo: 'mc', q: p.q, cita: p.prueba, suya: p.opciones[r] || '', buena: p.opciones[p.correcta], opciones: p.opciones, nota: p.por[p.correcta] });
+  }));
+}
+/* Los que ya guardaba cada unidad (failedExercises), una sola vez. */
+function traerFallosViejos() {
+  if (state.fallosTraidos || !Object.keys(state.units || {}).length) return false;   // vacío: espera a que lleguen las unidades
+  state.fallosTraidos = true;
+  const hoy = todayLocal();
+  Object.entries(state.units || {}).forEach(([unidad, u]) => ((u && u.failedExercises) || []).forEach(x => {
+    if (!x || !x.question || !x.answer) return;
+    const id = falloId(x.question, x.answer);
+    if ((state.fallos || {})[id]) return;
+    const esTr = x.type === 'translation';
+    anotarFallo({ de: 'ejercicio', tipo: esTr ? 'tr' : /_{2,}/.test(x.question) ? 'gap' : 'fix', q: x.question, buena: x.answer, nota: esTr ? '' : x.explanation, unidad });
+    const f = state.fallos[id];
+    if (f) { f.toca = hoy; f.dia = String(x.failedAt || '').slice(0, 10) || hoy; }
+  }));
+  return true;
+}
+
+/* Lo que toca hoy, en orden: los que ya viene arreglando (tienen su día), los
+ * que más repite, los de Mari —hablar es lo que más le baja la nota— y, de los
+ * demás, los más recientes: los guardados hace un mes no pueden tapar lo de ayer. */
+function fallosPendientes(fallos, hoy) {
+  const orden = ([, a], [, b]) => ((b.paso > 0) - (a.paso > 0)) || (b.veces || 1) - (a.veces || 1)
+    || ((b.de === 'mari') - (a.de === 'mari')) || String(b.dia || '').localeCompare(String(a.dia || '')) || a.at - b.at;
+  return Object.entries(fallos || {}).filter(([, f]) => f && !f.hecho && f.toca <= hoy && f.visto !== hoy).sort(orden).map(([id]) => id);
+}
+function fallosDeHoy(fallos, hoy) { return Object.values(fallos || {}).filter(f => f && f.visto === hoy).length; }
+function fallosArreglados(fallos) { return Object.values(fallos || {}).filter(f => f && f.hecho).length; }
+function fallosDelPlan(fallos, hoy) {
+  const hechos = fallosDeHoy(fallos, hoy), faltan = fallosPendientes(fallos, hoy).length;
+  if (!hechos && !faltan) return null;
+  const meta = Math.min(FALLOS_DIA, hechos + faltan);
+  return { hecho: hechos >= meta, detalle: `${Math.min(hechos, meta)} / ${meta} today${hechos >= meta ? '' : ' · about 3 min'}` };
+}
+
+/* Tres aciertos en días distintos y sale; un fallo lo devuelve al principio. */
+function calificarFallo(f, bien, hoy) {
+  if (!bien) return { ...f, paso: 0, toca: enDias(hoy, 1), visto: hoy };
+  const dias = FALLOS_PASOS[f.paso || 0];
+  if (!dias) return { de: f.de, buena: f.buena, hecho: hoy, visto: hoy, at: f.at, veces: f.veces };
+  return { ...f, paso: (f.paso || 0) + 1, toca: enDias(hoy, dias), visto: hoy };
+}
+/* "I'm" y "I am" son lo mismo: una frase entera no puede quedar mal por eso. */
+function falloBien(escrito, f) {
+  const abre = t => falloNumeros(String(t || '').toLowerCase().replace(/[\u2018\u2019\u00B4`]/g, "'")
+    .replace(/\bcan't\b/g, 'cannot').replace(/\bcan not\b/g, 'cannot').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not')
+    .replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ll\b/g, ' will').replace(/'ve\b/g, ' have')
+    .replace(/\b(he|she|it|that|there|what|who|where|how|let)'s\b/g, (_, w) => (w === 'let' ? 'let us' : w + ' is'))
+    .replace(/(\p{L})-(?=\p{L})/gu, '$1 '));
+  const q = f.tipo === 'gap' && /_{2,}/.test(f.q) ? f.q : '';
+  return explicaBien(escrito, f.buena, q) || explicaBien(abre(escrito), abre(f.buena), abre(q));
+}
+
+/* Al hablar, el celular escribe "25"; en la respuesta puede decir "twenty-five". */
+function falloNumeros(t) {
+  const U = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], D = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  return t.replace(new RegExp(`\\b(${D.join('|')}) (${U.slice(1, 10).join('|')})\\b`, 'g'), (_, d, u) => (D.indexOf(d) + 2) * 10 + U.indexOf(u))
+    .replace(new RegExp(`\\b(${[...D, ...U].join('|')})\\b`, 'g'), w => (D.includes(w) ? (D.indexOf(w) + 2) * 10 : U.indexOf(w)));
+}
+
+/* Contestar hablando (idea de Duolingo): el micrófono del navegador escribe lo
+ * que él dice, sin gastar ninguna clave. Puede oír mal, así que un "no" nunca
+ * cuenta solo: le muestra lo que entendió y él repite o lo da por dicho. */
+function falloVoz() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function falloCallar() {
+  const o = _oye;
+  _oye = null;
+  if (o) { o.onresult = o.onerror = o.onend = null; try { o.abort(); } catch (e) {} }
+}
+function falloHablar() {
+  const s = _fallos, R = falloVoz();
+  if (!s || s.resp || !R) return;
+  if (_oye) { try { _oye.stop(); } catch (e) {} return; }   // tocar otra vez: ya terminó
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  const o = _oye = new R(), f = state.fallos[s.cola[s.i]];
+  let dicho = '', aviso = '';
+  o.lang = 'en-US'; o.interimResults = true; o.maxAlternatives = 4; o.continuous = false;
+  o.onresult = ev => {
+    window._lastTouch = Date.now();
+    const ult = ev.results[ev.results.length - 1], todas = [...ult].map(a => a.transcript.trim()).filter(Boolean);
+    // Si alguna de las formas en que lo entendió está bien, está bien.
+    dicho = (ult.isFinal && todas.find(t => falloBien(t, f))) || [...ev.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim();
+    const e = document.getElementById('fallo-oido');
+    if (e) e.textContent = dicho ? `“${dicho}”` : '';
+  };
+  o.onerror = ev => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { s.escribe = true; aviso = 'The microphone is blocked. Allow it for this page, or type your answer.'; }
+    else if (ev.error === 'network') { s.escribe = true; aviso = 'Speaking needs internet. Type your answer for now.'; }
+  };
+  o.onend = () => {
+    if (_oye !== o) return;
+    _oye = null;
+    if (_fallos !== s || s.resp) return;
+    s.aviso = aviso || (dicho ? '' : 'I didn\'t hear anything. Tap and speak.');
+    s.oido = dicho;
+    if (dicho && falloBien(dicho, f)) return falloResponder(dicho);
+    renderFallos();
+  };
+  s.oido = ''; s.aviso = '';
+  try { o.start(); } catch (e) { _oye = null; s.escribe = true; }
+  renderFallos();
+}
+function falloEscribir(si) { falloCallar(); if (_fallos) { _fallos.escribe = si; _fallos.oido = ''; _fallos.aviso = ''; } renderFallos(); }
+
+function falloEmpezar() {
+  falloCallar();
+  const hoy = todayLocal(), cola = fallosPendientes(state.fallos, hoy), hechos = fallosDeHoy(state.fallos, hoy);
+  const n = hechos < FALLOS_DIA ? FALLOS_DIA - hechos : FALLOS_DIA;
+  _fallos = { cola: cola.slice(0, n), i: 0, r: [], antes: null, resp: null, ini: Date.now(), escribe: !falloVoz() };
+  renderFallos();
+}
+function falloResponder(texto) {
+  const s = _fallos, id = s && s.cola[s.i], f = id && state.fallos[id];
+  const escrito = String(texto || '').trim();
+  if (!f || s.resp || !escrito) return;
+  falloCallar();
+  const bien = f.tipo === 'mc' ? escrito === f.buena : falloBien(escrito, f);
+  s.antes = f;
+  s.resp = { escrito, bien };
+  falloGuardar(id, f, bien);
+  if (bien) Sound.correct(); else Sound.wrong();
+  renderFallos();
+}
+function falloGuardar(id, f, bien) {
+  const hoy = todayLocal(), n = calificarFallo(f, bien, hoy);
+  state.fallos[id] = n;
+  _fallos.r[_fallos.i] = { bien, buena: f.buena, hecho: !!n.hecho, dias: !bien ? 1 : FALLOS_PASOS[f.paso || 0] };
+  state.stats.exercisesDone = (state.stats.exercisesDone || 0) + 1;
+  recordStudyDate();
+  save();
+}
+/* Una frase tiene más de una forma correcta y la app solo conoce una: él decide. */
+function falloTambienVale() {
+  const s = _fallos;
+  if (!s || !s.resp || s.resp.bien) return;
+  s.resp = { ...s.resp, bien: true, suyo: true };
+  falloGuardar(s.cola[s.i], s.antes, true);
+  renderFallos();
+}
+function falloSeguir() {
+  if (!_fallos || !_fallos.resp) return;
+  _fallos.i++; _fallos.resp = null; _fallos.antes = null; _fallos.oido = ''; _fallos.aviso = '';
+  renderFallos();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+const FALLO_PIDE = { gap: 'What goes in the gap?', tr: 'Say it in English', fix: 'Say it correctly', build: 'Put the words in order', mc: 'Choose the right answer' };
+function falloOrigen(f) {
+  const [lid, uid] = String(f.unidad || '').split('_');
+  const u = uid ? `${lid.toUpperCase()} · Unit ${uid} · ` : '';
+  const dia = f.dia ? new Date(f.dia + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  return f.de === 'mari' ? `📞 Your call with Mari · ${dia}` : f.de === 'examen' ? '🎓 Mini exam' : f.de === 'gramatica' ? `📐 ${u}Grammar` : `✏️ ${u}Exercises`;
+}
+function falloCuando(r) { return r.hecho ? '🏆 fixed' : r.dias === 1 ? 'tomorrow' : `in ${r.dias} days`; }
+
+function renderFallos() {
+  const c = document.getElementById('fallos-content');
+  if (!c) return;
+  if (!_fallos) return falloEmpezar();
+  const s = _fallos;
+  if (s.i >= s.cola.length) return falloFin(c, s);
+  const id = s.cola[s.i], f = s.antes || state.fallos[id], r = s.resp;
+  if (!f || (f.hecho && !r)) { s.cola.splice(s.i, 1); return renderFallos(); }   // lo arregló en otro aparato
+  const mari = f.de === 'mari';
+  const pregunta = mari ? `You said: “${escapeHtml(f.q)}”` : escapeHtml(f.q);
+  const antes = !mari && f.suya ? ` · last time you ${f.opciones ? 'chose' : 'wrote'}: ${escapeHtml(f.suya)}` : '';
+  const voz = falloVoz() && !s.escribe && !f.opciones, oye = !!_oye;
+  const opciones = f.opciones
+    ? `<div class="exercise-opts">${f.opciones.map(o => `<button class="exercise-opt${r ? (o === f.buena ? ' correct' : o === r.escrito ? ' wrong' : '') : ''}" ${r ? 'disabled' : ''} data-t="${escapeHtml(o)}" onclick="falloResponder(this.dataset.t)">${escapeHtml(o)}</button>`).join('')}</div>` : '';
+  const abajo = r || f.opciones ? '' : voz ? `
+      <div id="fallo-oido" class="fallo-oido" aria-live="polite">${s.oido ? `“${escapeHtml(s.oido)}”` : ''}</div>
+      ${s.oido && !oye ? `<div class="cmp-nota" style="text-align:center;">That is what I heard. Did you say something else? Try again.</div>` : ''}
+      ${s.aviso ? `<div class="cmp-nota" style="text-align:center;">${escapeHtml(s.aviso)}</div>` : ''}
+      <button type="button" class="fallo-mic${oye ? ' oye' : ''}" onclick="falloHablar()" aria-label="${oye ? 'Stop' : 'Speak'}">${oye ? '<i></i>'.repeat(9) : `🎙️ ${s.oido ? 'Try again' : 'Tap and speak'}`}</button>
+      ${s.oido && !oye ? `<button type="button" class="btn btn-ghost" style="width:100%;margin-top:10px;" data-t="${escapeHtml(s.oido)}" onclick="falloResponder(this.dataset.t)">Yes, I said that — check it</button>` : ''}
+      <button type="button" class="fallo-otra" onclick="falloEscribir(true)">⌨️ I can't speak now</button>` : `
+      ${s.aviso ? `<div class="cmp-nota" style="margin-bottom:8px;">${escapeHtml(s.aviso)}</div>` : ''}
+      <div style="display:flex;gap:8px;"><input class="exercise-input" id="fallo-in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Write it here…" onkeydown="if(event.key==='Enter'){event.preventDefault();falloResponder(this.value);}">
+        <button class="btn btn-primary" onclick="falloResponder(document.getElementById('fallo-in').value)">Check</button></div>
+      ${falloVoz() ? `<button type="button" class="fallo-otra" onclick="falloEscribir(false)">🎙️ Say it instead</button>` : ''}`;
+  let racha = 0;
+  for (let k = s.r.length - 1; k >= 0 && s.r[k].bien; k--) racha++;
+  const queda = r && s.r[s.i];
+  c.innerHTML = `
+    <div class="fallo-cab"><button type="button" onclick="navigate('dashboard')" aria-label="Close">✕</button>
+      <div class="fallo-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${s.cola.length}" aria-valuenow="${s.i}"><i style="width:${Math.round((s.i + (r ? 1 : 0)) / s.cola.length * 100)}%"></i></div>
+      <span>${s.i + 1} / ${s.cola.length}</span></div>
+    <div class="exercise" data-repaso="1">
+      <span class="fallo-de">${falloOrigen(f)}</span>
+      ${f.cita ? `<div class="fallo-cita">“${escapeHtml(f.cita)}”</div>` : ''}
+      <div class="exercise-q">${pregunta}</div>
+      ${r ? '' : `<div class="cmp-nota">${FALLO_PIDE[f.tipo] || FALLO_PIDE.fix}${antes}</div>`}
+      ${opciones}
+      ${r ? `<div id="fallo-fb" class="exercise-feedback show compara">
+        ${r.bien ? `<div class="cmp${f.buena.length > 24 ? ' larga' : ''}"><div><b>${escapeHtml(r.escrito)}</b></div></div>` : comparaRespuesta(r.escrito, f.buena)}
+        ${f.nota && !r.bien ? `<div class="cmp-nota">${escapeHtml(f.nota)}</div>` : ''}</div>` : ''}
+    </div>
+    ${r ? `<div class="fallo-pie ${r.bien ? 'bien' : 'mal'}" role="status">
+      <b>${!r.bien ? '✗ Not yet' : queda.hecho ? '🏆 Fixed!' : racha >= 3 ? `🔥 ${racha} in a row!` : '✓ That\'s it!'}</b>
+      <div>${queda.hecho ? 'You don\'t make this mistake anymore.' : `It comes back ${falloCuando(queda)}.`}</div>
+      ${!r.bien && !f.opciones ? '<button type="button" class="fallo-otra" onclick="falloTambienVale()">✓ My answer is also correct</button>' : ''}
+      <button type="button" class="fallo-sigue" id="fallo-sig" onclick="falloSeguir()">CONTINUE</button></div>`
+    : `<div class="fallo-pie">${abajo}</div>`}`;
+  if (r && !r.bien) ponerExplica(document.getElementById('fallo-fb'), r.escrito, f.buena);
+  const foco = document.getElementById(r ? 'fallo-sig' : 'fallo-in');
+  if (foco) foco.focus({ preventScroll: true });
+}
+
+/* El final: sus frases, separadas como en CapWords: las que ya sabe y las de mañana. */
+function falloFin(c, s) {
+  const hoy = todayLocal(), quedan = fallosPendientes(state.fallos, hoy).length, listos = fallosArreglados(state.fallos);
+  const n = s.r.length, bien = s.r.filter(r => r.bien);
+  if (!s.fin) s.fin = Date.now();
+  const seg = Math.max(1, Math.round((s.fin - s.ini) / 1000));
+  const proximo = Object.values(state.fallos || {}).filter(f => f && !f.hecho && f.toca > hoy).map(f => f.toca).sort()[0];
+  const grupo = (titulo, L, clase) => (L.length ? `<div class="fallo-grupo">${titulo}</div><div class="fallo-frases ${clase}">${L.map(r => `<span>${r.hecho ? '🏆 ' : ''}${escapeHtml(r.buena.split(' / ')[0])}</span>`).join('')}</div>` : '');
+  c.innerHTML = `
+    <div class="fallo-fin">
+      <div class="fallo-mari" style="--boca:1;">${mariSVG()}</div>
+      <div class="fallo-titulo">${!n ? 'Nothing to fix right now' : bien.length === n ? 'Perfect!' : bien.length * 2 >= n ? 'Great work!' : 'Good practice!'}</div>
+      ${n ? `<div class="fallo-datos">
+        <div style="color:var(--green);"><small>RIGHT</small>${bien.length} / ${n}</div>
+        <div style="color:var(--accent);"><small>TIME</small>${callReloj(seg)}</div>
+        <div style="color:var(--amber);"><small>FIXED</small>🏆 ${listos}</div></div>
+      ${grupo('Got it', bien, 'bien')}${grupo('Tomorrow again', s.r.filter(r => !r.bien), 'mal')}`
+      : `<div class="cmp-nota" style="text-align:center;">${proximo ? `The next one comes back on ${new Date(proximo + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}.` : 'When you make a mistake, it comes here by itself.'}</div>`}
+    </div>
+    <div class="fallo-pie">
+      ${quedan ? `<button type="button" class="fallo-otra" onclick="falloEmpezar()">🔁 ${Math.min(quedan, FALLOS_DIA)} more</button>` : ''}
+      <button type="button" class="fallo-sigue azul" onclick="navigate('dashboard')">CONTINUE</button></div>`;
 }
 
 /* ── PLAN DE HOY (5 de noviembre) ─────────────────────────────────
@@ -16143,6 +16566,8 @@ function planDeHoy(st, hoy, c) {
     items.push({ id: 'speaking', icono: '🎤', titulo: `Speaking Test · ${cual}`, obligatorio: !!semana,
       detalle: c.speakingHoy ? 'Done today' : cuando, hecho: !!c.speakingHoy });
   }
+  // Sus errores, 5 al día (28 de diciembre). Si no hay ninguno pendiente, no sale.
+  if (c.fallos) items.push({ id: 'fallos', icono: '🎯', titulo: 'Fix my mistakes', detalle: c.fallos.detalle, hecho: c.fallos.hecho });
   if (c.textosEnRepaso) {
     // 3 al día, sí o sí (29 de noviembre): repasarlos con shadowing, no todos
     // los atrasados de una vez (tenía 21).
@@ -16162,9 +16587,9 @@ function planDeHoy(st, hoy, c) {
   if (c.miniExamen) items.push({ id: 'miniexam', icono: '🎓', titulo: 'Mini exam', detalle: c.miniExamen.detalle, hecho: c.miniExamen.hecho });
   /* "Un Today que realmente sea sí o sí, y otro de lo que hago si quiero"
    * (29 de noviembre). Sí o sí: las flashcards, hablar 2 minutos, la gramática,
-   * 3 textos y, la semana de un speaking, el Speaking Test. Lo demás, si le
+   * sus errores, 3 textos y, la semana de un speaking, el Speaking Test. Lo demás, si le
    * queda tiempo. El orden dentro de cada grupo es el de siempre. */
-  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'texts']);
+  const SIEMPRE = new Set(['flash', 'talk', 'grammar', 'fallos', 'texts']);
   items.forEach(i => { i.grupo = SIEMPRE.has(i.id) || i.obligatorio ? 'must' : 'extra'; delete i.obligatorio; });
   return [...items.filter(i => i.grupo === 'must'), ...items.filter(i => i.grupo === 'extra')];
 }
@@ -16197,8 +16622,10 @@ function renderPlanHoy() {
   }
   const u = unidad ? state.units[unidad.key] : null;
   const avance = u ? avanceDeUnidad(u, state.planDiario.desde, hoy) : null;
+  if (traerFallosViejos()) save();
   const items = planDeHoy(state, hoy, {
     unidad,
+    fallos: fallosDelPlan(state.fallos, hoy),
     flashcards: repasadasHoy(state.units, hoy),
     gramatica: avance ? avance.gramatica : null,
     ejercicios: avance ? avance.ejercicios : null,
@@ -16332,6 +16759,7 @@ function abrirDelPlan(id) {
     renderTextReview();
     return document.getElementById('text-review')?.scrollIntoView({ behavior: 'smooth' });
   }
+  if (id === 'fallos') return navigate('fallos');
   if (id === 'listening') return navigate('podcasts');
   if (id === 'life') return navigate('life');
   if (id === 'miniexam') { navigate('miniexam'); if (meEnCurso()) meContinuar(); return; }
@@ -22710,6 +23138,7 @@ function comparaRespuesta(suya, buena) {
     + (otras.length ? `<div class="cmp-nota">Also: ${escapeHtml(otras.map(o => o.t).join(' / '))}</div>` : '');
 }
 function mostrarError(fb, suya, buena, nota) {
+  anotarFalloDe(fb, suya, buena, nota);
   fb.classList.add('compara');
   fb.innerHTML = comparaRespuesta(suya, buena) + (nota ? `<div class="cmp-nota">${escapeHtml(nota)}</div>` : '');
 }
@@ -22886,7 +23315,7 @@ function pintarExplica(id) {
   const r = e.r, p = e.practica, fin = p && (e.bien || e.fallos >= 2);
   const mal = e.mal ? `<div class="explica-mal">${escapeHtml(e.mal)}</div>` : '';
   const escribe = '<div class="globo escribe" role="status" aria-label="Mari is writing"><i></i><i></i><i></i></div>';
-  const chat = x => `<div class="explica-chat"><div class="explica-cara" aria-hidden="true">👩🏽</div><div class="explica-msgs" ${r ? `onclick="explicaSiguiente('${id}', true)"` : ''}>${x}</div></div>`;
+  const chat = x => `<div class="explica-chat"><div class="explica-cara">${mariSVG('66 62 170 170')}</div><div class="explica-msgs" ${r ? `onclick="explicaSiguiente('${id}', true)"` : ''}>${x}</div></div>`;
   if (!r) {
     caja.innerHTML = e.pide ? chat(escribe) : `${mal}<button class="btn btn-ghost btn-sm" onclick="explicarError('${id}')">Try again</button>`;
     return;
@@ -23531,12 +23960,18 @@ mostrarError(fb, userText, answer, explicacion);
           ponerExplica(fb, userText, answer);
         } else {
           fb.innerHTML = genericHint;   // sin veredicto se quedaba en "Analyzing…"
+          anotarFalloDe(fb, userText, answer);
           ponerExplica(fb, userText, answer);
         }
       } catch (e) {
         fb.innerHTML = genericHint;
+        anotarFalloDe(fb, userText, answer);
         ponerExplica(fb, userText, answer);
       }
+      save();   // solo si la IA no dijo que su frase también sirve
+    } else {
+      anotarFalloDe(fb, userText, answer);
+      save();
     }
   }
 }
