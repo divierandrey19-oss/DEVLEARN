@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-28e -->
+<!-- DEVLEARN_BUILD: 2026-12-28f -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -2021,19 +2021,36 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .exercise-feedback.show { display: block; animation: pageIn 0.3s var(--ease); }
 .exercise-feedback.correct { background: var(--green-bg); color: var(--green); }
 .exercise-feedback.wrong { background: var(--red-bg); color: var(--red); }
-.explica { margin-top: 10px; font-size: 0.9rem; line-height: 1.55; overflow-wrap: break-word; }
-.explica.abierta { padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.exercise-feedback.compara { padding: 0; margin-top: 14px; background: none; color: var(--text); }
+.cmp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 1.25rem; font-weight: 700; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.cmp.larga { flex-direction: column; font-size: 1rem; font-weight: 500; }
+.cmp s { color: var(--red); font-weight: 500; }
+.cmp b { color: var(--green); font-weight: 700; }
+.cmp-nota { margin-top: 4px; color: var(--text-2); font-size: 0.88rem; line-height: 1.5; }
+.explica { margin-top: 12px; }
 .exercise-feedback.correct + .explica:not(.abierta) { display: none; }
-.explica-regla { margin: 10px 0; padding: 9px 12px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--accent-glow); font-weight: 600; }
-.explica-ej { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; }
-.explica-ej .btn { padding: 2px 8px; flex-shrink: 0; }
-.explica-ej span { color: var(--text-2); font-size: 0.84rem; }
-.explica-prac { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-.explica-tit { font-weight: 700; margin-bottom: 4px; }
-.explica-si { margin: 8px 0; color: var(--green); }
-.explica-no { margin: 8px 0; color: var(--red); }
+.explica-chat { display: grid; grid-template-columns: 34px 1fr; gap: 8px; margin-top: 4px; }
+.explica-cara { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-3); display: grid; place-items: center; font-size: 1.15rem; }
+.explica-msgs { display: grid; gap: 7px; min-width: 0; }
+.globo { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 10px 13px; border-radius: 14px; background: var(--surface-3); color: var(--text); font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere; }
+.globo:first-child { border-top-left-radius: 4px; }
+.globo:last-child { animation: pageIn 0.3s var(--ease); }
+.globo .m { color: var(--red); }
+.globo .v { color: var(--green); }
+.globo small { color: var(--text-2); }
+.globo-voz { padding: 4px 6px 4px 0; background: none; border: 0; font: inherit; cursor: pointer; }
+.globo.practica { justify-self: stretch; border: 1.5px solid var(--accent); background: var(--accent-glow); }
+.globo.practica .exercise-input { padding: 9px 12px; min-width: 0; }
+.globo.escribe { display: flex; gap: 5px; padding: 14px; }
+.globo.escribe i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: escribe 1s infinite; }
+.globo.escribe i:nth-child(2) { animation-delay: 0.15s; }
+.globo.escribe i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes escribe { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+.explica-si { margin-top: 8px; color: var(--green); }
+.explica-no { margin-top: 8px; color: var(--red); }
 .explica-mal { margin: 8px 0; color: var(--amber); }
-.explica-bot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.explica-bot { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; margin-top: 10px; }
+.explica-bot .btn { border-radius: 14px 14px 4px 14px; }
 
 /* ===========================================================
    AI TUTOR CHAT
@@ -4868,7 +4885,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-28e';
+const APP_BUILD = '2026-12-28f';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -22659,9 +22676,43 @@ function levenshtein(a, b) {
  * Elevate ("Tell me more"): un botón debajo del error le explica, en español,
  * qué estuvo mal en LO QUE ÉL ESCRIBIÓ, y le pone otra frase parecida para ver
  * si entendió. Si no, se lo explica de otra forma. Solo gasta su clave cuando
- * lo toca. Nada de esto cambia la nota del ejercicio. */
+ * lo toca. Nada de esto cambia la nota del ejercicio.
+ *
+ * Después de ver el video de Elevate (28 de diciembre) escogió esta forma: su
+ * error tachado al lado de la respuesta, y Mari explicando con mensajes cortos,
+ * uno por uno, en vez de un párrafo. */
 const _explica = {};
 let _explicaN = 0;
+
+/* Su respuesta tachada y la correcta. En una frase, solo lo que cambia. */
+function comparaRespuesta(suya, buena) {
+  const pal = t => String(t || '').trim().split(/\s+/).filter(Boolean);
+  const n = w => w.toLowerCase().replace(/[\u2018\u2019\u00B4`]/g, "'").replace(/[.,!?;:"]/g, '');
+  // Las palabras en común, en orden (la subsecuencia más larga).
+  const comunes = (a, b) => {
+    const T = a.map(() => []), v = (i, j) => (i < 0 || j < 0 ? 0 : T[i][j]);
+    a.forEach((x, i) => b.forEach((y, j) => { T[i][j] = n(x) === n(y) ? v(i - 1, j - 1) + 1 : Math.max(v(i - 1, j), v(i, j - 1)); }));
+    const A = new Set(), B = new Set();
+    for (let i = a.length - 1, j = b.length - 1; i >= 0 && j >= 0;) {
+      if (n(a[i]) === n(b[j])) { A.add(i--); B.add(j--); } else if (v(i - 1, j) >= v(i, j - 1)) i--; else j--;
+    }
+    return { A, B };
+  };
+  const a = pal(suya);
+  // Con varias respuestas válidas, se compara con la más parecida a la suya.
+  const [mejor, ...otras] = String(buena || '').split(/\s+[\/|]\s+/).filter(Boolean)
+    .map(t => ({ t, c: comunes(a, pal(t)) })).sort((x, y) => y.c.A.size - x.c.A.size);
+  if (!mejor) return '';
+  const b = pal(mejor.t), larga = a.length > 3 || b.length > 3, junto = mejor.c.A.size > 0;
+  const marca = (w, igual, tag) => w.map((x, i) => (igual.has(i) ? escapeHtml(x) : `<${tag}>${escapeHtml(x)}</${tag}>`)).join(' ');
+  const lado = (w, igual, tag) => (junto ? marca(w, igual, tag) : `<${tag}>${escapeHtml(w.join(' '))}</${tag}>`);
+  return `<div class="cmp${larga ? ' larga' : ''}">${a.length ? `<div>${lado(a, mejor.c.A, 's')}</div>` : ''}<div>${lado(b, mejor.c.B, 'b')}</div></div>`
+    + (otras.length ? `<div class="cmp-nota">Also: ${escapeHtml(otras.map(o => o.t).join(' / '))}</div>` : '');
+}
+function mostrarError(fb, suya, buena, nota) {
+  fb.classList.add('compara');
+  fb.innerHTML = comparaRespuesta(suya, buena) + (nota ? `<div class="cmp-nota">${escapeHtml(nota)}</div>` : '');
+}
 
 function explicaTarjeta(fb) { return fb && fb.closest ? fb.closest('.exercise, .grammar-drill-item') : null; }
 function quitarExplica(fb) {
@@ -22683,7 +22734,7 @@ function ponerExplica(fb, suya, buena) {
   const caja = document.createElement('div');
   caja.className = 'explica';
   caja.id = id;
-  caja.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="explicarError('${id}')">🤔 Explain it to me</button>`;
+  caja.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="explicarError('${id}')">👩🏽 Explain it to me</button>`;
   fb.insertAdjacentElement('afterend', caja);
 }
 
@@ -22692,24 +22743,32 @@ const EXPLICA_PRACTICA = `practica: one NEW everyday sentence that tests the sam
   - pista: a short clue in Spanish that does not say the answer.`;
 
 function explicaPrompt(e, otraVez) {
-  return `Explain a mistake to a Colombian student of English (level A2, starting B1). Write the explanations in simple Spanish, speaking to the student as "tú".
+  return `You are Mari, a kind English teacher. Explain a mistake to a Colombian student (level A2, starting B1) in a chat. Write in simple Spanish, speaking to the student as "tú".
 
 Exercise: "${e.pregunta}"
 Correct answer: "${e.buena}"
-The student answered: "${e.suya}"
+The student answered: ${e.suya ? `"${e.suya}"` : '(nothing: they did not know)'}
 ${e.tema ? `Grammar topic in the book: ${e.tema}\n` : ''}${otraVez && e.r ? `
-The student read this explanation and still does not understand: "${e.r.porque}"
+The student read these messages and still does not understand: "${e.r.mensajes.join(' ')}"
 Explain it a DIFFERENT way: one idea only, even simpler words, and compare it with how we say it in Spanish.
 ` : ''}
 Return JSON:
-{"tambien_sirve":false,"porque":"…","regla":"…","ejemplos":[{"en":"…","es":"…"}],"practica":{"frase":"…","respuesta":"…","pista":"…"}}
+{"tambien_sirve":false,"mensajes":["…","…"],"regla":"…","ejemplo":{"en":"…","es":"…"},"practica":{"frase":"…","respuesta":"…","pista":"…"}}
 
 - tambien_sirve: true only if the student's answer is also correct, natural English and does what the exercise asks.
-- porque: 2 or 3 short sentences. Say exactly what is wrong in the STUDENT's answer and why, quoting their English words. If it comes from translating from Spanish, say so. If it is only spelling, say that. Do not just repeat the correct answer.
+- mensajes: 2 or 3 chat messages of 15 words or fewer, one idea in each. First: what is wrong in what the STUDENT wrote. Then: why, with the rule. If it comes from translating from Spanish, say so. If it is only spelling, say that. Do not greet, and do not just repeat the correct answer.
+- Mark only the exact piece that is wrong with ~~ ~~ and the exact piece that makes it right with ** **, for example: "Escribiste ~~work~~, como si fuera I work." and "Con he, she, it: verbo + **s**."
 - If the exercise is about vocabulary and not grammar, explain what the student's word means and what the correct one means, and practice the correct one.
 - regla: the pattern in one short line, for example: he / she / it + verbo con -s. For vocabulary: the word = its meaning.
-- ejemplos: 2 short everyday sentences with the same rule, different from the exercise, with natural Colombian Spanish.
+- ejemplo: one short everyday sentence with the same rule, different from the exercise, with the key piece between ** ** ("My brother work**s** with me."), and its natural Colombian Spanish.
 - ${EXPLICA_PRACTICA}`;
+}
+
+/* Lo que Mari marca: ~~mal~~ en rojo y **bien** en verde. Lo demás, texto. */
+function explicaMarca(t) {
+  // Con el guion que no se parte: "-ing" quedaba en dos renglones.
+  const b = c => (_, x) => `<b class="${c}">${x.replace(/-/g, '\u2011')}</b>`;
+  return escapeHtml(t).replace(/~~(.+?)~~/g, b('m')).replace(/\*\*(.+?)\*\*/g, b('v'));
 }
 
 /* Una práctica sin espacio, con dos, o sin respuesta no se puede calificar: no se muestra. */
@@ -22719,10 +22778,12 @@ function explicaPractica(p) {
   return { frase, respuesta, pista: String(p.pista || '').trim() };
 }
 function explicaLimpia(d) {
-  if (!d || !String(d.porque || '').trim()) return null;
+  const mensajes = (Array.isArray(d && d.mensajes) ? d.mensajes : []).map(m => String(m || '').trim()).filter(Boolean).slice(0, 4);
+  if (!mensajes.length) return null;
+  const j = d.ejemplo;
   return {
-    sirve: d.tambien_sirve === true, porque: String(d.porque).trim(), regla: String(d.regla || '').trim(),
-    ejemplos: (Array.isArray(d.ejemplos) ? d.ejemplos : []).filter(x => x && x.en).slice(0, 2).map(x => ({ en: String(x.en), es: String(x.es || '') })),
+    sirve: d.tambien_sirve === true, mensajes, regla: String(d.regla || '').trim(),
+    ejemplo: j && j.en ? { en: String(j.en), es: String(j.es || '') } : null,
     practica: explicaPractica(d.practica),
   };
 }
@@ -22746,10 +22807,31 @@ async function explicarError(id, otraVez) {
     const r = explicaLimpia(AIService._parseClaudeJSON(raw));
     if (!r) throw new Error('JSON');
     e.r = r;
+    e.vistos = 0;
     explicaNueva(e, r.practica);
   } catch (err) { e.mal = 'It could not be explained right now. Check your connection and try again.'; }
   e.pide = false;
+  if (e.r && !e.mal) explicaSiguiente(id); else pintarExplica(id);
+}
+
+/* Los mensajes de Mari, uno por uno. Tocar el chat los muestra todos. */
+function explicaGlobos(e) {
+  const r = e.r;
+  return [
+    ...(r.sirve ? ['✅ Tu respuesta también está bien.'] : []), ...r.mensajes,
+  ].map(m => `<div class="globo">${explicaMarca(m)}</div>`).concat(r.ejemplo
+    ? [`<div class="globo"><button class="globo-voz" data-t="${escapeHtml(r.ejemplo.en.replace(/\*\*|~~/g, ''))}" onclick="event.stopPropagation();speak(this.dataset.t)" aria-label="Listen">🔊</button> ${explicaMarca(r.ejemplo.en)}<br><small>${escapeHtml(r.ejemplo.es)}</small></div>`] : []);
+}
+function explicaSiguiente(id, todo) {
+  const e = _explica[id];
+  if (!e || !e.r) return;
+  clearTimeout(e.reloj);
+  const total = explicaGlobos(e).length;
+  if (e.vistos >= total) return;
+  const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  e.vistos = todo || quieto ? total : e.vistos + 1;
   pintarExplica(id);
+  if (e.vistos < total) e.reloj = setTimeout(() => explicaSiguiente(id), 1300);
 }
 function explicaNueva(e, p) {
   e.practica = p; e.fallos = 0; e.bien = false; e.escrito = '';
@@ -22803,27 +22885,24 @@ function pintarExplica(id) {
   caja.classList.add('abierta');
   const r = e.r, p = e.practica, fin = p && (e.bien || e.fallos >= 2);
   const mal = e.mal ? `<div class="explica-mal">${escapeHtml(e.mal)}</div>` : '';
+  const escribe = '<div class="globo escribe" role="status" aria-label="Mari is writing"><i></i><i></i><i></i></div>';
+  const chat = x => `<div class="explica-chat"><div class="explica-cara" aria-hidden="true">👩🏽</div><div class="explica-msgs" ${r ? `onclick="explicaSiguiente('${id}', true)"` : ''}>${x}</div></div>`;
   if (!r) {
-    caja.innerHTML = e.pide ? '<div aria-live="polite">⏳ Looking at your answer…</div>' : `${mal}<button class="btn btn-ghost btn-sm" onclick="explicarError('${id}')">Try again</button>`;
+    caja.innerHTML = e.pide ? chat(escribe) : `${mal}<button class="btn btn-ghost btn-sm" onclick="explicarError('${id}')">Try again</button>`;
     return;
   }
-  caja.innerHTML = `
-    ${r.sirve ? '<div class="explica-si">✅ Your answer also works.</div>' : ''}
-    <div>${escapeHtml(r.porque)}</div>
-    ${r.regla ? `<div class="explica-regla">${escapeHtml(r.regla)}</div>` : ''}
-    ${r.ejemplos.map(x => `<div class="explica-ej"><button class="btn btn-ghost btn-sm" data-t="${escapeHtml(x.en)}" onclick="speak(this.dataset.t)" aria-label="Listen">🔊</button><div><strong>${escapeHtml(x.en)}</strong><br><span>${escapeHtml(x.es)}</span></div></div>`).join('')}
-    ${p ? `<div class="explica-prac">
-      <div class="explica-tit">Now you try</div>
-      <div>${escapeHtml(p.frase)}</div>
+  const globos = explicaGlobos(e), listo = e.vistos >= globos.length;
+  const practica = !p || !listo ? '' : `<div class="globo practica">
+      <strong>Now you try</strong><br>${escapeHtml(p.frase)}
       ${fin ? '' : `<div style="display:flex;gap:8px;margin-top:8px;"><input id="${id}-in" class="exercise-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="What goes in the gap?" value="${escapeHtml(e.escrito || '')}" onkeydown="if(event.key==='Enter')explicaRevisar('${id}')"><button class="btn btn-primary btn-sm" onclick="explicaRevisar('${id}')">Check</button></div>`}
       ${e.bien ? `<div class="explica-si">✅ ${escapeHtml(e.escrito)} — that's it!</div>` : fin ? `<div class="explica-no">❌ The answer is <strong>${escapeHtml(p.respuesta)}</strong></div>` : e.fallos ? `<div class="explica-no">❌ Not yet. ${p.pista ? '💡 ' + escapeHtml(p.pista) : 'Try again.'}</div>` : ''}
-    </div>` : ''}
-    ${mal}
-    ${e.pide ? '<div aria-live="polite" style="margin-top:12px;">⏳ One moment…</div>' : `<div class="explica-bot">
-      <button class="btn btn-ghost btn-sm" onclick="explicaCerrar('${id}')">👍 I get it</button>
-      ${!p || fin ? `<button class="btn btn-ghost btn-sm" onclick="explicarOtra('${id}')">🔁 Another one</button>` : ''}
+    </div>`;
+  caja.innerHTML = chat(globos.slice(0, e.vistos).join('') + practica + (e.pide || !listo ? escribe : '')) + mal
+    + (e.pide || !listo ? '' : `<div class="explica-bot">
       <button class="btn btn-ghost btn-sm" onclick="explicarError('${id}', true)">😕 Explain it another way</button>
-    </div>`}`;
+      ${!p || fin ? `<button class="btn btn-ghost btn-sm" onclick="explicarOtra('${id}')">🔁 Another one</button>` : ''}
+      <button class="btn btn-ghost btn-sm" onclick="explicaCerrar('${id}')">👍 I get it</button>
+    </div>`);
 }
 
 // ── Data-attribute exercise checkers ──────────────────────────
@@ -22881,9 +22960,8 @@ Respond ONLY with JSON: {"correct": true|false, "feedback": "one brief sentence 
         if (!data) throw new Error('parse');
         input.style.borderColor = data.correct ? 'var(--green)' : 'var(--red)';
         fb.className = 'exercise-feedback show ' + (data.correct ? 'correct' : 'wrong');
-        fb.innerHTML = data.correct
-          ? `✅ <strong>Correct!</strong> <span style="opacity:0.7">${data.feedback}</span>`
-          : `❌ ${data.feedback} <br><span style="font-size:0.8rem;opacity:0.7">Expected: ${ans}</span>`;
+        if (data.correct) fb.innerHTML = `✅ <strong>Correct!</strong> <span style="opacity:0.7">${data.feedback}</span>`;
+        else mostrarError(fb, userAnswer, ans, data.feedback);
         if (data.correct) {
           correctStreak++;
           Sound.correct();
@@ -22920,9 +22998,8 @@ function _checkOpenLocal(idx, input, ans, exp, question, fb) {
   const correct = smartCheck(input.value, ans, question);
   input.style.borderColor = correct ? 'var(--green)' : 'var(--red)';
   fb.className = 'exercise-feedback show ' + (correct ? 'correct' : 'wrong');
-  fb.innerHTML = correct
-    ? '✅ <strong>Correct!</strong>' + (exp ? ' <span style="opacity:0.7">' + exp + '</span>' : '')
-    : '❌ <strong>Expected:</strong> ' + ans + (exp ? ' — ' + exp : '');
+  if (correct) fb.innerHTML = '✅ <strong>Correct!</strong>' + (exp ? ' <span style="opacity:0.7">' + exp + '</span>' : '');
+  else mostrarError(fb, input.value, ans, exp);
   state.stats.exercisesDone++;
   if (correct) {
     correctStreak++;
@@ -23384,9 +23461,7 @@ async function checkGrammarDrill(pfx, di) {
     input.focus(); input.select();
     input.addEventListener('focus', () => { input.style.borderColor = ''; }, { once: true });
 
-    const genericHint = type === 'error_correction'
-      ? `❌ Not quite — the answer is: <strong>${escapeHtml(answer)}</strong>`
-      : `❌ Expected: <strong>${escapeHtml(answer)}</strong>`;
+    const genericHint = comparaRespuesta(userText, answer);
     fb.innerHTML = genericHint;
     fb.style.color = 'var(--text-2)';
 
@@ -23451,7 +23526,7 @@ ERROR | <one sentence in simple English explaining the specific grammar mistake>
           }
         } else if (texto) {
           const explicacion = texto.replace(/^ERROR\s*\|?\s*/i, '').trim();
-          fb.innerHTML = `❌ ${escapeHtml(explicacion)}<br><span style="color:var(--text-3);font-size:0.72rem;margin-top:3px;display:block;">Expected: <strong style="color:var(--text-2);">${escapeHtml(answer)}</strong></span>`;
+mostrarError(fb, userText, answer, explicacion);
           fb.style.color = 'var(--text-2)';
           ponerExplica(fb, userText, answer);
         } else {
@@ -23991,7 +24066,7 @@ function exerciseCorrect(idx, input, fb, ans, exp, forcedStateKey) {
 function exerciseWrong(idx, input, fb, ans, exp) {
   if (input) { input.style.borderColor = 'var(--red)'; input.focus(); input.select(); }
   fb.className = 'exercise-feedback show wrong';
-  fb.innerHTML = '❌ <strong>Expected:</strong> ' + ans + (exp ? ' — ' + exp : '');
+  mostrarError(fb, input ? input.value : '', ans, exp === `Expected: ${ans}` ? '' : exp);
   state.stats.exercisesDone++;
   const wordFromAns = (ans || '').split(/\s+/).find(w => w.length > 2) || ans || '';
   addWeakArea('vocabulary', wordFromAns);
@@ -24056,7 +24131,7 @@ function checkSentenceBuilder(idx, ans, exp, stateKey) {
     exerciseCorrect(idx, null, fb, ans, exp, stateKey);
     document.querySelectorAll(`[id^="sbw-${idx}-"]`).forEach(b => b.style.pointerEvents = 'none');
   } else {
-    if (fb) { fb.className='exercise-feedback show wrong'; fb.innerHTML=`❌ <strong>Correct order:</strong> ${ans}`; ponerExplica(fb, built, ans); }
+    if (fb) { fb.className='exercise-feedback show wrong'; mostrarError(fb, built, ans, exp); ponerExplica(fb, built, ans); }
     Sound.wrong(); correctStreak = 0;
     // Pass first meaningful word from the answer sentence into SRS
     const wordFromAns = (ans || '').split(/\s+/).find(w => w.length > 3) || '';
@@ -24142,7 +24217,8 @@ function checkMC(btn, idx, sel, ans, exp) {
   if (!correct) opts.forEach(o => { if (smartCheck(o.textContent, ans)) o.classList.add('correct'); });
   const fb = document.getElementById('ex-fb-' + idx);
   fb.className = 'exercise-feedback show ' + (correct ? 'correct' : 'wrong');
-  fb.innerHTML = correct ? '✅ <strong>Correct!</strong> ' + (exp || '') : '❌ <strong>The answer is:</strong> ' + ans + (exp ? ' — ' + exp : '');
+  if (correct) fb.innerHTML = '✅ <strong>Correct!</strong> ' + (exp || '');
+  else mostrarError(fb, sel, ans, exp);
   state.stats.exercisesDone++;
   if (correct) {
     correctStreak++;
