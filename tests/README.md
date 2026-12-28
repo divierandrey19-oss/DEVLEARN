@@ -192,6 +192,13 @@ dibujan ahí. Cada botón dice qué abre con `data-tab`, no por su posición. Un
 unidad con fotos subidas para Claude lo dice, en vez de "This unit is empty".
 "Free space" se quitó: las fotos volvían de IndexedDB al abrir la app.
 
+`mini-examen.test.js` — El examen de reading y listening (28 de diciembre).
+Revisa el contenido (400 palabras o más, cada respuesta con su frase exacta en
+el texto, todas las opciones explicadas, la correcta no se delata por larga ni por
+la letra) y que funcione: dos escuchas y no tres, un audio que falla no gasta una,
+salir guarda las respuestas, las blancas avisan, y sale en el plan hasta hacerlo.
+Para agregar otro, una entrada más en `MINI_EXAMENES`: estas pruebas lo revisan.
+
 `decirla-en-ingles.test.js` — Tarjetas al revés en el repaso (27 de diciembre):
 5 de cada 20 muestran el español, él dice la palabra y voltea. Solo las que ya
 reconoce bien, primero las que nunca ha dicho. Again no la vuelve olvidada

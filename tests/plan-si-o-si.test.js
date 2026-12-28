@@ -99,7 +99,7 @@ test('la barra y el "listo" cuentan solo lo de sí o sí', () => {
     return { renderPlanHoy };`, {
     ...base, state, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => repasadas, textReviewsDue: () => [],
-    textInReview: () => false, vidaHoy: () => 0, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
+    textInReview: () => false, vidaHoy: () => 0, miniExamenDelPlan: () => null, escapeHtml: x => String(x), textosRecordadosHoy: () => [],
   });
   renderPlanHoy();
   assert.match(el.innerHTML, /✅ Must do today/);
@@ -141,7 +141,7 @@ test('el renglón de textos cuenta los que practicó hoy', () => {
     return { renderPlanHoy };`, {
     ...base, state, document: { getElementById: id => (id === 'plan-hoy' ? el : null) },
     todayLocal: () => HOY, save: () => {}, repasadasHoy: () => 0, textReviewsDue: () => Array(18).fill({}),
-    textInReview: () => true, vidaHoy: () => 0, escapeHtml: x => String(x), textosRecordadosHoy: () => practicados,
+    textInReview: () => true, vidaHoy: () => 0, miniExamenDelPlan: () => null, escapeHtml: x => String(x), textosRecordadosHoy: () => practicados,
   });
   renderPlanHoy();
   assert.match(el.innerHTML, /0 \/ 3 today · 18 waiting/);

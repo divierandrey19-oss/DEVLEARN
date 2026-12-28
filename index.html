@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-27b -->
+<!-- DEVLEARN_BUILD: 2026-12-28a -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -3065,6 +3065,45 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .pr-weak-bar { height: 100%; background: var(--red); border-radius: 99px; transition: width 0.8s var(--ease-out-quart); }
 
 /* ===========================================================
+   MINI EXAMEN — reading y listening
+   =========================================================== */
+#page-miniexam { --me-top: 70px; }   /* debajo de la barra de arriba */
+#page-miniexam .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.me-cab { position: sticky; top: var(--me-top, 0px); z-index: 20; display: flex; align-items: center; gap: 12px; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 14px; margin-bottom: 12px; }
+.me-suave { color: var(--text-3); font-size: 0.78rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.me-dos { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: start; }
+.me-dos.listening { grid-template-columns: 1fr; max-width: 720px; }
+.me-dos.reading .me-texto { position: sticky; top: calc(var(--me-top, 0px) + 66px); max-height: calc(100vh - var(--me-top, 0px) - 90px); overflow-y: auto; padding-right: 8px; }
+.me-texto { font-size: 1rem; line-height: 1.75; overflow-wrap: break-word; }
+.me-texto p { margin: 0 0 14px; }
+.me-num { color: var(--text-3); font-size: 0.7rem; font-weight: 700; margin-right: 8px; }
+.me-lados { display: none; }
+.me-preg { margin-bottom: 24px; }
+.me-q { font-weight: 600; line-height: 1.45; margin-bottom: 10px; }
+.me-op { display: flex; gap: 10px; width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 7px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem; line-height: 1.4; cursor: pointer; }
+.me-op b { color: var(--text-3); }
+.me-op.elegida { border-color: var(--accent); background: var(--accent-glow); }
+.me-op.elegida b { color: var(--accent); }
+.me-barra { height: 5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin: 12px 0 22px; }
+.me-barra > div { height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+.me-rev { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 11px 13px; margin-bottom: 8px; font-size: 0.86rem; }
+.me-rev summary { cursor: pointer; font-weight: 600; line-height: 1.45; }
+.me-rev .me-texto { margin-top: 12px; font-size: 0.92rem; }
+.me-por { padding: 9px 0 0; line-height: 1.45; }
+.me-por span { display: block; color: var(--text-2); font-size: 0.82rem; margin-top: 2px; }
+.me-por.si b { color: var(--green); }
+.me-por.no b { color: var(--red); }
+.me-prueba { margin-top: 12px; padding: 9px 11px; border-radius: 9px; background: var(--green-bg); line-height: 1.45; }
+@media (max-width: 880px) {
+  #page-miniexam { --me-top: 66px; }
+  .me-dos, .me-dos.listening { display: block; }
+  .me-dos.reading .me-texto { position: static; max-height: none; overflow: visible; padding: 0; }
+  .me-dos[data-lado="texto"] .me-pregs, .me-dos[data-lado="preg"] .me-texto { display: none; }
+  .me-lados { display: flex; gap: 6px; position: sticky; top: calc(var(--me-top, 0px) + 58px); z-index: 19; background: var(--bg-elevated); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .me-lados button { flex: 1; padding: 9px; border-radius: 9px; font-size: 0.84rem; font-weight: 600; color: var(--text-3); }
+  .me-lados button.activo { background: var(--accent); color: #fff; }
+}
+/* ===========================================================
    MOBILE
    =========================================================== */
 @media (max-width: 880px) {
@@ -3727,6 +3766,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
       <button type="button" class="nav-item" onclick="navigate('podcasts')"><span class="nav-icon">🎧</span> Podcasts</button>
       <button type="button" class="nav-item" onclick="navigate('verbs')"><span class="nav-icon">🔤</span> Verbs <span class="nav-badge" id="verbs-count">0</span></button>
       <button type="button" class="nav-item" onclick="navigate('texts')"><span class="nav-icon">📝</span> My texts</button>
+      <button type="button" class="nav-item" onclick="navigate('miniexam')"><span class="nav-icon">🎓</span> Mini exam</button>
       <button type="button" class="nav-item" onclick="openFocusMode()"><span class="nav-icon">🎯</span> Focus Mode</button>
     </nav>
 
@@ -3952,6 +3992,12 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
     <div class="page" id="page-texts">
       <div class="section-title">📝 My texts</div>
       <div id="texts-content"></div>
+    </div>
+
+    <!-- Reading y listening como en el examen — renderMiniExamen() -->
+    <div class="page" id="page-miniexam">
+      <div class="section-title">🎓 Mini exam</div>
+      <div id="miniexam-content"></div>
     </div>
 
     <div class="page" id="page-podcasts">
@@ -4776,7 +4822,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-27b';
+const APP_BUILD = '2026-12-28a';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -12967,10 +13013,10 @@ function navigate(page) {
   const titles = {
     'dashboard': 'Dashboard', 'levels': 'Levels', 'level': 'Level',
     'unit': 'Unit', 'progress': 'Progress', 'flashcards-all': 'Flashcards',
-    'vocab-all': 'Vocabulary', 'tutor': 'AI Tutor', 'podcasts': 'Podcasts', 'verbs': 'Verbs', 'texts': 'My texts', 'life': 'My life',
+    'vocab-all': 'Vocabulary', 'tutor': 'AI Tutor', 'podcasts': 'Podcasts', 'verbs': 'Verbs', 'texts': 'My texts', 'life': 'My life', 'miniexam': 'Mini exam',
   };
   document.getElementById('page-title').textContent = titles[page] || page;
-  const navMap = { 'dashboard': 0, 'levels': 1, 'life': 2, 'progress': 3, 'flashcards-all': 4, 'vocab-all': 5, 'tutor': 6, 'podcasts': 7, 'verbs': 8, 'texts': 9 };
+  const navMap = { 'dashboard': 0, 'levels': 1, 'life': 2, 'progress': 3, 'flashcards-all': 4, 'vocab-all': 5, 'tutor': 6, 'podcasts': 7, 'verbs': 8, 'texts': 9, 'miniexam': 10 };
   if (navMap[page] !== undefined) {
     document.querySelectorAll('.nav-item')[navMap[page]].classList.add('active');
   }
@@ -12984,6 +13030,8 @@ function navigate(page) {
   if (page === 'verbs') renderVerbs();
   if (page === 'life') renderLife();
   if (page === 'texts') renderTexts();
+  mePausar();
+  if (page === 'miniexam') renderMiniExamen();
   if (window.innerWidth <= 880) {
     const sb = document.getElementById('sidebar');
     sb.classList.remove('open');
@@ -14632,6 +14680,7 @@ function currentActivity() {
   if (id === 'page-flashcards-all') return document.getElementById('fc-card') ? '🃏 Flashcards' : null;
   if (id === 'page-verbs')          return document.getElementById('vb-card') ? '🔤 Verbos' : null;
   if (id === 'page-vocab-all')      return dentro('#vocab-grid .vocab-card') ? '📖 Vocabulario' : null;
+  if (id === 'page-miniexam')       return miniEx && miniEx.seg ? '🎓 Mini exam' : null;
   if (id === 'page-tutor')          return dentro('#standalone-chat-msgs .msg-user') ? '🎙️ Mari' : null;
   return null;
 }
@@ -14924,6 +14973,456 @@ function markRecDay() {
   return true;
 }
 
+/* ── MINI EXAMEN: reading y listening ─────────────────────────────
+ * El final internacional es el 30% de su nota y tiene textos largos de mucha
+ * comprensión; la app no practicaba ninguno. "Tampoco quiero algo fácil" (28 de
+ * diciembre): textos de más de 400 palabras y preguntas donde no basta con
+ * encontrar la misma palabra. Al final, por cada una, la frase que daba la
+ * respuesta (`prueba`, copiada exacta del texto) y por qué cada opción sí o no
+ * (`por`, en español). El de cada unidad se hace después de verla; este primero
+ * es de temas del A2, que ya vio entero. Los personajes son inventados.
+ * Los intentos quedan en state.miniExams[id]; el que va a medias, en
+ * localStorage, para que una llamada no le borre las respuestas. */
+const MINI_EXAMENES = [
+  { id: 'a2_1', nivel: 'A2', titulo: 'Mini exam 1', temas: 'Technology, travel, food and health',
+    reading: {
+      titulo: 'Seven Days Without a Screen', minutos: 20,
+      parrafos: [
+        `When Marcos Rivera's sister suggested a week in the mountains with no phones, he laughed. Marcos, 29, designs apps for a living, and he usually checks his messages before he gets out of bed. "I said yes because I was sure she was going to forget about it," he admits. She didn't. Two weeks later, she was standing outside his apartment at six in the morning with a backpack and an old paper map.`,
+        `The first two days were harder than he expected. There was no signal at the small hotel, and the owner, Mrs. Duarte, kept the only telephone in the kitchen. Marcos took his phone out of his pocket again and again, although he knew it was turned off. At dinner he didn't know what to do with his hands. "I wasn't worried about missing something important," he says. "I simply couldn't sit still. That scared me a little."`,
+        `On the third day, the two of them got lost. The map was from 1998, and the bridge they were looking for wasn't there anymore. Marcos was sure that an app could solve the problem in ten seconds, and he said so several times. His sister didn't answer. Instead, she knocked on the door of the nearest house. An old man invited them in, made them coffee, and drew a new route on the back of an envelope. They stayed for three hours. "An app can take you to the right place," Marcos says, "but it can't tell you a story about every house on the road."`,
+        `Not everything changed, of course. Newspapers love people who throw their phones into a river and start a new life. Marcos isn't one of them. He turned his phone on before the bus left the town, and he spent the trip home answering 214 messages. He still designs apps, and he still thinks that they make life easier. His sister, who planned to post her photos that same night, didn't touch hers until the weekend.`,
+        `However, there are small differences. The phone now sleeps in the living room. On Sundays, he and his sister walk to a neighborhood they don't know, without a map of any kind. And last month he suggested something unusual at work: a button that closes his company's app after thirty minutes. His boss thought it was a joke. "People told me it was a bad idea for the business," Marcos says. "Maybe. But nobody told me it was a bad idea for the users."`,
+        `The envelope is on the wall above his desk, next to three design awards. When visitors ask about it, he always starts with the coffee.`,
+      ],
+      preguntas: [
+        { tipo: 'Detail', q: 'Why did Marcos agree to go on the trip?', correcta: 1,
+          prueba: 'I said yes because I was sure she was going to forget about it',
+          opciones: ['He needed a rest from designing apps all day.', 'He believed it was never going to happen.', 'His sister had already organized everything.', 'He wanted to prove that he could live without his phone.'],
+          por: ['El texto dice que diseña apps, pero nunca que quisiera descansar de eso.', 'Dijo que sí porque estaba seguro de que a ella se le iba a olvidar: no creía que el viaje fuera a pasar.', 'Ella llegó lista dos semanas después. Cuando él aceptó, era solo una sugerencia.', 'Suena lógico, pero es una idea tuya: el texto da otra razón. De hecho, él se rio.'] },
+        { tipo: 'Inference', q: 'What scared Marcos during the first days?', correcta: 3,
+          prueba: "I simply couldn't sit still. That scared me a little.",
+          opciones: ['The idea of missing an important message from work', 'Staying in a place with only one telephone', 'Having dinner with people he had just met', 'Seeing how much he depended on his phone'],
+          por: ['Es la trampa: él dice justo lo contrario, "I wasn\'t worried about missing something important".', 'El teléfono de la cocina es un detalle del hotel. Nunca dice que eso lo asustara.', 'No se habla de otras personas en la cena, solo de que no sabía qué hacer con las manos.', '"That" se refiere a lo anterior: no podía estarse quieto sin el celular. Eso le mostró cuánto lo necesitaba.'] },
+        { tipo: 'Vocabulary', q: 'In paragraph 2, "sit still" means to…', correcta: 0,
+          prueba: "At dinner he didn't know what to do with his hands.",
+          opciones: ['stay calm, without moving all the time.', 'continue eating at the table.', 'stay in the same place for a whole week.', 'sit without talking to anyone.'],
+          por: ['Las frases de antes te lo dicen: sacaba el celular una y otra vez y no sabía qué hacer con las manos.', '"Still" también significa "todavía", y por eso parece correcta. Aquí significa "quieto".', 'Habla de cómo se sentía en ese momento, no de quedarse en el hotel.', 'El problema eran las manos y el movimiento, no hablar.'] },
+        { tipo: 'Inference', q: "When they got lost, how did his sister react to Marcos's comments about apps?", correcta: 2,
+          prueba: "His sister didn't answer. Instead, she knocked on the door of the nearest house.",
+          opciones: ['She agreed, but there was no signal in that area.', 'She got angry and walked away.', 'She ignored them and found another solution.', 'She asked him to draw a better map.'],
+          por: ['En el hotel no había señal, pero ella no le dio la razón: no respondió.', 'No contestar no es lo mismo que enojarse, y no se fue: fue a tocar una puerta.', '"Didn\'t answer" + "Instead": no le hizo caso y buscó ayuda de otra manera.', 'Quien dibujó la ruta fue el señor de la casa.'] },
+        { tipo: 'Intention', q: `What does Marcos mean when he says that an app "can't tell you a story about every house on the road"?`, correcta: 0,
+          prueba: "it can't tell you a story about every house on the road",
+          opciones: ['Technology is useful, but it can\'t replace people.', 'Apps give wrong directions in the mountains.', 'The old man talked for too long.', 'His company should make an app with local stories.'],
+          por: ['Primero acepta que la app sirve ("can take you to the right place") y luego dice lo que le falta: lo humano.', 'Dice lo contrario: la app te lleva al lugar correcto. El que estaba mal era el mapa de papel.', 'Se quedaron tres horas, pero él lo cuenta como algo bueno.', 'Es diseñador, así que suena posible, pero no propone eso.'] },
+        { tipo: 'Detail', q: 'After the trip, who waited longer to use a phone again?', correcta: 1,
+          prueba: "didn't touch hers until the weekend",
+          opciones: ['Marcos', 'His sister', 'They both waited the same time.', 'The text doesn\'t say.'],
+          por: ['Él lo prendió antes de que el bus saliera del pueblo.', '"Hers" es el celular de ella: no lo tocó hasta el fin de semana, aunque pensaba usarlo esa noche.', 'Él lo usó ese mismo día y ella, días después.', 'Sí lo dice, pero con "hers", sin repetir la palabra "phone".'] },
+        { tipo: 'Intention', q: 'Why does the writer mention people who throw their phones into a river?', correcta: 3,
+          prueba: "Marcos isn't one of them.",
+          opciones: ['To recommend a life without technology', 'To explain what his sister wanted to do', 'To say that newspapers don\'t tell the truth', 'To show that Marcos\'s change was less dramatic'],
+          por: ['El texto no recomienda eso: Marcos sigue diseñando apps y cree que ayudan.', 'Ella quería una semana sin celulares, no dejarlos para siempre.', 'Dice que a los periódicos les encantan esas historias, no que mientan.', 'Es un contraste: pone un caso extremo y enseguida dice "Marcos isn\'t one of them".'] },
+        { tipo: 'Inference', q: "What can we understand about Marcos's idea for his company's app?", correcta: 2,
+          prueba: 'But nobody told me it was a bad idea for the users.',
+          opciones: ['His boss is going to use it.', 'He suggested it as a joke, and everyone at work laughed.', 'He cares about the users, even if it costs money.', 'He got the idea from an old design award.'],
+          por: ['El jefe pensó que era una broma. No dice que la vaya a usar.', 'Quien lo tomó como broma fue el jefe. Marcos hablaba en serio.', 'Acepta que quizá sea malo para el negocio ("Maybe") y responde que para los usuarios no lo es.', 'Los premios están en la pared, pero no tienen que ver con la idea.'] },
+        { tipo: 'Inference', q: 'Why is the envelope next to his design awards?', correcta: 3,
+          prueba: 'When visitors ask about it, he always starts with the coffee.',
+          opciones: ['He uses it for his walks on Sundays.', 'He won a prize for the map on it.', 'He wants to remember the way to the hotel for next time.', 'That moment is as valuable to him as his success.'],
+          por: ['Los domingos caminan "without a map of any kind": sin ningún mapa.', 'Los premios son de diseño. La ruta la dibujó el señor.', 'Si fuera por la ruta, hablaría del camino. Pero siempre empieza por el café.', 'Lo puso junto a sus logros y, al contarlo, empieza por el café: le importa lo que vivió, no el mapa.'] },
+        { tipo: 'Main idea', q: 'Which sentence best describes the main idea of the text?', correcta: 0,
+          prueba: 'However, there are small differences.',
+          opciones: ['A short break can change some habits, not your whole life.', 'People are happier when they stop using technology.', 'Designers need longer vacations than other people.', 'Paper maps are better than apps when you travel.'],
+          por: ['Los dos últimos párrafos lo resumen: "Not everything changed", pero "there are small differences".', 'Es muy general, y Marcos sigue pensando que las apps hacen la vida más fácil.', 'El texto habla de una persona, no de todos los diseñadores.', 'El mapa de papel fue justo lo que los hizo perderse.'] },
+      ],
+    },
+    listening: {
+      titulo: "Carol's goodbye dinner", minutos: 12,
+      intro: 'You will hear two coworkers, Emma and Luis, planning a dinner for another coworker.',
+      turnos: [
+        ['Emma', `Luis, do you have a minute? It's about Carol's goodbye dinner.`],
+        ['Luis', `Sure. Is it still on Friday?`],
+        ['Emma', `That's the problem. I called the Italian restaurant, and they're full on Friday. But they have a table for twelve on Saturday at seven.`],
+        ['Luis', `Saturday is difficult for me. My daughter has a swimming competition in the afternoon.`],
+        ['Emma', `What time does it finish?`],
+        ['Luis', `Around six, but it's on the other side of the city. I can probably get to the restaurant at half past seven. You don't have to wait for me to order.`],
+        ['Emma', `Don't be silly. I'll ask them to change it to eight.`],
+        ['Luis', `Are you sure? Perfect, then.`],
+        ['Emma', `Now, the food. You know Ben doesn't eat meat, and Carol is allergic to seafood.`],
+        ['Luis', `Really? I thought she loved fish. She ordered it in that place near the office.`],
+        ['Emma', `No, that was me. Carol had the soup, and she said it was too salty, remember?`],
+        ['Luis', `Oh, right! Well, an Italian restaurant shouldn't be a problem. What about the present?`],
+        ['Emma', `I was thinking about a travel bag. She's going to be on planes all the time in her new job.`],
+        ['Luis', `It's a nice idea, but her husband gave her one last month. She showed it to everybody.`],
+        ['Emma', `Did she? I was on vacation that month. OK, no bag.`],
+        ['Luis', `What about cooking classes? She always says that she can't even boil an egg.`],
+        ['Emma', `Yes, but she's leaving in ten days, Luis. When is she going to take them?`],
+        ['Luis', `Good point. Then something small. Everyone can write a page about her, and we put them together in a book, with photos.`],
+        ['Emma', `I love that. It's cheaper, too. But people here are terrible with dates. If we ask for the pages on Friday, we'll have them on Monday.`],
+        ['Luis', `So let's ask for Wednesday.`],
+        ['Emma', `Exactly! Can you write the message to the group? I'm not very good at that. My messages always sound like orders.`],
+        ['Luis', `No comment. OK, I'll write it tonight. Who's going to print the book?`],
+        ['Emma', `There's a shop next to my gym. I go there every morning, so that's easy.`],
+        ['Luis', `You go to the gym every morning? I thought you stopped.`],
+        ['Emma', `I did, in March. But my back was killing me. My doctor said: you can work less, or you can start moving. Guess which one was easier.`],
+        ['Luis', `And how do you feel?`],
+        ['Emma', `Tired! But I sleep like a baby. You should come with me.`],
+        ['Luis', `At five thirty in the morning? Ask me again next year.`],
+        ['Emma', `One more thing. Does Carol know about the dinner?`],
+        ['Luis', `I don't think so. Although she asked me yesterday if the Italian restaurant was a formal place.`],
+        ['Emma', `Oh no. What did you say?`],
+        ['Luis', `I told her that I never eat Italian food. She laughed for about five minutes.`],
+        ['Emma', `Then she knows.`],
+        ['Luis', `Of course she knows. But I'm sure she's going to look very surprised.`],
+      ],
+      preguntas: [
+        { tipo: 'Detail', q: 'What time are they going to have dinner?', correcta: 2,
+          prueba: "I'll ask them to change it to eight.",
+          opciones: ['At seven', 'At half past seven', 'At eight'],
+          por: ['Es la hora de la mesa al principio, pero después la cambian.', 'Es la hora en que Luis podía llegar, no la de la cena.', 'Emma decide pedir el cambio para que no toque empezar sin Luis. En el listening casi siempre dicen varias horas: espera la última decisión.'] },
+        { tipo: 'Detail', q: 'Who ordered fish at the place near the office?', correcta: 0,
+          prueba: 'No, that was me. Carol had the soup',
+          opciones: ['Emma', 'Carol', 'Ben'],
+          por: ['"That was me" lo dice Emma: corrige a Luis, que se había confundido.', 'Es lo que Luis creía, pero estaba equivocado. Ella es alérgica y pidió la sopa.', 'De Ben solo dicen que no come carne.'] },
+        { tipo: 'Detail', q: "Why don't they buy a travel bag?", correcta: 1,
+          prueba: 'her husband gave her one last month',
+          opciones: ['It is too expensive for the group.', 'Carol already has a new one.', "Carol isn't going to travel much."],
+          por: ['Más adelante dicen que el libro es más barato, pero no fue la razón para descartar la maleta.', '"One" es una maleta: el esposo se la regaló el mes pasado.', 'Es al revés: va a estar en aviones todo el tiempo.'] },
+        { tipo: 'Inference', q: 'What is the problem with the cooking classes?', correcta: 0,
+          prueba: 'When is she going to take them?',
+          opciones: ["Carol won't have time for them.", 'Carol hates cooking.', 'Carol knows how to cook very well.'],
+          por: ['Se va en diez días. La pregunta de Emma no espera respuesta: quiere decir que no alcanza.', 'Que no sepa no quiere decir que lo odie.', 'No sabe ni cocinar un huevo: "can\'t even boil an egg".'] },
+        { tipo: 'Inference', q: 'Why does Luis want to ask for the pages on Wednesday?', correcta: 2,
+          prueba: "If we ask for the pages on Friday, we'll have them on Monday.",
+          opciones: ['The shop is closed on Friday.', 'He is busy at the end of the week.', 'People always send things late.'],
+          por: ['No dicen nada del horario de la tienda.', 'Lo que tiene ocupado es el sábado por la tarde, y no es la razón.', 'Emma dice que son terribles con las fechas. Si las piden antes, llegan a tiempo.'] },
+        { tipo: 'Inference', q: "What did Emma do after the doctor's advice?", correcta: 1,
+          prueba: 'Guess which one was easier.',
+          opciones: ['She started to work less.', 'She started to exercise.', 'She did nothing until next year.'],
+          por: ['Era una de las dos opciones, pero para ella trabajar menos era más difícil.', 'No lo dice directo, pero va al gimnasio todas las mañanas: escogió moverse.', '"Next year" lo dice Luis, y habla de él.'] },
+        { tipo: 'Intention', q: 'What does Luis mean when he says "Ask me again next year"?', correcta: 2,
+          prueba: 'At five thirty in the morning? Ask me again next year.',
+          opciones: ['He is going to start in January.', "He didn't understand the question.", "He doesn't want to go."],
+          por: ['Es entenderlo literal. El tono y la hora ("five thirty in the morning?") muestran que es un chiste.', 'La entendió muy bien: por eso reacciona a la hora.', 'Es una forma amable y graciosa de decir que no.'] },
+        { tipo: 'Inference', q: 'What is true about Carol at the end?', correcta: 0,
+          prueba: "Of course she knows. But I'm sure she's going to look very surprised.",
+          opciones: ['She is going to pretend she is surprised.', 'She has no idea about the dinner.', "She doesn't like Italian food."],
+          por: ['Ya sabe, pero "look surprised" es parecer sorprendida, no estarlo.', 'Es lo que Luis cree al principio, pero cambia: "Of course she knows".', 'El que dijo que nunca come comida italiana fue Luis, y era mentira para disimular.'] },
+      ],
+    } },
+];
+const ME_KEY = 'devlearn_miniexam';
+const ME_ESCUCHAS = 2;   // como en el examen
+let miniEx = null;       // { id, fase, resp: {reading, listening}, seg, escuchas }
+let _meAudio = 0;        // cambia al parar: lo que venía sonando se da por terminado
+let _meReloj = null;
+
+function meDatos(id) { return MINI_EXAMENES.find(e => e.id === id); }
+function meIntentos(id) { return (state.miniExams || {})[id] || []; }
+function meGuardar() {
+  try { if (miniEx) localStorage.setItem(ME_KEY, JSON.stringify({ ...miniEx, sonando: false })); else localStorage.removeItem(ME_KEY); } catch (e) {}
+}
+function meEnCurso() {
+  if (miniEx) return miniEx;
+  try {
+    const g = JSON.parse(localStorage.getItem(ME_KEY) || 'null');
+    return g && meDatos(g.id) && g.resp && g.seg ? g : null;
+  } catch (e) { return null; }
+}
+
+/* Lo que sale en el plan de hoy: el primero que no ha hecho, o el de hoy. */
+function miniExamenDelPlan(hoy) {
+  const deHoy = MINI_EXAMENES.find(e => meIntentos(e.id).some(i => i.date === hoy));
+  if (deHoy) { const i = meIntentos(deHoy.id).filter(x => x.date === hoy).pop(); return { hecho: true, detalle: `${i.aciertos} / ${i.total} today` }; }
+  const falta = MINI_EXAMENES.find(e => !meIntentos(e.id).length);
+  if (!falta) return null;
+  return { hecho: false, detalle: meEnCurso() ? 'Continue where you stopped' : `${falta.nivel} · reading and listening · 30 min` };
+}
+
+function renderMiniExamen() {
+  const c = document.getElementById('miniexam-content');
+  if (!c) return;
+  meRelojParar();
+  if (!miniEx) return meLista(c);
+  const e = meDatos(miniEx.id);
+  if (miniEx.fase === 'result') return meResultado(c, e, meIntentos(e.id).slice(-1)[0]);
+  meSeccion(c, e, miniEx.fase);
+  meRelojAndar();
+}
+
+function meLista(c) {
+  const curso = meEnCurso();
+  c.innerHTML = `
+    <p style="color:var(--text-3);font-size:0.84rem;line-height:1.5;margin:0 0 14px;">
+      Practice for your international exam: a long text and a conversation, with questions you can't answer by looking for the same word.
+    </p>
+    ${MINI_EXAMENES.map(e => {
+      const ult = meIntentos(e.id).slice(-1)[0];
+      const vivo = curso && curso.id === e.id;
+      return `
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:0.7rem;font-weight:700;letter-spacing:.06em;color:var(--accent);">${e.nivel} · ABOUT ${e.reading.minutos + e.listening.minutos} MIN</div>
+        <div style="font-size:1.1rem;font-weight:700;margin:4px 0;">${escapeHtml(e.titulo)}</div>
+        <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px;">${escapeHtml(e.temas)}</div>
+        <div style="font-size:0.84rem;line-height:1.7;margin-bottom:14px;">
+          📖 Reading · ${e.reading.preguntas.length} questions<br>
+          🎧 Listening · ${e.listening.preguntas.length} questions · you can listen only twice
+          ${ult ? `<br>🏁 Last time: <strong>${ult.aciertos} / ${ult.total}</strong> · ${ult.date}` : ''}
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="${vivo ? 'meContinuar()' : `meEmpezar('${e.id}')`}">${vivo ? 'Continue →' : ult ? '🔁 Try again' : 'Start →'}</button>
+        ${ult ? `<button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="meVerUltimo('${e.id}')">See my answers</button>` : ''}
+      </div>`;
+    }).join('')}`;
+}
+
+function meEmpezar(id) {
+  miniEx = { id, fase: 'reading', resp: { reading: [], listening: [] }, seg: { reading: 0, listening: 0 }, escuchas: 0 };
+  meGuardar(); renderMiniExamen(); window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function meContinuar() { miniEx = meEnCurso(); renderMiniExamen(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+function meVerUltimo(id) {
+  miniEx = { id, fase: 'result' };   // no se guarda: es solo mirar
+  renderMiniExamen(); window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function meSalir() { meAudioParar(); miniEx = null; renderMiniExamen(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+const meRestante = (min, seg) => {
+  const f = min * 60 - seg, a = Math.abs(f);
+  return `${f < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
+};
+
+function meSeccion(c, e, sec) {
+  const s = e[sec], resp = miniEx.resp[sec];
+  const letras = 'ABCD';
+  const preguntas = s.preguntas.map((p, i) => `
+    <div class="me-preg" id="me-p${i}">
+      <div class="me-q">${i + 1}. ${escapeHtml(p.q)}</div>
+      ${p.opciones.map((o, k) => `
+        <button class="me-op${resp[i] === k ? ' elegida' : ''}" onclick="meResponder(${i}, ${k})"><b>${letras[k]}</b><span>${escapeHtml(o)}</span></button>`).join('')}
+    </div>`).join('');
+  const material = sec === 'reading' ? `
+      <h3 style="margin:0 0 12px;font-size:1.2rem;">${escapeHtml(s.titulo)}</h3>
+      ${s.parrafos.map((t, i) => `<p><span class="me-num">${i + 1}</span>${escapeHtml(t)}</p>`).join('')}`
+    : `<p style="margin-top:0;">${escapeHtml(s.intro)}</p>
+      <p style="color:var(--text-3);font-size:0.82rem;">🎧 Use headphones. Read the questions first, then listen. You can't pause it, like in the exam.</p>
+      <button class="btn btn-primary" id="me-play" style="width:100%;padding:13px;" onclick="meEscuchar()"></button>
+      <div class="me-barra"><div id="me-avance"></div></div>`;
+  c.innerHTML = `
+    <div class="me-cab">
+      <div style="flex:1;font-weight:700;">${sec === 'reading' ? '📖 Reading' : '🎧 Listening'} <span id="me-cuenta" class="me-suave"></span></div>
+      <div id="me-reloj" class="me-suave" title="Time left. If it runs out, you can finish anyway."></div>
+      <button class="btn btn-ghost btn-sm" onclick="meSalir()" title="Your answers are saved">✕</button>
+    </div>
+    ${sec === 'reading' ? `
+    <div class="me-lados">
+      <button id="me-b-texto" onclick="meLado('texto')">📄 Text</button>
+      <button id="me-b-preg" onclick="meLado('preg')">❓ Questions</button>
+    </div>` : ''}
+    <div class="me-dos ${sec}" id="me-dos">
+      <div class="me-texto">${material}</div>
+      <div class="me-pregs">${preguntas}
+        <button class="btn btn-primary" style="width:100%;padding:13px;" onclick="meTerminar()">${sec === 'reading' ? 'Finish reading → Listening' : '🏁 Finish and see results'}</button>
+      </div>
+    </div>`;
+  if (sec === 'reading') meLado('texto', true);
+  meContar(); mePintarPlay(); mePintarReloj();
+}
+
+/* En el celular el texto y las preguntas se turnan, y cada uno vuelve a donde
+ * iba: subir y bajar 450 palabras en cada pregunta cansaba más que el inglés. */
+let _meScroll = { texto: 0, preg: 0 }, _meLado = 'texto';
+function meLado(lado, inicio) {
+  if (inicio) _meScroll = { texto: 0, preg: 0 };
+  else _meScroll[_meLado] = window.scrollY;
+  _meLado = lado;
+  document.getElementById('me-dos').dataset.lado = lado;
+  document.getElementById('me-b-texto').classList.toggle('activo', lado === 'texto');
+  document.getElementById('me-b-preg').classList.toggle('activo', lado === 'preg');
+  if (!inicio) window.scrollTo({ top: _meScroll[lado], behavior: 'instant' });
+}
+
+function meResponder(i, k) {
+  if (!miniEx || !miniEx.resp[miniEx.fase]) return;
+  miniEx.resp[miniEx.fase][i] = k;
+  document.querySelectorAll(`#me-p${i} .me-op`).forEach((b, n) => b.classList.toggle('elegida', n === k));
+  meContar(); meGuardar();
+}
+function meFaltan() {
+  const n = meDatos(miniEx.id)[miniEx.fase].preguntas.length;
+  return Array.from({ length: n }, (_, i) => i).filter(i => !Number.isInteger(miniEx.resp[miniEx.fase][i]));
+}
+function meContar() {
+  const el = document.getElementById('me-cuenta');
+  const n = meDatos(miniEx.id)[miniEx.fase].preguntas.length;
+  if (el) el.textContent = `${n - meFaltan().length} / ${n}`;
+}
+
+function meTerminar() {
+  const faltan = meFaltan();
+  const seguir = () => {
+    meAudioParar();
+    if (miniEx.fase === 'reading') miniEx.fase = 'listening';
+    else {
+      const e = meDatos(miniEx.id), r = meCalificar(e, miniEx.resp);
+      state.miniExams = state.miniExams || {};
+      state.miniExams[e.id] = [...meIntentos(e.id), { date: todayLocal(), at: Date.now(), resp: miniEx.resp, seg: miniEx.seg, ...r }].slice(-5);
+      recordStudyDate(); save();
+      miniEx = null; meGuardar();
+      miniEx = { id: e.id, fase: 'result' };
+      renderMiniExamen(); window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    meGuardar(); renderMiniExamen(); window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  if (!faltan.length) return seguir();
+  confirmAction({ title: `${faltan.length} question${faltan.length !== 1 ? 's' : ''} without an answer`,
+    message: `Number ${faltan.map(i => i + 1).join(', ')}.\n\nIn the exam, choose one even if you are not sure: a blank is always wrong.`,
+    confirmText: 'Continue anyway', onConfirm: seguir });
+}
+
+function meCalificar(e, resp) {
+  let aciertos = 0, total = 0;
+  ['reading', 'listening'].forEach(s => e[s].preguntas.forEach((p, i) => { total++; if (resp[s][i] === p.correcta) aciertos++; }));
+  return { aciertos, total };
+}
+
+/* ── El audio: dos voces del celular, frase por frase (de corrido, Chrome las
+ * corta a los 15 segundos). Si el aparato tiene una sola voz en inglés, se
+ * distinguen por el tono. */
+function meVoces() {
+  const en = ((window.speechSynthesis.getVoices && window.speechSynthesis.getVoices()) || []).filter(v => /^en[-_]/i.test(v.lang));
+  const a = pickVoice();
+  const b = en.find(v => a && v.name !== a.name && v.lang === a.lang && v.localService === a.localService) || a;
+  return b === a ? [{ v: a, tono: 1.15 }, { v: a, tono: 0.7 }] : [{ v: a, tono: 1.05 }, { v: b, tono: 0.9 }];
+}
+function mePintarPlay() {
+  const b = document.getElementById('me-play');
+  if (!b) return;
+  const quedan = ME_ESCUCHAS - miniEx.escuchas;
+  b.disabled = !!miniEx.sonando || quedan <= 0;
+  b.textContent = miniEx.sonando ? '🔊 Playing…' : quedan <= 0 ? 'You listened twice' : `▶ Listen (${quedan} left)`;
+}
+function meAudioParar() {
+  _meAudio++;
+  if (miniEx) miniEx.sonando = false;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+function meEscuchar() {
+  if (!miniEx || miniEx.sonando || miniEx.escuchas >= ME_ESCUCHAS) return;
+  if (!('speechSynthesis' in window)) { toast('Audio not supported in this browser'); return; }
+  const turnos = meDatos(miniEx.id).listening.turnos;
+  const quienes = [...new Set(turnos.map(t => t[0]))], voces = meVoces();
+  const frases = turnos.flatMap(([q, t]) => splitSentences(t).map((x, i, l) => ({ q, t: x, pausa: i === l.length - 1 ? 450 : 120 })));
+  const turno = ++_meAudio;
+  miniEx.escuchas++; miniEx.sonando = true;
+  meGuardar(); mePintarPlay();
+  let i = 0;
+  const vivo = () => turno === _meAudio && miniEx;
+  const fin = devolver => {
+    if (!vivo()) return;
+    miniEx.sonando = false;
+    if (devolver) { miniEx.escuchas--; toast('⚠️ The audio did not work. This one does not count.'); }
+    meGuardar(); mePintarPlay();
+  };
+  const sigue = () => {
+    if (!vivo()) return;
+    const barra = document.getElementById('me-avance');
+    if (barra) barra.style.width = `${Math.round(i / frases.length * 100)}%`;
+    if (i >= frases.length) return fin(false);
+    const f = frases[i++], u = new SpeechSynthesisUtterance(speakableText(f.t)), voz = voces[quienes.indexOf(f.q) % 2];
+    try { if (voz.v) u.voice = voz.v; } catch (e) {}
+    u.lang = (voz.v && voz.v.lang) || 'en-US'; u.pitch = voz.tono; u.rate = 0.95;
+    let listo = false;
+    const pasa = () => { if (listo) return; listo = true; clearTimeout(guardia); setTimeout(sigue, f.pausa); };
+    // Hay celulares que a veces no avisan que terminó la frase.
+    const guardia = setTimeout(pasa, f.t.length * 130 + 4000);
+    u.onend = pasa;
+    u.onerror = () => { if (listo || !vivo()) return; if (i === 1) { listo = true; clearTimeout(guardia); fin(true); } else pasa(); };
+    window.speechSynthesis.speak(u);
+  };
+  window.speechSynthesis.cancel();
+  setTimeout(sigue, 300);
+}
+
+/* El reloj cuenta solo con el examen a la vista. No lo saca al acabarse. */
+function mePintarReloj() {
+  const el = document.getElementById('me-reloj');
+  if (!el || !miniEx || !miniEx.seg) return;
+  const min = meDatos(miniEx.id)[miniEx.fase].minutos, seg = miniEx.seg[miniEx.fase];
+  el.textContent = '⏱ ' + meRestante(min, seg);
+  el.style.color = seg > min * 60 ? 'var(--amber)' : '';
+}
+function meRelojAndar() {
+  meRelojParar();
+  _meReloj = setInterval(() => {
+    if (!miniEx || !miniEx.seg || document.hidden) return;
+    miniEx.seg[miniEx.fase]++;
+    mePintarReloj();
+    if (miniEx.seg[miniEx.fase] % 5 === 0) meGuardar();
+  }, 1000);
+}
+function meRelojParar() { clearInterval(_meReloj); _meReloj = null; }
+
+/* Al ir a otra pantalla: para el audio y el reloj; las respuestas quedan. */
+function mePausar() {
+  if (!miniEx) return;
+  meAudioParar(); meRelojParar();
+  if (miniEx.fase !== 'result') meGuardar();
+  miniEx = null;
+}
+
+function meResultado(c, e, it) {
+  if (!it) { miniEx = null; return meLista(c); }
+  const pct = Math.round(it.aciertos / it.total * 100);
+  const parte = s => `${e[s].preguntas.filter((p, i) => it.resp[s][i] === p.correcta).length} / ${e[s].preguntas.length}`;
+  const tipos = {};
+  ['reading', 'listening'].forEach(s => e[s].preguntas.forEach((p, i) => {
+    const t = tipos[p.tipo] = tipos[p.tipo] || { ok: 0, n: 0 };
+    t.n++; if (it.resp[s][i] === p.correcta) t.ok++;
+  }));
+  const QUE = { Detail: 'encontrar un dato exacto', Inference: 'entender lo que no dicen directamente', Intention: 'para qué dicen algo',
+    Vocabulary: 'sacar una palabra por el contexto', 'Main idea': 'la idea de todo el texto' };
+  const minutos = s => Math.max(1, Math.round((it.seg[s] || 0) / 60));
+  const revision = s => e[s].preguntas.map((p, i) => {
+    const mia = it.resp[s][i], bien = mia === p.correcta;
+    return `
+    <details class="me-rev ${bien ? 'bien' : 'mal'}"${bien ? '' : ' open'}>
+      <summary>${bien ? '✅' : '❌'} ${i + 1}. ${escapeHtml(p.q)} <span class="me-suave">${p.tipo}</span></summary>
+      ${p.opciones.map((o, k) => `
+        <div class="me-por${k === p.correcta ? ' si' : k === mia ? ' no' : ''}">
+          <b>${'ABCD'[k]}. ${escapeHtml(o)}${k === mia ? ' ← yours' : ''}</b><span>${escapeHtml(p.por[k])}</span>
+        </div>`).join('')}
+      <div class="me-prueba">🔎 “${escapeHtml(p.prueba)}”</div>
+    </details>`;
+  }).join('');
+  c.innerHTML = `
+    <div class="card" style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:2.2rem;font-weight:800;">${it.aciertos} / ${it.total}</div>
+      <div class="me-suave">${pct}% · ${escapeHtml(e.titulo)} · ${it.date}</div>
+      <div style="display:flex;justify-content:center;gap:22px;margin-top:12px;font-size:0.86rem;">
+        <div>📖 <strong>${parte('reading')}</strong><br><span class="me-suave">${minutos('reading')} min</span></div>
+        <div>🎧 <strong>${parte('listening')}</strong><br><span class="me-suave">${minutos('listening')} min</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div style="font-weight:700;margin-bottom:8px;">What is harder for you</div>
+      ${Object.entries(tipos).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([t, x]) => `
+        <div style="display:flex;gap:10px;font-size:0.84rem;padding:5px 0;border-bottom:1px solid var(--border);">
+          <div style="flex:1;"><strong>${t}</strong> <span class="me-suave">${QUE[t] || ''}</span></div>
+          <strong style="color:${x.ok === x.n ? 'var(--green)' : x.ok / x.n < 0.6 ? 'var(--red)' : 'var(--amber)'};">${x.ok} / ${x.n}</strong>
+        </div>`).join('')}
+    </div>
+    <h3 style="font-size:1rem;margin:18px 0 8px;">📖 Reading</h3>
+    ${revision('reading')}
+    <details class="me-rev"><summary>📄 Read the text again</summary><div class="me-texto">${e.reading.parrafos.map((t, i) => `<p><span class="me-num">${i + 1}</span>${escapeHtml(t)}</p>`).join('')}</div></details>
+    <h3 style="font-size:1rem;margin:18px 0 8px;">🎧 Listening</h3>
+    ${revision('listening')}
+    <details class="me-rev"><summary>📄 Read the conversation</summary><div class="me-texto">${e.listening.turnos.map(([q, t]) => `<p style="margin:0 0 8px;"><strong>${q}:</strong> ${escapeHtml(t)}</p>`).join('')}</div></details>
+    <button class="btn btn-ghost" style="width:100%;margin-top:14px;" onclick="meSalir()">← Back</button>`;
+}
+
 /* ── PLAN DE HOY (5 de noviembre) ─────────────────────────────────
  * "Quiero que en el día de hoy me recuerde qué me toca, ordenadamente: 100
  * flashcards, repasar gramática de la Unit 1 del A2, ejercicios, textos del
@@ -15080,6 +15579,7 @@ function planDeHoy(st, hoy, c) {
   items.push({ id: 'life', marca: 'life', icono: '🏠', titulo: 'My life · one round',
     detalle: c.vida ? `${c.vida} cards today` : 'Your shop and your home',
     hecho: !!marcas.life || c.vida >= 5 });
+  if (c.miniExamen) items.push({ id: 'miniexam', icono: '🎓', titulo: 'Mini exam', detalle: c.miniExamen.detalle, hecho: c.miniExamen.hecho });
   /* "Un Today que realmente sea sí o sí, y otro de lo que hago si quiero"
    * (29 de noviembre). Sí o sí: las flashcards, hablar 2 minutos, la gramática,
    * 3 textos y, la semana de un speaking, el Speaking Test. Lo demás, si le
@@ -15130,6 +15630,7 @@ function renderPlanHoy() {
     reto: { hecho: (state.recDays || []).includes(hoy), dia: recChallengeRun(state.recDays, hoy) },
     speakingHoy: (state.speakingDays || []).includes(hoy),
     semanaSpeaking: semanaDeSpeaking(state, hoy),
+    miniExamen: miniExamenDelPlan(hoy),
   });
   // Todos los de la unidad respondidos: mañana, la siguiente.
   if (avance) {
@@ -15253,6 +15754,7 @@ function abrirDelPlan(id) {
   }
   if (id === 'listening') return navigate('podcasts');
   if (id === 'life') return navigate('life');
+  if (id === 'miniexam') { navigate('miniexam'); if (meEnCurso()) meContinuar(); return; }
 }
 
 function renderDashboard() {
@@ -27819,7 +28321,7 @@ function freeLocalStorage() {
   const before = total();
 
   // Keys the app is using right now — never offered for deletion.
-  const KEEP = new Set([KEY, 'devlearn_apikey', 'devlearn_nav']);
+  const KEEP = new Set([KEY, 'devlearn_apikey', 'devlearn_nav', ME_KEY]);
 
   /* Scanning every key instead of four known names: the first version of this
    * reported "0 KB" while the store was full, which means the space was held by
