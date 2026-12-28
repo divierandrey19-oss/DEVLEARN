@@ -255,3 +255,11 @@ test('quitar uno que no era error lo saca del informe y de los que vuelven', () 
   m.callQuitarError('c1', 7);
   assert.ok(m.state.guardado);
 });
+
+test('en Easy espera más antes de contestar, y no le termina la frase', () => {
+  const m = montar(), pausa = n => m.callSetup('x', n).setup.realtimeInputConfig.automaticActivityDetection.silenceDurationMs;
+  assert.ok(pausa('easy') >= 2000, 'con 1,4 segundos lo cortó pensando');
+  assert.ok(pausa('normal') < pausa('easy'));
+  assert.match(m.callGuion(null, '', []), /not finished[\s\S]*Take your time[\s\S]*do not finish the sentence/);
+  assert.match(h.extraerFuncion('callConectar'), /callSetup\(guion, callNivel\(\)\)/);
+});

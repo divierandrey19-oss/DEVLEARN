@@ -1326,6 +1326,11 @@ const MUTACIONES = [
     reemplazo: `  if (_callVista`,
   },
   {
+    nombre: 'Llamar a Mari: que lo corte cuando se queda pensando',
+    buscar: `nivelVoz === 'normal' ? 1500 : 2400`,
+    reemplazo: `1400`,
+  },
+  {
     nombre: 'Llamar a Mari: que Mari hable difícil de entrada',
     buscar: `=== 'normal' ? 'normal' : 'easy'; }`,
     reemplazo: `=== 'easy' ? 'easy' : 'normal'; }`,
