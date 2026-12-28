@@ -1071,6 +1071,51 @@ const MUTACIONES = [
     reemplazo: ``,
   },
   {
+    nombre: 'Explícame: que aparezca el botón sin clave',
+    buscar: `  if (!card || AIService.mode !== 'claude' || !AIService.getKey()) return;\n  quitarExplica(fb);`,
+    reemplazo: `  if (!card) return;\n  quitarExplica(fb);`,
+  },
+  {
+    nombre: 'Explícame: que los botones se acumulen al fallar otra vez',
+    buscar: `!AIService.getKey()) return;\n  quitarExplica(fb);`,
+    reemplazo: `!AIService.getKey()) return;`,
+  },
+  {
+    nombre: 'Explícame: que valga una frase que solo contiene la respuesta',
+    buscar: `(n(escrito) === n(a) && smartCheck(escrito, a))`,
+    reemplazo: `smartCheck(escrito, a)`,
+  },
+  {
+    nombre: 'Explícame: que diga la respuesta al primer fallo',
+    buscar: `fin = p && (e.bien || e.fallos >= 2);`,
+    reemplazo: `fin = p && (e.bien || e.fallos >= 1);`,
+  },
+  {
+    nombre: 'Explícame: que otra forma repita la misma explicación',
+    buscar: `\${otraVez && e.r ? \``,
+    reemplazo: `\${false ? \``,
+  },
+  {
+    nombre: 'Explícame: que se muestre una práctica con dos espacios',
+    buscar: `(frase.match(/_{2,}/g) || []).length !== 1) return null;`,
+    reemplazo: `!frase) return null;`,
+  },
+  {
+    nombre: 'Explícame: que la explicación entre como HTML',
+    buscar: `<div>\${escapeHtml(r.porque)}</div>`,
+    reemplazo: `<div>\${r.porque}</div>`,
+  },
+  {
+    nombre: 'Explícame: que falte en opción múltiple',
+    buscar: `    ponerExplica(fb, sel, ans);\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Explícame: que se quede cargando si la IA falla',
+    buscar: `  } catch (err) { e.mal = 'It could not be explained right now. Check your connection and try again.'; }\n  e.pide = false;`,
+    reemplazo: `  } catch (err) { return; }\n  e.pide = false;`,
+  },
+  {
     nombre: 'Llamar a Mari: que una clave mala se guarde',
     buscar: `if (mal) { _callError = mal;`,
     reemplazo: `if (false) { _callError = mal;`,
