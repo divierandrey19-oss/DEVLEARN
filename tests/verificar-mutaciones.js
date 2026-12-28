@@ -1071,6 +1071,66 @@ const MUTACIONES = [
     reemplazo: ``,
   },
   {
+    nombre: 'Llamar a Mari: que una clave mala se guarde',
+    buscar: `if (mal) { _callError = mal;`,
+    reemplazo: `if (false) { _callError = mal;`,
+  },
+  {
+    nombre: 'Llamar a Mari: que el micrófono quede abierto al colgar',
+    buscar: `c.mic && c.mic.getTracks().forEach(t => t.stop())`,
+    reemplazo: `c.mic && c.mic.getTracks()`,
+  },
+  {
+    nombre: 'Llamar a Mari: que Mari siga hablando si él la interrumpe',
+    buscar: `if (s.interrupted) { callCallar(c);`,
+    reemplazo: `if (s.interrupted) {`,
+  },
+  {
+    nombre: 'Llamar a Mari: que se muestre un error que él no dijo',
+    buscar: ` && suyo.includes(n(e.dijo)))`,
+    reemplazo: `)`,
+  },
+  {
+    nombre: 'Llamar a Mari: que Google corte antes de colgar',
+    buscar: `const CALL_TOPE = 9 * 60 + 30;`,
+    reemplazo: `const CALL_TOPE = 11 * 60;`,
+  },
+  {
+    nombre: 'Llamar a Mari: que avise el final cada medio segundo',
+    buscar: `    c.aviso = true;\n`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Llamar a Mari: que la transcripción tardía quede después de lo de ella',
+    buscar: `if (quien === 'yo' && c.turnoMari && ult`,
+    reemplazo: `if (false && ult`,
+  },
+  {
+    nombre: 'Llamar a Mari: que no se guarde lo dicho',
+    buscar: `  state.calls[c.id] = { at: Date.now(),`,
+    reemplazo: `  state.callsX = { at: Date.now(),`,
+  },
+  {
+    nombre: 'Llamar a Mari: que una llamada vacía quede en la lista',
+    buscar: `if (!lineas.some(l => l.q === 'yo')) {`,
+    reemplazo: `if (!lineas.length) {`,
+  },
+  {
+    nombre: 'Llamar a Mari: que irse de la pantalla deje la llamada abierta',
+    buscar: `  if (page !== 'call') callColgar();\n  else {`,
+    reemplazo: `  if (page === 'call') {`,
+  },
+  {
+    nombre: 'Llamar a Mari: que liberar espacio ofrezca borrar la clave',
+    buscar: `ME_KEY, CALL_KEY]`,
+    reemplazo: `ME_KEY]`,
+  },
+  {
+    nombre: 'Llamar a Mari: que no se pueda pedir otra vez la revisión',
+    buscar: `  _callPide = '';\n  if (_callVista`,
+    reemplazo: `  if (_callVista`,
+  },
+  {
     nombre: 'Mini examen: una respuesta correcta mal puesta por fuera de las opciones',
     buscar: `q: 'What time are they going to have dinner?', correcta: 2,`,
     reemplazo: `q: 'What time are they going to have dinner?', correcta: 3,`,

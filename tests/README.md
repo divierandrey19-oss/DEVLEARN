@@ -525,3 +525,9 @@ guarda su hora (`classScheduleAt`) y al juntar con la nube gana el más nuevo
 (`unirFechasDeClase`); antes ganaba siempre la nube, y el computador viejo devolvió
 el speaking test al 13 y el final al 16. Una corrección, solo donde están esas
 dos fechas exactas, los deja en el viernes 16 y el lunes 19.
+
+`llamar-mari.test.js` — Call Mari, la llamada en vivo (28 de diciembre): que la
+clave de Gemini no salga del aparato (ni al estado ni al respaldo), que una clave
+mala no se guarde, el orden de lo que se dijo aunque la transcripción llegue
+tarde, que colgar guarde y suelte el micrófono, que termine antes de que Google
+corte, y que solo se muestren errores que él sí dijo.
