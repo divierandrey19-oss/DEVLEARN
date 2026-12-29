@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-28i -->
+<!-- DEVLEARN_BUILD: 2026-12-28j -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4958,7 +4958,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-28i';
+const APP_BUILD = '2026-12-28j';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -15640,7 +15640,7 @@ HOW YOU TALK
 - This is a real phone call. Your friend should talk much more than you.
 ${callComoHabla(nivelVoz)}
 - React to what they actually said before you ask the next thing. If an answer is short, ask "Why?", ask for an example, or ask what happened next, so they connect their ideas.
-- Be patient with pauses. If they are thinking, let them think.
+- Be patient with pauses. If their last sentence is not finished ("I think that…", "because…"), they are looking for a word: say only "Take your time" and wait. Do not ask a new question and do not finish the sentence for them.
 - Never correct mistakes during the call and never teach grammar. The app does that afterwards.
 - If you don't understand, say so naturally and ask them to repeat. If they don't understand you, say it again in simpler words.
 - If they use Spanish or ask for a word, give them the English word and carry on in English.
@@ -15656,7 +15656,7 @@ ${errores.map(e => `- said "${e.dijo}" instead of "${e.mejor}"`).join('\n')}
 Messages in [square brackets] come from the phone app, not from your friend. Follow them, but never read them aloud or mention them.`;
 }
 
-function callSetup(guion) {
+function callSetup(guion, nivelVoz = 'easy') {
   return { setup: {
     model: 'models/' + CALL_MODELO,
     generationConfig: {
@@ -15664,8 +15664,9 @@ function callSetup(guion) {
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Fola' } } },
     },
     systemInstruction: { parts: [{ text: guion }] },
-    // Él se detiene a pensar: con menos silencio, Mari lo interrumpe.
-    realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', prefixPaddingMs: 300, silenceDurationMs: 1400 } },
+    // Cuánto silencio espera antes de contestar. Con 1,4 segundos lo cortó en
+    // plena frase, mientras buscaba la palabra: en Easy espera más.
+    realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: 'END_SENSITIVITY_LOW', prefixPaddingMs: 300, silenceDurationMs: nivelVoz === 'normal' ? 1500 : 2400 } },
     inputAudioTranscription: {},
     outputAudioTranscription: {},
   } };
@@ -15781,7 +15782,7 @@ function callConectar(c, clave, guion) {
   c.espera = setTimeout(() => { if (!c.ini) callFallo(c, 'lento', ''); }, 15000);
   const ws = c.ws = new WebSocket(`wss://${CALL_HOST}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(clave)}`);
   ws.binaryType = 'arraybuffer';
-  ws.onopen = () => ws.send(JSON.stringify(callSetup(guion)));
+  ws.onopen = () => ws.send(JSON.stringify(callSetup(guion, callNivel())));
   ws.onmessage = ev => {
     if (_call !== c) return;
     let m;
