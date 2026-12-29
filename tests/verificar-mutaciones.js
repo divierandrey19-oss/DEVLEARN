@@ -1331,6 +1331,31 @@ const MUTACIONES = [
     reemplazo: `1400`,
   },
   {
+    nombre: 'Llamar a Mari: que se vaya de los temas de la unidad',
+    buscar: `and then come back to a topic of the unit you have not talked about yet.`,
+    reemplazo: `and then carry on.`,
+  },
+  {
+    nombre: 'Llamar a Mari: que queden guiones bajos en la llamada escrita',
+    buscar: `replace(/<[^>]*>|_+/g, '')`,
+    reemplazo: `replace(/<[^>]*>/g, '')`,
+  },
+  {
+    nombre: 'Llamar a Mari: que felicite una frase con errores',
+    buscar: ` never praise a sentence that has one of the errores or any other mistake in it.`,
+    reemplazo: ` any sentence is fine.`,
+  },
+  {
+    nombre: 'Llamar a Mari: que lo copiado diga sin errores cuando no se revisó',
+    buscar: '!r ? \'SIN REVISAR: la app no revisó los errores de esta llamada.\'',
+    reemplazo: '!r ? \'ERRORES: ninguno\'',
+  },
+  {
+    nombre: 'Llamar a Mari: que lo copiado no traiga lo que él dijo',
+    buscar: '`LA LLAMADA\\n${c.lineas.map(',
+    reemplazo: '`LA LLAMADA\\n${c.lineas.filter(l => l.q !== \'yo\').map(',
+  },
+  {
     nombre: 'Llamar a Mari: que Mari hable difícil de entrada',
     buscar: `=== 'normal' ? 'normal' : 'easy'; }`,
     reemplazo: `=== 'easy' ? 'easy' : 'normal'; }`,

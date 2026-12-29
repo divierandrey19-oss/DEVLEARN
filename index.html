@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-28j -->
+<!-- DEVLEARN_BUILD: 2026-12-29b -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -4958,7 +4958,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-28j';
+const APP_BUILD = '2026-12-29b';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -15632,7 +15632,8 @@ function callGuion(u, nombre, errores, nivelVoz = 'easy') {
 Topics: ${temas || 'the ones suggested by the words below'}
 Words they are learning (use some naturally, never list them): ${palabras}
 Grammar they are practicing (ask questions that need it): ${gramatica || 'none in particular'}
-${preguntas ? `Speaking tasks from the book, as ideas for your questions:\n${preguntas}` : ''}`;
+${preguntas ? `Speaking tasks from the book, as ideas for your questions:\n${preguntas}` : ''}
+Your friend needs to practice speaking about this unit, so most of your questions must be about it. If the conversation moves to something else, react to it, ask at most one question about it, and then come back to a topic of the unit you have not talked about yet.`;
   }
   return `You are Mari, a warm and curious friend on a phone call with ${quien}, an adult from Colombia who is learning English. Level: ${nivel}.
 
@@ -15702,7 +15703,7 @@ function callDeB64(txt) {
 /* Lo dicho, por renglones. La transcripción de él puede llegar cuando Mari ya
  * empezó a contestar: mientras ese turno siga abierto, va antes del de ella. */
 function callAnotar(c, quien, texto) {
-  const t = String(texto || '').replace(/<[^>]*>/g, '');
+  const t = String(texto || '').replace(/<[^>]*>|_+/g, '');
   if (!t) return;
   const L = c.lineas, ult = L[L.length - 1];
   if (quien === 'yo' && c.turnoMari && ult && ult.q === 'mari') {
@@ -15961,12 +15962,12 @@ Return JSON:
 {"errores":[{"dijo":"…","mejor":"…","por":"…"}],"natural":[{"dijo":"…","mejor":"…","por":"…"}],"bien":"…","consejo":"…"}
 
 - errores: up to 3 REAL mistakes in the STUDENT lines, the ones that matter most: wrong grammar, a wrong word, or a phrase translated from Spanish that English does not use. The test: would an English teacher mark it wrong in an exam? If the phrase is correct English and there is only a nicer way to say it, it is NOT a mistake. "I'm in my bed" and "I'm in bed" are both correct. Return fewer, or [] if there are none. Never invent one to fill the list.
-- natural: at most 1 phrase that was correct but sounds a little strange, with the way people usually say it. Same three fields. [] if there is none. Never repeat one from errores.
+- natural: at most 1 phrase that was correct but sounds a little strange, with the way people usually say it. Keep their meaning and their words: "I currently watch a series" becomes "I'm currently watching a series", not "I'm watching it right now". Same three fields. [] if there is none. Never repeat one from errores.
   - dijo: copied word for word from a STUDENT line, only the phrase with the mistake.
   - mejor: how to say that phrase correctly, keeping their idea and simple words.
   - por: why, in Spanish, one short sentence.
 - Ignore punctuation, capital letters, "um", repeated words and self-corrections. If a phrase makes no sense, the transcription probably heard it wrong: skip it.
-- bien: one concrete thing they did well, in Spanish, quoting their words in English.
+- bien: one concrete thing they did well, in Spanish, quoting their words in English. The quote must be correct English: never praise a sentence that has one of the errores or any other mistake in it. Quote only the correct part, or choose another sentence.
 - consejo: one tip in Spanish to give longer, better connected answers, with one connector they could have added to one of their own answers. First check which connectors the STUDENT already used in this call (because, but, so, for example…) and suggest a DIFFERENT one.` }],
     });
     const r = AIService._parseClaudeJSON(raw);
@@ -16117,6 +16118,37 @@ function callMasFacil() {
 function callMudo() { if (_call) { _call.mudo = !_call.mudo; callPintar(_call); } }
 function callTexto() { if (_call) { _call.texto = !_call.texto; callPintar(_call); } }
 
+/* "Me tocó mandar con pantallazos": la llamada entera como texto, para pegarla
+ * en su chat de Claude. Solo copia; la app no manda nada a ninguna parte. */
+function callParaCopiar(c) {
+  const r = c.informe, par = e => `- ${e.dijo} → ${e.mejor}${e.por ? `\n  (${e.por})` : ''}`;
+  return [
+    `Mi llamada con Mari\n${callReloj(c.seg)} · ${callNombreUnidad(c.unidad)} · ${c.date}`,
+    !r ? 'SIN REVISAR: la app no revisó los errores de esta llamada.'
+      : r.errores.length ? `ERRORES\n${r.errores.map(par).join('\n')}` : 'ERRORES: ninguno',
+    r && (r.natural || []).length ? `SUENA MÁS NATURAL\n${r.natural.map(par).join('\n')}` : '',
+    r ? [r.bien && `BIEN: ${r.bien}`, r.consejo && `CONSEJO: ${r.consejo}`].filter(Boolean).join('\n') : '',
+    `LA LLAMADA\n${c.lineas.map(l => `${l.q === 'yo' ? 'Yo' : 'Mari'}: ${l.t.trim()}`).join('\n')}`,
+  ].filter(Boolean).join('\n\n');
+}
+function callCopiar(id) {
+  const c = (state.calls || {})[id];
+  if (!c) return;
+  const txt = callParaCopiar(c);
+  // Si el portapapeles está bloqueado, un archivo siempre funciona.
+  const caer = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+    a.download = `call-mari-${c.date}.txt`;
+    a.click();
+    toast('📄 Downloaded — send the file in your Claude chat');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(txt).then(() => toast('📋 Copied — paste it in your Claude chat')).catch(caer);
+  }
+  caer();
+}
+
 function callResultado(el, id) {
   const c = state.calls[id], r = c.informe;
   const voz = t => `<button class="btn btn-ghost btn-sm" style="padding:2px 8px;" data-t="${escapeHtml(t)}" onclick="speak(this.dataset.t)" aria-label="Listen">🔊</button>`;
@@ -16140,6 +16172,8 @@ function callResultado(el, id) {
       ${r.consejo ? `<div class="card call-err">🔗 ${escapeHtml(r.consejo)}</div>` : ''}
       <p class="call-nota">This comes from an automatic transcription, so it can get a word wrong. If you didn't say it, remove it: the rest come back in Fix my mistakes.</p>`}
     ${c.lineas.length ? `<details class="me-rev"><summary>📄 Read the call</summary><div class="me-texto">${c.lineas.map(l => `<p style="margin:0 0 8px;"><strong>${l.q === 'yo' ? 'You' : 'Mari'}:</strong> ${escapeHtml(l.t)}</p>`).join('')}</div></details>` : ''}
+    ${c.lineas.length && !pide ? `<button class="btn btn-primary" style="width:100%;margin-top:14px;padding:13px;" onclick="callCopiar('${id}')">📋 Copy for Claude</button>
+      <p class="call-nota" style="text-align:center;margin:8px 0 0;">Copies your mistakes and the whole call. Paste it in your Claude chat.</p>` : ''}
     <button class="btn btn-ghost" style="width:100%;margin-top:14px;" onclick="callVer(null)">← Back</button>`;
 }
 
