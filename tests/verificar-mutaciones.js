@@ -1346,6 +1346,16 @@ const MUTACIONES = [
     reemplazo: ` any sentence is fine.`,
   },
   {
+    nombre: 'Llamar a Mari: que lo copiado diga sin errores cuando no se revisó',
+    buscar: '!r ? \'SIN REVISAR: la app no revisó los errores de esta llamada.\'',
+    reemplazo: '!r ? \'ERRORES: ninguno\'',
+  },
+  {
+    nombre: 'Llamar a Mari: que lo copiado no traiga lo que él dijo',
+    buscar: '`LA LLAMADA\\n${c.lineas.map(',
+    reemplazo: '`LA LLAMADA\\n${c.lineas.filter(l => l.q !== \'yo\').map(',
+  },
+  {
     nombre: 'Llamar a Mari: que Mari hable difícil de entrada',
     buscar: `=== 'normal' ? 'normal' : 'easy'; }`,
     reemplazo: `=== 'easy' ? 'easy' : 'normal'; }`,

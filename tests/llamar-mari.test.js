@@ -283,3 +283,14 @@ test('el informe no felicita una frase que tiene un error, ni le cambia la idea'
   assert.match(pide, /never praise a sentence that has one of the errores/);
   assert.match(pide, /Keep their meaning and their words/);
 });
+
+test('"Copy for Claude" lleva los errores, el consejo y la llamada entera', () => {
+  const m = montar(), txt = m.callParaCopiar({ seg: 175, date: '2026-12-28', unidad: '',
+    lineas: [{ q: 'mari', t: 'Do you read? ' }, { q: 'yo', t: ' I love read books.' }],
+    informe: { errores: [{ dijo: 'I love read', mejor: 'I love reading', por: 'Va con -ing.' }], natural: [{ dijo: 'a', mejor: 'b', por: '' }], bien: 'muy bien', consejo: 'usa so' } });
+  assert.match(txt, /^Mi llamada con Mari\n2:55 · .*2026-12-28\n\nERRORES\n- I love read → I love reading\n  \(Va con -ing\.\)/);
+  assert.match(txt, /SUENA MÁS NATURAL\n- a → b\n\nBIEN: muy bien\nCONSEJO: usa so\n\nLA LLAMADA\nMari: Do you read\?\nYo: I love read books\.$/);
+  const sin = m.callParaCopiar({ seg: 5, date: 'x', unidad: '', lineas: [{ q: 'yo', t: 'Hi' }] });
+  assert.match(sin, /SIN REVISAR/);
+  assert.doesNotMatch(sin, /ninguno|undefined/, 'sin revisar no es lo mismo que sin errores');
+});
