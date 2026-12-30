@@ -1026,6 +1026,36 @@ const MUTACIONES = [
     reemplazo: `\`);`,
   },
   {
+    nombre: 'Decirla: que el micrófono mire solo lo primero que oyó',
+    buscar: `[dicho, ...todas].find(x => vozDice(x, w))`,
+    reemplazo: `[dicho].find(x => vozDice(x, w))`,
+  },
+  {
+    nombre: 'Decirla: que no acepte palabras que suenan igual',
+    buscar: `grupos.find(g => g.includes(w)) || [w]`,
+    reemplazo: `[w]`,
+  },
+  {
+    nombre: 'Decirla: que cualquier palabra parecida pase',
+    buscar: `estan && (/_{2,}|\\.{3}|…/.test(f) || largo(oido) <= largo(partes[0]) + 2)`,
+    reemplazo: `estan`,
+  },
+  {
+    nombre: 'Decirla: que lo que no entendió la voltee',
+    buscar: `if (cual) flipCard(); else fcPintarFrente();`,
+    reemplazo: `flipCard();`,
+  },
+  {
+    nombre: 'Decirla: que el micrófono siga prendido al voltearla',
+    buscar: `{ falloCallar(); fc.oido = null; }\n  fc.volteada`,
+    reemplazo: `{ fc.oido = null; }\n  fc.volteada`,
+  },
+  {
+    nombre: 'Decirla: que no deje decir la otra palabra que también sirve',
+    buscar: `valen = [v.word, ...tambienSeDice(v)]`,
+    reemplazo: `valen = [v.word]`,
+  },
+  {
     nombre: 'Decirla: que Again la vuelva olvidada',
     buscar: `Math.max(1, rating)) : SRS.initCard`,
     reemplazo: `rating) : SRS.initCard`,
@@ -1097,7 +1127,7 @@ const MUTACIONES = [
   },
   {
     nombre: 'Mis errores: que una contracción quede mal',
-    buscar: ` || explicaBien(abre(escrito), abre(f.buena), abre(q))`,
+    buscar: ` || explicaBien(falloAbre(escrito), falloAbre(f.buena), falloAbre(q))`,
     reemplazo: ``,
   },
   {
@@ -1172,8 +1202,8 @@ const MUTACIONES = [
   },
   {
     nombre: 'Mis errores: que "25" y "twenty-five" sean distintos',
-    buscar: `const abre = t => falloNumeros(String(t || '').toLowerCase()`,
-    reemplazo: `const abre = t => (x => x)(String(t || '').toLowerCase()`,
+    buscar: `return falloNumeros(String(t || '').toLowerCase()`,
+    reemplazo: `return (x => x)(String(t || '').toLowerCase()`,
   },
   {
     nombre: 'Llamar a Mari: que la pantalla completa se quede al colgar',
