@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-29b -->
+<!-- DEVLEARN_BUILD: 2026-12-29c -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -1657,6 +1657,18 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .fc-btn-flip  { background: var(--accent-glow); color: var(--accent); }
 .fc-btn-flip:hover  { background: var(--accent); color: white; }
 .fc-btn-ghost { background: var(--surface-2); color: var(--text-2); }
+.fc-decir { position: relative; margin-bottom: 22px; }
+.fc-controls:has(.fc-decir) { align-items: flex-start; }
+.fc-controls:has(.fc-decir) > .fc-btn { margin-top: 12px; }
+.fc-decir > span { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--text-3); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.fc-btn.fc-mic { width: 74px; height: 74px; gap: 4px; background: var(--accent); color: #fff; font-size: 1.7rem; }
+.fc-mic i { width: 5px; height: 30px; border-radius: 9px; background: #fff; animation: falloOnda .9s ease-in-out infinite; }
+.fc-mic i:nth-child(2n) { animation-delay: -.45s; }
+.fc-oido { margin: 0 0 18px; padding: 13px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-2); text-align: center; font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.fc-oido.bien { border-color: rgba(48,209,88,0.45); background: var(--green-bg); }
+.fc-oido.bien strong { color: var(--green); }
+.fc-oido.mal { border-color: rgba(255,159,10,0.45); background: var(--amber-bg); }
+.fc-oido.mal strong { color: var(--amber); }
 
 .fc-quiz-options { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 14px; }
 .fc-quiz-opt {
@@ -3215,7 +3227,7 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .call-botones i { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%; background: #24454e; font-style: normal; font-size: 1.4rem; }
 .call-botones .puesto i { background: #fff; }
 .call-botones i.rojo { background: #c8322b; }
-@media (prefers-reduced-motion: reduce) { .mari-ojos, .call-mari.llamando, .fallo-mic i, .fallo-pie { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mari-ojos, .call-mari.llamando, .fallo-mic i, .fc-mic i, .fallo-pie { animation: none !important; } }
 .call-cara { width: 104px; height: 104px; margin: 8px auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 3.4rem; background: var(--surface-3); box-shadow: 0 0 0 0 var(--green); transition: box-shadow .25s; }
 .call-verde { width: 100%; margin-top: 14px; padding: 14px; font-size: 1rem; background: #1f8a43; color: #fff; }
 .call-sub { min-height: 3em; margin-bottom: 14px; line-height: 1.5; font-size: 0.95rem; }
@@ -4958,7 +4970,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-29b';
+const APP_BUILD = '2026-12-29c';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -16293,14 +16305,17 @@ function calificarFallo(f, bien, hoy) {
   return { ...f, paso: (f.paso || 0) + 1, toca: enDias(hoy, dias), visto: hoy };
 }
 /* "I'm" y "I am" son lo mismo: una frase entera no puede quedar mal por eso. */
-function falloBien(escrito, f) {
-  const abre = t => falloNumeros(String(t || '').toLowerCase().replace(/[\u2018\u2019\u00B4`]/g, "'")
+/* "don't" y "do not", lo mismo; "twenty-five" y "25", también. */
+function falloAbre(t) {
+  return falloNumeros(String(t || '').toLowerCase().replace(/[\u2018\u2019\u00B4`]/g, "'")
     .replace(/\bcan't\b/g, 'cannot').replace(/\bcan not\b/g, 'cannot').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not')
     .replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ll\b/g, ' will').replace(/'ve\b/g, ' have')
     .replace(/\b(he|she|it|that|there|what|who|where|how|let)'s\b/g, (_, w) => (w === 'let' ? 'let us' : w + ' is'))
     .replace(/(\p{L})-(?=\p{L})/gu, '$1 '));
+}
+function falloBien(escrito, f) {
   const q = f.tipo === 'gap' && /_{2,}/.test(f.q) ? f.q : '';
-  return explicaBien(escrito, f.buena, q) || explicaBien(abre(escrito), abre(f.buena), abre(q));
+  return explicaBien(escrito, f.buena, q) || explicaBien(falloAbre(escrito), falloAbre(f.buena), falloAbre(q));
 }
 
 /* Al hablar, el celular escribe "25"; en la respuesta puede decir "twenty-five". */
@@ -21728,6 +21743,111 @@ function tambienSeDice(v) {
   return [...otras.values()].slice(0, 3);
 }
 
+/* ── El micrófono de las tarjetas al revés (29 de diciembre) ──────
+ * "Decirla en voz alta y que el sistema me diga si sí." Aprobó el dibujo. Oye
+ * el navegador, gratis y sin clave; dice qué palabra entendió, no qué sonido
+ * falló. Le preocupaba que fuera muy estricto: con palabras sueltas oye mal
+ * seguido, así que no entenderle sale en naranja y no toca la calificación. */
+
+// Palabras que suenan igual: el micrófono escribe una y él dijo la otra.
+const VOZ_IGUALES = 'a an|to too 2|for 4|ate 8|1 won|ok okay|mr mister|mrs missus|their there|by buy bye|meet meat|week weak|write right|hear here|know no|new knew|see sea|son sun|sale sail|sell cell|hire higher|wear where|weather whether|piece peace|plane plain|pair pear|steak stake|flour flower|mail male|hour our|read red|road rode|wait weight|whole hole|break brake|board bored|blue blew|through threw|past passed|allowed aloud|night knight|sent cent scent|fare fair|which witch|tale tail|heel heal|waist waste|guest guessed|nose knows|course coarse|die dye|aunt ant|principal principle';
+function vozPlana(t) {
+  const suelta = falloAbre(String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[^a-z0-9 ]+/g, ' ').trim();
+  const grupos = VOZ_IGUALES.split('|').map(g => g.split(' '));
+  return suelta.split(/\s+/).filter(Boolean).map(w => (grupos.find(g => g.includes(w)) || [w])[0]).join(' ');
+}
+
+/* ¿Lo que se oyó es esta palabra? El libro las trae con barras ("take a picture /
+ * photo"), paréntesis y espacios por llenar ("How about ___?"). */
+function vozDice(dicho, palabra) {
+  const oido = vozPlana(dicho);
+  if (!oido) return false;
+  const base = String(palabra || '').replace(/a\(n\)/g, 'a');
+  const formas = [base.replace(/\([^)]*\)/g, ' '), base.replace(/[()]/g, ' ')].flatMap(f => {
+    const m = f.match(/[^\s/]+(?:\s*\/\s*[^\s/]+)+/);
+    return m ? [...f.split('/'), ...m[0].split('/').map(x => f.replace(m[0], x.trim()))] : [f];
+  });
+  const sin = t => t.replace(/^(a|the|to) (?=.)/, '').replace(/ /g, ''), largo = t => t.split(' ').length;
+  return formas.some(f => {
+    const partes = f.split(/_{2,}|\.{3}|…/).map(vozPlana).filter(Boolean);
+    if (!partes.length) return false;
+    if (partes.length === 1 && sin(oido) === sin(partes[0])) return true;
+    let desde = 0;
+    const estan = partes.every(p => {
+      const i = ` ${oido} `.indexOf(` ${p} `, desde);
+      desde = i + p.length + 1;
+      return i >= 0;
+    });
+    // Con un espacio por llenar puede decir más; si no, hasta dos palabras de sobra.
+    return estan && (/_{2,}|\.{3}|…/.test(f) || largo(oido) <= largo(partes[0]) + 2);
+  });
+}
+
+function fcDecir() {
+  const R = falloVoz();
+  if (!R || !esAlReves() || fc.flipped || fcOcupada()) return;
+  if (_oye) { try { _oye.stop(); } catch (e) {} return; }   // tocar otra vez: ya terminó
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  const o = _oye = new R(), v = fc.vocab[fc.idx], valen = [v.word, ...tambienSeDice(v)];
+  let dicho = '', cual = '', aviso = '';
+  o.lang = 'en-US'; o.interimResults = true; o.maxAlternatives = 5; o.continuous = false;
+  o.onresult = ev => {
+    window._lastTouch = Date.now();
+    const ult = ev.results[ev.results.length - 1], todas = [...ult].map(a => a.transcript.trim()).filter(Boolean);
+    dicho = [...ev.results].map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim();
+    cual = '';
+    // Si alguna de las formas en que lo entendió es la palabra, está bien.
+    if (ult.isFinal) for (const w of valen) {
+      const t = [dicho, ...todas].find(x => vozDice(x, w));
+      if (t) { dicho = t; cual = w; break; }
+    }
+    fc.oido = { estado: 'oye', dicho };
+    fcPintarOido();
+  };
+  o.onerror = ev => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') aviso = 'The microphone is blocked. Allow it for this page.';
+    else if (ev.error === 'network') aviso = 'Speaking needs internet. Tap the card to check.';
+  };
+  o.onend = () => {
+    if (_oye !== o) return;
+    _oye = null;
+    fc.oido = cual ? { estado: 'bien', dicho, otra: cual !== v.word }
+      : aviso || !dicho ? { estado: 'aviso', dicho: aviso || 'I didn\'t hear anything. Tap 🎤 and speak.' }
+      : { estado: 'mal', dicho };
+    if (cual) flipCard(); else fcPintarFrente();
+  };
+  fc.oido = { estado: 'oye', dicho: '' };
+  try { o.start(); } catch (e) { _oye = null; fc.oido = { estado: 'aviso', dicho: 'The microphone could not start. Tap the card to check.' }; }
+  fcPintarFrente();
+}
+function fcPintarOido() {
+  const e = document.getElementById('fc-oido');
+  if (!e) return;
+  const o = fc.oido, cita = o ? `“${escapeHtml(o.dicho)}”` : '';
+  e.hidden = !o;
+  e.className = 'fc-oido' + (o ? ' ' + o.estado : '');
+  e.innerHTML = !o ? ''
+    : o.estado === 'oye' ? (o.dicho ? cita : 'Listening…')
+    : o.estado === 'bien' ? `<strong>✓ I understood you</strong><br>You said ${cita}${o.otra ? ' — also correct' : ''}`
+    : o.estado === 'mal' ? `<strong>I heard ${cita}</strong><br>${fc.flipped ? 'Listen to it and compare' : 'Try again, or tap the card to hear it'}`
+    : escapeHtml(o.dicho);
+}
+function fcControlesFrente() {
+  const oye = !!(fc.oido && fc.oido.estado === 'oye');
+  const mic = esAlReves() && falloVoz() ? `<div class="fc-decir">
+        <button class="fc-btn fc-mic" onclick="fcDecir()" aria-label="${oye ? 'Stop' : 'Say it'}">${oye ? '<i></i>'.repeat(5) : '🎤'}</button>
+        <span>${oye ? 'Listening' : fc.oido ? 'Try again' : 'Say it'}</span></div>` : '';
+  return `
+        <button class="fc-btn fc-btn-flip" onclick="flipCard()" title="Flip">↩</button>${mic}
+        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()" title="Skip">→</button>
+      `;
+}
+function fcPintarFrente() {
+  const c = document.getElementById('fc-controls');
+  if (c && !fc.flipped) c.innerHTML = fcControlesFrente();
+  fcPintarOido();
+}
+
 /* Calificar una al revés. Que no le salga en inglés no quiere decir que la
  * olvidó: con el Again de siempre, una palabra de 80 días volvía a cero. Aquí
  * Again y Hard la repiten en la ronda (hasta 3 veces) y la traen de nuevo en 3
@@ -21757,6 +21877,8 @@ function renderFcStage() {
   if (!wrap || !fc.vocab.length) return;
   const v = fc.vocab[fc.idx];
   let modeContent = '';
+  falloCallar();
+  fc.oido = null;
 
   if (esAlReves()) {
     const otras = tambienSeDice(v);
@@ -21769,7 +21891,7 @@ function renderFcStage() {
             <div class="${fcWordClass(v.translation)}">${escapeHtml(v.translation)}</div>
             ${wordKindBadge(v)}
             ${v.exampleTranslation && v.exampleTranslation !== v.translation ? `<div class="fc-example" style="margin-top:8px;">"${escapeHtml(v.exampleTranslation)}"</div>` : ''}
-            <div class="fc-tap-hint">Say it out loud, then tap to check</div>
+            <div class="fc-tap-hint">${falloVoz() ? 'Tap 🎤 and say it, or tap the card to check' : 'Say it out loud, then tap to check'}</div>
           </div>
           <div class="fc-face back">
             <div class="fc-image-area">${v.emoji || '📝'}</div>
@@ -21782,10 +21904,8 @@ function renderFcStage() {
           </div>
         </div>
       </div>
-      <div class="fc-controls" id="fc-controls">
-        <button class="fc-btn fc-btn-flip" onclick="flipCard()">↩</button>
-        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→</button>
-      </div>
+      <div id="fc-oido" class="fc-oido" aria-live="polite" hidden></div>
+      <div class="fc-controls" id="fc-controls">${fcControlesFrente()}</div>
     `;
   } else if (fc.mode === 'classic') {
     // Get SRS state for step indicator and modality badge
@@ -22044,6 +22164,8 @@ function renderFcStage() {
  */
 function flipCard() {
   if (fcOcupada()) return;
+  // Si la voltea mientras habla, el micrófono se apaga.
+  if (fc.oido && fc.oido.estado === 'oye') { falloCallar(); fc.oido = null; }
   fc.volteada = Date.now();
   fc.flipped = !fc.flipped;
   Sound.flip();
@@ -22079,12 +22201,10 @@ function flipCard() {
         </div>
       `;
     } else {
-      controls.innerHTML = `
-        <button class="fc-btn fc-btn-flip"  onclick="flipCard()" title="Flip">↩</button>
-        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()"   title="Skip">→</button>
-      `;
+      controls.innerHTML = fcControlesFrente();
     }
   }
+  fcPintarOido();
 }
 
 /* El doble toque (23 de diciembre): tras calificar, la tarjeta sigue en pantalla
@@ -27825,6 +27945,7 @@ function showFcResult() {
 }
 
 function closeFcStudy() {
+  falloCallar();
   document.getElementById('fc-study-overlay').classList.remove('open');
   document.body.style.overflow = '';
   fc.isDailyReview = false;

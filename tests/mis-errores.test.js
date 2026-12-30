@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const h = require('./harness.js');
 
 const FUN = ['enDias', 'falloId', 'anotarFallo', 'anotarFalloDe', 'anotarFallosMari', 'anotarFallosExamen', 'traerFallosViejos', 'fallosPendientes', 'fallosDeHoy',
-  'fallosArreglados', 'fallosDelPlan', 'calificarFallo', 'falloBien', 'falloEmpezar', 'falloResponder', 'falloGuardar', 'falloTambienVale', 'falloSeguir', 'falloOrigen',
+  'fallosArreglados', 'fallosDelPlan', 'calificarFallo', 'falloAbre', 'falloBien', 'falloEmpezar', 'falloResponder', 'falloGuardar', 'falloTambienVale', 'falloSeguir', 'falloOrigen',
   'falloCuando', 'renderFallos', 'falloFin', 'falloNumeros', 'falloVoz', 'falloCallar', 'falloHablar', 'falloEscribir', 'falloQuitar', 'mariSVG', 'callReloj', 'explicaTarjeta', 'explicaBien', 'comparaRespuesta', 'smartCheck', 'escapeHtml', 'dateLocal'];
 const CONST = h.fuente().match(/^const FALLOS?_\w+ = .*$/gm).join('\n');
 

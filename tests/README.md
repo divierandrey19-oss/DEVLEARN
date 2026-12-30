@@ -205,6 +205,9 @@ reconoce bien, primero las que nunca ha dicho. Again no la vuelve olvidada
 (`calificarAlReves`): se repite en la ronda y vuelve en 3 días. Si otra palabra
 tiene la misma traducción, dice "Also correct". Y el repaso diario ya no se queda
 en 5 tarjetas después de "Learn new words".
+Con el micrófono (29 de diciembre) la dice y el navegador escribe qué entendió:
+si es la palabra (o una que suena igual, o con la misma traducción) se voltea
+sola; si no, le dice qué oyó, en naranja, sin dar la respuesta ni calificar.
 
 `aviso-backup.test.js` — El recordatorio de descargar una copia es un renglón del
 Dashboard, no una barra que tapaba el pie de todas las pantallas. Que siga
