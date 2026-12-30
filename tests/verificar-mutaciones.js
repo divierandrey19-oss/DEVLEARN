@@ -1042,18 +1042,53 @@ const MUTACIONES = [
   },
   {
     nombre: 'Decirla: que lo que no entendió la voltee',
-    buscar: `if (cual) flipCard(); else fcPintarFrente();`,
-    reemplazo: `flipCard();`,
+    buscar: `if (cual && esAlReves()) { flipCard(); return; }`,
+    reemplazo: `{ flipCard(); return; }`,
   },
   {
     nombre: 'Decirla: que el micrófono siga prendido al voltearla',
-    buscar: `{ falloCallar(); fc.oido = null; }\n  fc.volteada`,
-    reemplazo: `{ fc.oido = null; }\n  fc.volteada`,
+    buscar: `!esAlReves())) fcCallar();`,
+    reemplazo: `!esAlReves())) fc.oido = null;`,
   },
   {
     nombre: 'Decirla: que no deje decir la otra palabra que también sirve',
-    buscar: `valen = [v.word, ...tambienSeDice(v)]`,
-    reemplazo: `valen = [v.word]`,
+    buscar: `[v.word, ...tambienSeDice(v)]`,
+    reemplazo: `[v.word]`,
+  },
+  {
+    nombre: 'Decirla: que las que salen en inglés se queden sin micrófono',
+    buscar: `const mic = fc.mode === 'classic' && falloVoz() ?`,
+    reemplazo: `const mic = esAlReves() && falloVoz() ?`,
+  },
+  {
+    nombre: 'Decirla: que una en inglés se voltee antes de acordarse',
+    buscar: `if (cual && esAlReves()) { flipCard(); return; }`,
+    reemplazo: `if (cual) { flipCard(); return; }`,
+  },
+  {
+    nombre: 'Decirla: que una frase larga valga sin el not',
+    buscar: ` && !faltan.includes('not')`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Decirla: que se prenda mientras la voz habla',
+    buscar: ` || (voz && (voz.speaking || voz.pending))`,
+    reemplazo: ``,
+  },
+  {
+    nombre: 'Decirla: que repita y oiga sin parar',
+    buscar: ` && fcSola() && !fc.repetida`,
+    reemplazo: ` && fcSola()`,
+  },
+  {
+    nombre: 'Decirla: que al repetir diga la respuesta',
+    buscar: `const suena = !esAlReves() && Sound`,
+    reemplazo: `const suena = Sound`,
+  },
+  {
+    nombre: 'Decirla: que se prenda sin que él la haya usado',
+    buscar: `localStorage.getItem('devlearn_fcmic') === '1'`,
+    reemplazo: `localStorage.getItem('devlearn_fcmic') !== '0'`,
   },
   {
     nombre: 'Decirla: que Again la vuelva olvidada',

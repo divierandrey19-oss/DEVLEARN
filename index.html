@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DEVLEARN_BUILD: 2026-12-29c -->
+<!-- DEVLEARN_BUILD: 2026-12-29d -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
@@ -1661,6 +1661,8 @@ input, textarea, select { font-family: inherit; outline: none; -webkit-appearanc
 .fc-controls:has(.fc-decir) { align-items: flex-start; }
 .fc-controls:has(.fc-decir) > .fc-btn { margin-top: 12px; }
 .fc-decir > span { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--text-3); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.fc-controls:has(.fc-sola) { flex-wrap: wrap; }
+.fc-sola { flex-basis: 100%; padding: 8px 0 0; border: 0; background: none; color: var(--text-3); font: inherit; font-size: 0.75rem; cursor: pointer; }
 .fc-btn.fc-mic { width: 74px; height: 74px; gap: 4px; background: var(--accent); color: #fff; font-size: 1.7rem; }
 .fc-mic i { width: 5px; height: 30px; border-radius: 9px; background: #fff; animation: falloOnda .9s ease-in-out infinite; }
 .fc-mic i:nth-child(2n) { animation-delay: -.45s; }
@@ -4970,7 +4972,7 @@ let fc = { idx: 0, flipped: false, mode: 'classic', vocab: [], context: null, ba
 
 // Build stamp — shown in Settings. Bump this whenever the file is updated so
 // it's possible to confirm a device isn't serving a stale cached copy.
-const APP_BUILD = '2026-12-29c';
+const APP_BUILD = '2026-12-29d';
 
 // Quiz session persistence — survives page reload
 // Stored separately from SRS state so it doesn't bloat the main save
@@ -21743,11 +21745,13 @@ function tambienSeDice(v) {
   return [...otras.values()].slice(0, 3);
 }
 
-/* ── El micrófono de las tarjetas al revés (29 de diciembre) ──────
+/* ── El micrófono de las tarjetas (29 de diciembre) ────────────────
  * "Decirla en voz alta y que el sistema me diga si sí." Aprobó el dibujo. Oye
  * el navegador, gratis y sin clave; dice qué palabra entendió, no qué sonido
  * falló. Le preocupaba que fuera muy estricto: con palabras sueltas oye mal
- * seguido, así que no entenderle sale en naranja y no toca la calificación. */
+ * seguido, así que no entenderle sale en naranja y no toca la calificación.
+ * "Era para todas": en las que salen en inglés la lee en voz alta, y ahí no se
+ * voltea sola, porque todavía le falta acordarse de qué significa. */
 
 // Palabras que suenan igual: el micrófono escribe una y él dijo la otra.
 const VOZ_IGUALES = 'a an|to too 2|for 4|ate 8|1 won|ok okay|mr mister|mrs missus|their there|by buy bye|meet meat|week weak|write right|hear here|know no|new knew|see sea|son sun|sale sail|sell cell|hire higher|wear where|weather whether|piece peace|plane plain|pair pear|steak stake|flour flower|mail male|hour our|read red|road rode|wait weight|whole hole|break brake|board bored|blue blew|through threw|past passed|allowed aloud|night knight|sent cent scent|fare fair|which witch|tale tail|heel heal|waist waste|guest guessed|nose knows|course coarse|die dye|aunt ant|principal principle';
@@ -21771,6 +21775,9 @@ function vozDice(dicho, palabra) {
   return formas.some(f => {
     const partes = f.split(/_{2,}|\.{3}|…/).map(vozPlana).filter(Boolean);
     if (!partes.length) return false;
+    // Una frase larga vale con una palabra de cada cinco mal oída, menos el "not".
+    const w = partes.join(' ').split(' '), faltan = w.filter(x => !oido.split(' ').includes(x));
+    if (w.length >= 5 && faltan.length <= w.length / 5 && !faltan.includes('not')) return true;
     if (partes.length === 1 && sin(oido) === sin(partes[0])) return true;
     let desde = 0;
     const estan = partes.every(p => {
@@ -21783,12 +21790,50 @@ function vozDice(dicho, palabra) {
   });
 }
 
-function fcDecir() {
+/* "Que no me toque hundirle nada": la primera vez que toca el 🎤 queda solo.
+ * La app dice la palabra, espera a callarse (si no, se oiría a sí misma y la
+ * daría por buena) y se prende. Se apaga en "Automatic", en cada aparato. */
+function fcSola() { try { return localStorage.getItem('devlearn_fcmic') === '1'; } catch (e) { return false; } }
+function fcPonerSola(si) {
+  try { localStorage.setItem('devlearn_fcmic', si ? '1' : '0'); } catch (e) {}
+  if (!si) { fc.espera = null; if (fc.oido && fc.oido.estado === 'oye') { falloCallar(); fc.oido = null; } }
+  fcPintarFrente();
+  if (si) fcEsperar(0);
+}
+function fcCallar() { falloCallar(); fc.espera = null; fc.oido = null; }
+function fcEsperar(ms) {
+  if (!falloVoz() || !fcSola() || fc.mode !== 'classic' || navigator.onLine === false) return;
+  const t = fc.espera = {}, desde = Date.now() + ms;
+  let callada = 0;
+  const mirar = () => {
+    if (fc.espera !== t || fc.flipped || _oye || document.hidden || !document.getElementById('fc-controls')) return;
+    const voz = window.speechSynthesis;
+    callada = Date.now() < desde || (voz && (voz.speaking || voz.pending)) ? 0 : callada + 1;
+    if (callada > 2) { fc.espera = null; fcDecir(true); } else setTimeout(mirar, 100);
+  };
+  setTimeout(mirar, 100);
+}
+/* El 🔊 de la tarjeta: con el micrófono prendido, oiría a la app y no a él. */
+function fcOirla() {
+  fcCallar();
+  fcPintarFrente();
+  speak(fc.vocab[fc.idx].word);
+  fcEsperar(300);
+}
+
+function fcDecir(sola) {
   const R = falloVoz();
-  if (!R || !esAlReves() || fc.flipped || fcOcupada()) return;
+  if (!R || fc.mode !== 'classic' || fc.flipped || fcOcupada()) return;
   if (_oye) { try { _oye.stop(); } catch (e) {} return; }   // tocar otra vez: ya terminó
-  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-  const o = _oye = new R(), v = fc.vocab[fc.idx], valen = [v.word, ...tambienSeDice(v)];
+  fc.espera = null;
+  if (!sola) {
+    try {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      if (localStorage.getItem('devlearn_fcmic') === null) { localStorage.setItem('devlearn_fcmic', '1'); toast('🎤 From now on it listens by itself'); }
+    } catch (e) {}
+  }
+  const antes = sola && fc.oido && fc.oido.estado === 'mal' ? fc.oido.dicho : '';
+  const o = _oye = new R(), v = fc.vocab[fc.idx], valen = esAlReves() ? [v.word, ...tambienSeDice(v)] : [v.word];
   let dicho = '', cual = '', aviso = '';
   o.lang = 'en-US'; o.interimResults = true; o.maxAlternatives = 5; o.continuous = false;
   o.onresult = ev => {
@@ -21801,22 +21846,32 @@ function fcDecir() {
       const t = [dicho, ...todas].find(x => vozDice(x, w));
       if (t) { dicho = t; cual = w; break; }
     }
-    fc.oido = { estado: 'oye', dicho };
+    fc.oido = { estado: 'oye', dicho, antes };
     fcPintarOido();
   };
   o.onerror = ev => {
-    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') aviso = 'The microphone is blocked. Allow it for this page.';
-    else if (ev.error === 'network') aviso = 'Speaking needs internet. Tap the card to check.';
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { aviso = 'The microphone is blocked. Allow it for this page.'; try { localStorage.setItem('devlearn_fcmic', '0'); } catch (e) {} }
+    else if (ev.error === 'network' && !sola) aviso = 'Speaking needs internet. Tap the card to check.';
   };
   o.onend = () => {
     if (_oye !== o) return;
     _oye = null;
     fc.oido = cual ? { estado: 'bien', dicho, otra: cual !== v.word }
+      // Si se prendió sola y él no habló, no le reclama.
+      : sola && !aviso && !dicho ? (antes ? { estado: 'mal', dicho: antes } : null)
       : aviso || !dicho ? { estado: 'aviso', dicho: aviso || 'I didn\'t hear anything. Tap 🎤 and speak.' }
       : { estado: 'mal', dicho };
-    if (cual) flipCard(); else fcPintarFrente();
+    if (cual && esAlReves()) { flipCard(); return; }
+    // Sola, le da otra oportunidad: repite la palabra (si no es la respuesta) y oye.
+    const otra = !cual && dicho && !aviso && fcSola() && !fc.repetida;
+    if (otra) { fc.repetida = true; fc.oido.sigue = true; }
+    fcPintarFrente();
+    if (!otra) return;
+    const suena = !esAlReves() && Sound.enabled !== false, esta = fc.oido;
+    if (suena) setTimeout(() => { if (fc.oido === esta && !fc.flipped) speak(v.word, 0.75); }, 900);
+    fcEsperar(suena ? 1400 : 1200);
   };
-  fc.oido = { estado: 'oye', dicho: '' };
+  fc.oido = { estado: 'oye', dicho: '', antes };
   try { o.start(); } catch (e) { _oye = null; fc.oido = { estado: 'aviso', dicho: 'The microphone could not start. Tap the card to check.' }; }
   fcPintarFrente();
 }
@@ -21827,19 +21882,20 @@ function fcPintarOido() {
   e.hidden = !o;
   e.className = 'fc-oido' + (o ? ' ' + o.estado : '');
   e.innerHTML = !o ? ''
-    : o.estado === 'oye' ? (o.dicho ? cita : 'Listening…')
+    : o.estado === 'oye' ? (o.dicho ? cita : o.antes ? `I heard “${escapeHtml(o.antes)}”. Listening again…` : 'Listening…')
     : o.estado === 'bien' ? `<strong>✓ I understood you</strong><br>You said ${cita}${o.otra ? ' — also correct' : ''}`
-    : o.estado === 'mal' ? `<strong>I heard ${cita}</strong><br>${fc.flipped ? 'Listen to it and compare' : 'Try again, or tap the card to hear it'}`
+    : o.estado === 'mal' ? `<strong>I heard ${cita}</strong><br>${o.sigue ? (esAlReves() ? 'Say it again' : 'Listen, and say it again') : fc.flipped ? 'Listen to it and compare' : esAlReves() ? 'Try again, or tap the card to hear it' : 'Tap 🔊 to hear it, and try again'}`
     : escapeHtml(o.dicho);
 }
 function fcControlesFrente() {
   const oye = !!(fc.oido && fc.oido.estado === 'oye');
-  const mic = esAlReves() && falloVoz() ? `<div class="fc-decir">
+  const mic = fc.mode === 'classic' && falloVoz() ? `<div class="fc-decir">
         <button class="fc-btn fc-mic" onclick="fcDecir()" aria-label="${oye ? 'Stop' : 'Say it'}">${oye ? '<i></i>'.repeat(5) : '🎤'}</button>
-        <span>${oye ? 'Listening' : fc.oido ? 'Try again' : 'Say it'}</span></div>` : '';
+        <span>${oye ? 'Listening' : !fc.oido ? 'Say it' : fc.oido.estado === 'bien' ? 'Say it again' : 'Try again'}</span></div>` : '';
   return `
         <button class="fc-btn fc-btn-flip" onclick="flipCard()" title="Flip">↩</button>${mic}
         <button class="fc-btn fc-btn-ghost" onclick="saltarFc()" title="Skip">→</button>
+        ${mic && (!fc.oido || oye) ? `<button class="fc-sola" onclick="fcPonerSola(${!fcSola()})">🎤 Automatic: <b>${fcSola() ? 'ON' : 'OFF'}</b></button>` : ''}
       `;
 }
 function fcPintarFrente() {
@@ -21877,8 +21933,8 @@ function renderFcStage() {
   if (!wrap || !fc.vocab.length) return;
   const v = fc.vocab[fc.idx];
   let modeContent = '';
-  falloCallar();
-  fc.oido = null;
+  fcCallar();
+  fc.repetida = false;
 
   if (esAlReves()) {
     const otras = tambienSeDice(v);
@@ -21949,8 +22005,8 @@ function renderFcStage() {
             <div class="${fcWordClass(v.word)}">${v.word}</div>
             <div class="fc-phonetic">${v.phonetic || ''}</div>
             ${wordKindBadge(v)}
-            <button class="audio-btn" style="margin-top:6px;" onclick="event.stopPropagation();speak('${escapeStr(v.word)}')">🔊</button>
-            <div class="fc-tap-hint">Tap to reveal</div>
+            <button class="audio-btn" style="margin-top:6px;" onclick="event.stopPropagation();fcOirla()">🔊</button>
+            <div class="fc-tap-hint">${falloVoz() ? 'Tap 🎤 to say it, or the card to reveal' : 'Tap to reveal'}</div>
           </div>
           <div class="fc-face back">
             <div class="fc-image-area">${v.emoji || '📝'}</div>
@@ -21962,10 +22018,8 @@ function renderFcStage() {
           </div>
         </div>
       </div>
-      <div class="fc-controls" id="fc-controls">
-        <button class="fc-btn fc-btn-flip" onclick="flipCard()">↩</button>
-        <button class="fc-btn fc-btn-ghost" onclick="saltarFc()">→</button>
-      </div>
+      <div id="fc-oido" class="fc-oido" aria-live="polite" hidden></div>
+      <div class="fc-controls" id="fc-controls">${fcControlesFrente()}</div>
     `;
   } else if (fc.mode === 'quiz') {
     // ── Smart distractors ─────────────────────────────────────
@@ -22146,6 +22200,7 @@ function renderFcStage() {
   if (Sound.enabled !== false && !isQuizEsToEn && !esAlReves()) {
     setTimeout(() => speak(v.word, 0.85), 350);
   }
+  fcEsperar(Sound.enabled !== false && !esAlReves() ? 900 : 500);
 
   // Auto-focus input so user can type immediately without clicking
   if (['writing', 'sentence', 'listening'].includes(fc.mode)) {
@@ -22164,8 +22219,10 @@ function renderFcStage() {
  */
 function flipCard() {
   if (fcOcupada()) return;
-  // Si la voltea mientras habla, el micrófono se apaga.
-  if (fc.oido && fc.oido.estado === 'oye') { falloCallar(); fc.oido = null; }
+  // Si la voltea mientras habla, el micrófono se apaga. Al voltear una en
+  // inglés, lo de la pronunciación se quita: atrás está el significado.
+  fc.espera = null;
+  if (fc.oido && (fc.oido.estado === 'oye' || !esAlReves())) fcCallar();
   fc.volteada = Date.now();
   fc.flipped = !fc.flipped;
   Sound.flip();
@@ -22227,6 +22284,7 @@ function saltarFc() {
 }
 
 function nextFc() {
+  fcCallar();
   fc.pasando = 0;
   fc.desde = Date.now();
   fc.flipped = false;
@@ -27945,7 +28003,7 @@ function showFcResult() {
 }
 
 function closeFcStudy() {
-  falloCallar();
+  fcCallar();
   document.getElementById('fc-study-overlay').classList.remove('open');
   document.body.style.overflow = '';
   fc.isDailyReview = false;
@@ -29767,7 +29825,7 @@ function freeLocalStorage() {
   const before = total();
 
   // Keys the app is using right now — never offered for deletion.
-  const KEEP = new Set([KEY, 'devlearn_apikey', 'devlearn_nav', ME_KEY, CALL_KEY]);
+  const KEEP = new Set([KEY, 'devlearn_apikey', 'devlearn_nav', 'devlearn_fcmic', ME_KEY, CALL_KEY]);
 
   /* Scanning every key instead of four known names: the first version of this
    * reported "0 KB" while the store was full, which means the space was held by
