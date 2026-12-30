@@ -154,18 +154,29 @@ test('todas las palabras del libro se pueden acertar', () => {
   assert.deepEqual(palabras.filter(p => !vozDice(p.replace(/[()]/g, '').split('/')[0], p)), []);
 });
 
-function microfono({ otras = [], hay = true, alReves = [0] } = {}) {
+function microfono({ otras = [], hay = true, alReves = [0], sola = '0', mudo = false } = {}) {
+  const reloj = { t: 1e6, cola: [] }, voz = { speaking: false, pending: false, cancel() {} }, almacen = h.almacenFalso(sola === null ? {} : { devlearn_fcmic: sola }), avisos = [];
   const V = [], fc = { mode: 'classic', idx: 0, alReves, vocab: [{ word: 'lamp', translation: 'lámpara' }], flipped: false }, dichas = [], calificadas = [];
   const el = { 'fc-oido': {}, 'fc-controls': {} };
   class R { constructor() { V.push(this); } start() {} stop() { this.parado = true; } abort() { this.abortado = true; } }
   const f = h.ejecutar(`let _oye = null; ${IGUALES} ${VOZ}
-    ${['esAlReves', 'fcOcupada', 'falloVoz', 'falloCallar', 'fcDecir', 'fcPintarOido', 'fcControlesFrente', 'fcPintarFrente', 'flipCard'].map(h.extraerFuncion).join('\n')}
-    return { fcDecir, flipCard, oye: () => _oye };`, {
-    fc, window: hay ? { SpeechRecognition: R } : {}, document: { getElementById: id => el[id] || null }, tambienSeDice: () => otras,
-    escapeHtml: x => String(x).replace(/</g, '&lt;'), Sound: { flip() {} }, speak: w => dichas.push(w), rateFc: x => calificadas.push(x),
+    ${['esAlReves', 'fcOcupada', 'falloVoz', 'falloCallar', 'fcSola', 'fcPonerSola', 'fcCallar', 'fcEsperar', 'fcOirla', 'fcDecir', 'fcPintarOido', 'fcControlesFrente', 'fcPintarFrente', 'flipCard'].map(h.extraerFuncion).join('\n')}
+    return { fcDecir, flipCard, fcEsperar, fcOirla, fcPonerSola, oye: () => _oye };`, {
+    fc, window: hay ? { SpeechRecognition: R, speechSynthesis: voz } : {}, document: { getElementById: id => el[id] || null },
+    localStorage: almacen, navigator: {}, toast: x => avisos.push(x), Date: { now: () => reloj.t }, setTimeout: (fn, ms) => reloj.cola.push({ en: reloj.t + ms, fn }), tambienSeDice: () => otras,
+    escapeHtml: x => String(x).replace(/</g, '&lt;'), Sound: { flip() {}, enabled: !mudo }, speak: w => dichas.push(w), rateFc: x => calificadas.push(x),
   });
   const oyo = (...formas) => { const v = V[V.length - 1]; if (formas.length) v.onresult({ results: [Object.assign(formas.map(transcript => ({ transcript })), { isFinal: true })] }); v.onend && v.onend(); };
-  return { ...f, fc, V, el, oyo, dichas, calificadas };
+  const pasar = ms => {
+    const fin = reloj.t + ms;
+    for (;;) {
+      const x = reloj.cola.filter(y => y.en <= fin).sort((a, b) => a.en - b.en)[0];
+      if (!x) break;
+      reloj.cola.splice(reloj.cola.indexOf(x), 1); reloj.t = x.en; x.fn();
+    }
+    reloj.t = fin;
+  };
+  return { ...f, fc, V, el, oyo, dichas, calificadas, voz, almacen, avisos, pasar };
 }
 
 test('si la entiende, voltea sola y suena; la nota la pone él', () => {
@@ -209,13 +220,92 @@ test('voltearla a mano apaga el micrófono, y lo que llegue tarde no la voltea o
   assert.equal(m.oye(), null);
   tarde();
   assert.equal(m.fc.flipped, true);
-  for (const f of ['closeFcStudy', 'renderFcStage']) assert.match(h.extraerFuncion(f), /falloCallar\(\);/, f);
+  for (const f of ['closeFcStudy', 'renderFcStage', 'nextFc']) assert.match(h.extraerFuncion(f), /fcCallar\(\);/, f);
 });
 
-test('sin reconocimiento de voz, o en una tarjeta normal, no hay micrófono', () => {
-  for (const m of [microfono({ hay: false }), microfono({ alReves: [] })]) {
+test('en las que salen en inglés también: le dice si la entendió, sin voltearla', () => {
+  const m = microfono({ alReves: [], otras: ['light'] });
+  m.fcDecir(); m.oyo('light');
+  assert.match(m.el['fc-oido'].innerHTML, /I heard “light”[\s\S]*Tap 🔊 to hear it/, 'aquí la está leyendo: otra palabra no vale');
+  m.fcDecir(); m.oyo('lamp');
+  assert.equal(m.fc.flipped, false, 'le falta acordarse de qué significa');
+  assert.match(m.el['fc-oido'].innerHTML, /I understood you/);
+  assert.match(m.el['fc-controls'].innerHTML, /fcDecir\(\)[\s\S]*Say it again/);
+  m.flipCard();
+  assert.equal(m.el['fc-oido'].hidden, true);
+  assert.equal(h.extraerFuncion('renderFcStage').match(/id="fc-oido"/g).length, 2, 'las dos caras de Classic');
+});
+
+test('una frase larga vale aunque oiga mal una palabra, pero no si se pierde el "not"', () => {
+  assert.equal(vozDice('what are you going to do this weekends', 'What are you going to do this weekend?'), true);
+  assert.equal(vozDice('what are they doing', 'What are you going to do this weekend?'), false);
+  assert.equal(vozDice("i'm a huge fan of it", "I'm not a huge fan of it."), false);
+});
+
+test('sin reconocimiento de voz, o en Write, no hay micrófono', () => {
+  const escribe = microfono(); escribe.fc.mode = 'writing';
+  for (const m of [microfono({ hay: false }), escribe]) {
     m.fcDecir(); m.flipCard(); m.flipCard();
     assert.equal(m.V.length, 0);
     assert.doesNotMatch(m.el['fc-controls'].innerHTML, /fcDecir/);
   }
+});
+
+test('sola: se prende cuando la voz se calla, nunca encima', () => {
+  const m = microfono({ alReves: [], sola: '1' });
+  m.voz.speaking = true;
+  m.fcEsperar(900); m.pasar(3000);
+  assert.equal(m.V.length, 0, 'se oiría a sí misma y la daría por buena');
+  m.voz.speaking = false; m.pasar(600);
+  assert.equal(m.V.length, 1);
+  assert.match(h.extraerFuncion('renderFcStage'), /speak\(v\.word, 0\.85\), 350\);\n  \}\n  fcEsperar\(/);
+});
+
+test('sola: no se prende si la apagó, si ya volteó, si pasó a otra o si nunca la usó', () => {
+  for (const sola of ['0', null]) { const m = microfono({ sola }); m.fcEsperar(0); m.pasar(5000); assert.equal(m.V.length, 0); }
+  const v = microfono({ sola: '1' }); v.fcEsperar(500); v.flipCard(); v.pasar(5000); assert.equal(v.V.length, 0);
+  const o = microfono({ sola: '1' }); o.fcEsperar(500); o.fcPonerSola(false); o.pasar(5000); assert.equal(o.V.length, 0);
+  assert.equal(o.almacen.getItem('devlearn_fcmic'), '0');
+});
+
+test('la primera vez que lo toca queda solo, y se le dice', () => {
+  const m = microfono({ sola: null });
+  m.fcDecir();
+  assert.equal(m.almacen.getItem('devlearn_fcmic'), '1');
+  assert.equal(m.avisos.length, 1);
+  const no = microfono({ sola: '0' }); no.fcDecir();
+  assert.equal(no.almacen.getItem('devlearn_fcmic'), '0', 'si lo apagó, tocarlo no lo prende para siempre');
+});
+
+test('sola: si no la entendió, la repite y oye otra vez, una sola vez', () => {
+  const m = microfono({ alReves: [], sola: '1' });
+  m.fcDecir(true); m.oyo('lamb'); m.pasar(3000);
+  assert.deepEqual(m.dichas, ['lamp']);
+  assert.equal(m.V.length, 2);
+  assert.match(m.el['fc-oido'].innerHTML, /I heard “lamb”\. Listening again/);
+  m.oyo('land'); m.pasar(5000);
+  assert.equal(m.V.length, 2, 'después espera a que él toque');
+  const r = microfono({ sola: '1' });
+  r.fcDecir(true); r.oyo('lamb'); r.pasar(3000);
+  assert.deepEqual(r.dichas, [], 'en las de español la palabra es la respuesta');
+  assert.equal(r.V.length, 2);
+});
+
+test('sola: si él no habla no le reclama, y si el micrófono está bloqueado se apaga', () => {
+  const m = microfono({ sola: '1' });
+  m.fcDecir(true); m.oyo();
+  assert.equal(m.el['fc-oido'].hidden, true);
+  m.pasar(5000); assert.equal(m.V.length, 1);
+  m.fcDecir(true); m.V[1].onerror({ error: 'not-allowed' }); m.oyo();
+  assert.match(m.el['fc-oido'].innerHTML, /blocked/);
+  assert.equal(m.almacen.getItem('devlearn_fcmic'), '0');
+});
+
+test('tocar 🔊 mientras oye apaga el micrófono y lo prende después de la palabra', () => {
+  const m = microfono({ alReves: [], sola: '1' });
+  m.fcDecir(true);
+  m.fcOirla();
+  assert.equal(m.V[0].abortado, true);
+  assert.deepEqual(m.dichas, ['lamp']);
+  m.pasar(2000); assert.equal(m.V.length, 2);
 });

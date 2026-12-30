@@ -28,8 +28,8 @@ function montar(mode = 'classic') {
   const notas = [], vistas = ['a'];
   const input = { value: 'a', dataset: {}, style: {}, focus() {}, select() {} };
   const f = h.ejecutar(`
-    let correctStreak = 0;
-    ${['esAlReves', 'falloVoz', 'fcControlesFrente', 'fcPintarOido', 'fcOcupada', 'pasarFc', 'saltarFc', 'nextFc', 'flipCard', 'rateFc', 'checkWriting', 'checkListening', 'checkQuizAnswer'].map(h.extraerFuncion).join('\n')}
+    let correctStreak = 0, _oye = null;
+    ${['esAlReves', 'falloVoz', 'falloCallar', 'fcSola', 'fcCallar', 'fcControlesFrente', 'fcPintarOido', 'fcOcupada', 'pasarFc', 'saltarFc', 'nextFc', 'flipCard', 'rateFc', 'checkWriting', 'checkListening', 'checkQuizAnswer'].map(h.extraerFuncion).join('\n')}
     return { saltarFc, flipCard, rateFc, checkWriting, checkListening, checkQuizAnswer };`, {
     fc, Date: { now: () => reloj.t }, setTimeout: (fn, ms) => reloj.cola.push({ en: reloj.t + ms, fn }),
     current: {}, state: { stats: { fcMastered: 0 } }, getUnit: () => ({ fcProgress: {} }),
